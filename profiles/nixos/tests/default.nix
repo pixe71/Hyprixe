@@ -16,6 +16,7 @@ let
   coreHypr = ../../../common/config/hypr;
   canonicalMonitor = coreHypr + "/UserConfigs/monitors.lua";
   target = "systemd/user/hyprixe-session.target";
+  cursorBootstrap = "uwsm/env-hyprland.d/60-hyprixe-cursor.sh";
 
   # The host owns Home Manager, account settings, and the XDG layout.
   hostModule =
@@ -93,6 +94,10 @@ let
     assert staticGreeter.services.displayManager.sddm.theme == sddm.name;
     assert dynamicGreeter.services.displayManager.sddm.theme == sddm.name;
     assert staticGreeter.services.displayManager.sddm.settings.Theme.EnableAvatars == false;
+    assert staticGreeter.services.displayManager.sddm.settings.Theme.CursorTheme == "breeze_cursors";
+    assert staticGreeter.services.displayManager.sddm.settings.Theme.CursorSize == 24;
+    assert lib.elem pkgs.kdePackages.breeze staticGreeter.environment.systemPackages;
+    assert !(lib.elem pkgs.kdePackages.breeze enabled.environment.systemPackages);
     assert lib.elem pkgs.kdePackages.qtdeclarative staticGreeter.services.displayManager.sddm.extraPackages;
     assert lib.elem pkgs.kdePackages.qtsvg staticGreeter.services.displayManager.sddm.extraPackages;
     assert lib.elem sddm.theme staticGreeter.environment.systemPackages;
@@ -159,7 +164,7 @@ let
     assert disabled.users.users.${username}.shell == baseline.users.users.${username}.shell;
     pkgs.runCommand "hyprixe-profile-disabled" { } ''
       files='${disabledHome.home.activationPackage}/home-files'
-      for name in 'hypr/hyprland.lua' '${monitorFile}' '${target}'; do
+      for name in 'hypr/hyprland.lua' '${monitorFile}' '${target}' '${cursorBootstrap}'; do
         test ! -e "$files/${configDirectory}/$name"
         test ! -L "$files/${configDirectory}/$name"
       done
@@ -183,6 +188,8 @@ let
     assert lib.elem enabled.programs.hyprland.portalPackage enabled.xdg.portal.extraPortals;
     assert lib.elem pkgs.xdg-desktop-portal-gtk enabled.xdg.portal.extraPortals;
     assert !enabledHome.wayland.windowManager.hyprland.enable;
+    assert enabledHome.home.pointerCursor.enable;
+    assert !enabledHome.home.pointerCursor.hyprcursor.enable;
     assert enabledHome.xdg.configFile.${monitorFile}.source == canonicalMonitor;
     assert (runtime enabled).homeServices == (runtime baseline).homeServices;
     assert lib.elem pkgs.kitty enabledHome.home.packages;
@@ -193,6 +200,20 @@ let
       source "$HOME/.config/uwsm/env-hyprland.d/50-hyprixe.sh"
       test "$XDG_CONFIG_HOME" = '${homeDirectory}/${configDirectory}'
       export XDG_CONFIG_HOME="$HOME/${configDirectory}"
+      cmp "$HOME/.config/${cursorBootstrap}" "$XDG_CONFIG_HOME/${cursorBootstrap}"
+      export XCURSOR_PATH=/existing/icons
+      source "$XDG_CONFIG_HOME/${cursorBootstrap}"
+      test "$XCURSOR_THEME" = breeze_cursors
+      test "$XCURSOR_SIZE" = 24
+      test "$XCURSOR_PATH" = '${pkgs.kdePackages.breeze}/share/icons:/existing/icons'
+      test -r "$HOME/.data-fixture/icons/breeze_cursors/cursors/left_ptr"
+      grep -Fxq 'Inherits=breeze_cursors' "$HOME/.data-fixture/icons/default/index.theme"
+      for version in 3 4; do
+        grep -Fxq 'gtk-cursor-theme-name=breeze_cursors' "$XDG_CONFIG_HOME/gtk-$version.0/settings.ini"
+        grep -Fxq 'gtk-cursor-theme-size=24' "$XDG_CONFIG_HOME/gtk-$version.0/settings.ini"
+      done
+      grep -Eq '^Xcursor\.theme:[[:space:]]+breeze_cursors$' "$HOME/.Xresources"
+      grep -Eq '^Xcursor\.size:[[:space:]]+24$' "$HOME/.Xresources"
       test ! -e "$XDG_CONFIG_HOME/hypr/hyprland.conf"
       cmp '${canonicalMonitor}' "$XDG_CONFIG_HOME/${monitorFile}"
       cmp '${coreHypr}/hyprland.lua' "$XDG_CONFIG_HOME/hypr/hyprland.lua"
@@ -278,6 +299,7 @@ let
       export HOME='${(homeOf enabledDefault).home.activationPackage}/home-files'
       unset XDG_CONFIG_HOME
       test ! -e "$HOME/.config/uwsm/env-hyprland.d/50-hyprixe.sh"
+      test -f "$HOME/.config/${cursorBootstrap}"
       ${verifyConfig}
       touch "$out"
     '';

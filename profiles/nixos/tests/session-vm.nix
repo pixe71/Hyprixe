@@ -46,7 +46,7 @@ in
     hardware.graphics.enable = true;
     environment.sessionVariables.LIBGL_ALWAYS_SOFTWARE = "1";
     environment.systemPackages = [
-      pkgs.jq pkgs.fontconfig pkgs.polkit pkgs.xdg-utils rofi sddm.client
+      pkgs.jq pkgs.fontconfig pkgs.grim pkgs.polkit pkgs.xdg-utils rofi sddm.client
       (pkgs.writeShellScriptBin "probe-brightness" ''
         exec ${lib.getExe gtkPython} ${./brightness-session.py} \
           ${../../../common/local/bin/hyprixe-brightness-popup}
@@ -89,8 +89,11 @@ in
   };
 
   testScript = (builtins.readFile ../../../common/theme/hyprland_errors.py) + ''
+    from base64 import b64decode
+    from io import BytesIO
     from pathlib import Path
     from shlex import quote
+    from struct import unpack_from
     from time import sleep
     from PIL import Image, ImageChops, ImageOps
 
@@ -142,6 +145,59 @@ in
         with Image.open(Path(machine.out_dir) / (name + ".png")) as image:
             return image.convert("RGB")
 
+    def check_cursor(label):
+        environment = dict(line.split("=", 1) for line in
+                           in_session("env | grep '^XCURSOR_'").splitlines())
+        assert environment["XCURSOR_THEME"] == "breeze_cursors"
+        assert environment["XCURSOR_SIZE"] == "24"
+        icon_dir = "${pkgs.kdePackages.breeze}/share/icons"
+        assert environment["XCURSOR_PATH"].split(":")[0] == icon_dir
+        check_cursor_environment(machine.succeed(user("systemctl --user show -P MainPID waybar.service")).strip())
+        cli = in_session("hyprctl getoption cursor:enable_hyprcursor -j")
+        assert json.loads(cli)["bool"] is False, cli
+        gtk_probe = (
+            "from gi import require_version; require_version('Gtk', '3.0'); "
+            "from gi.repository import Gtk; settings = Gtk.Settings.get_default(); "
+            "assert settings.get_property('gtk-cursor-theme-name') == 'breeze_cursors'; "
+            "assert settings.get_property('gtk-cursor-theme-size') == 24"
+        )
+        in_session("${lib.getExe gtkPython} -c " + quote(gtk_probe))
+        in_session("GDK_BACKEND=x11 ${lib.getExe gtkPython} -c " + quote(gtk_probe))
+
+        # Compare the actual Wayland screencopy cursor image against the
+        # opaque pixels of the Breeze XCursor file at nominal size 24.
+        raw = Path(icon_dir + "/breeze_cursors/cursors/left_ptr").read_bytes()
+        toc_count, = unpack_from("<I", raw, 12)
+        offset = next(offset for kind, size, offset in
+                      (unpack_from("<III", raw, 16 + 12 * i) for i in range(toc_count))
+                      if kind == 0xfffd0002 and size == 24)
+        width, height, hot_x, hot_y = unpack_from("<IIII", raw, offset + 16)
+        pixels = unpack_from(f"<{width * height}I", raw, offset + 36)
+        dispatch("hl.dsp.cursor.move({ x = 100, y = 250 })")
+        sleep(1)
+        capture = b64decode(in_session("grim -c -s 1 -g '80,230 60x60' - | base64 -w0"))
+        with_cursor = Image.open(BytesIO(capture)).convert("RGB")
+        reference = []
+        for i, pixel in enumerate(pixels):
+            if pixel >> 24 == 255:
+                point = (20 - hot_x + i % width, 20 - hot_y + i // width)
+                rgb = ((pixel >> 16) & 255, (pixel >> 8) & 255, pixel & 255)
+                reference.append((point, rgb))
+        with_cursor.resize((360, 360), Image.Resampling.NEAREST).save(
+            Path(machine.out_dir) / f"cursor-{label}.png"
+        )
+        # Compositor readback rounds individual RGB channels by one level.
+        assert reference
+        for point, rgb in reference:
+            actual = with_cursor.getpixel(point)
+            assert isinstance(actual, tuple)
+            assert max(abs(a - b) for a, b in zip(actual, rgb)) <= 1, (point, rgb, actual)
+
+    def check_cursor_environment(pid):
+        settings = machine.succeed(f"tr '\\0' '\\n' < /proc/{pid}/environ | grep '^XCURSOR_'")
+        assert "XCURSOR_THEME=breeze_cursors" in settings.splitlines(), settings
+        assert "XCURSOR_SIZE=24" in settings.splitlines(), settings
+
     def desktop_ready(wallpaper="min_forest.jpg"):
         for unit in desktop_units:
             machine.wait_until_succeeds(user(f"systemctl --user is-active {unit}"), timeout=90)
@@ -157,6 +213,7 @@ in
     ]
     daemon_pid = "pgrep -u 1000 -f '^/nix/store/[^/]+/bin/awww-daemon( |$)'"
     greeter_process = "pgrep -u sddm -f 'sddm-greeter.*--socket'"
+    home_manager_unit = '"home-manager-$(systemd-escape ${username}).service"'
     server = "hyprixe-sddm-sync"
     state_dir = "/var/lib/hyprixe/theme"
     current = state_dir + "/current"
@@ -219,6 +276,8 @@ in
 
     with subtest("install from an external configuration on an existing host"):
         machine.wait_for_unit("display-manager.service")
+        machine.wait_until_succeeds(greeter_process, timeout=90)
+        machine.wait_until_succeeds("test -S /run/user/$(id -u sddm)/bus")
         base = machine.succeed("readlink -f /run/current-system").strip()
         generation_a = machine.succeed(f"readlink -f {base}/specialisation/hyprixe-installed").strip()
         static = machine.succeed(f"readlink -f {base}/specialisation/sddm-static").strip()
@@ -232,11 +291,26 @@ in
         machine.succeed(host_file, "test -L /home/${peer}/.config/hypr/hyprland.lua")
         machine.wait_for_unit(server + ".socket")
         machine.succeed("systemctl restart display-manager.service")
+        machine.succeed(
+            "grep -Fx 'CursorTheme=breeze_cursors' /etc/sddm.conf.d/00-nixos.conf",
+            "grep -Fx 'CursorSize=24' /etc/sddm.conf.d/00-nixos.conf",
+            "runuser -u sddm -- test -r /run/current-system/sw/share/icons/breeze_cursors/cursors/left_ptr",
+        )
     machine.fail(f"systemctl is-active {server}.service")
     assert machine.succeed(f"stat -c '%a %U %G' /run/{server}.sock").strip() == "660 root hyprixe-sddm-sync"
     machine.succeed(f"test -f {policy} && test ! -L {policy} && test \"$(stat -c '%a %u' {policy})\" = '444 0'")
     greeter("sddm-first-boot", official)
+    greeter_pid = machine.succeed(greeter_process).strip()
+    greeter_x11 = machine.succeed(f"tr '\\0' '\\n' < /proc/{greeter_pid}/environ | grep -E '^(DISPLAY|XAUTHORITY)='")
+    resources = machine.succeed("runuser -u sddm -- env "
+                               + " ".join(quote(line) for line in greeter_x11.splitlines())
+                               + " ${lib.getExe pkgs.xrdb} -query")
+    assert "Xcursor.theme:\tbreeze_cursors" in resources, resources
+    assert "Xcursor.size:\t24" in resources, resources
     login()
+    desktop_ready()
+    with subtest("Wayland renders the Breeze cursor at 24 pixels"):
+        check_cursor("first-login")
 
     def snapshot(wallpaper, palette):
         published = json.loads(machine.succeed(f"cat {current}/palette.json"))
@@ -355,6 +429,8 @@ in
     assert {1, 2, 3, 4} <= {workspace["id"] for workspace in workspaces}, workspaces
 
     desktop_ready()
+    with subtest("cursor survives a new boot"):
+        check_cursor("reboot")
     desktop = screenshot("hyprixe-desktop")
     machine.succeed(
         "test -s ${homeDirectory}/.state-fixture/hyprixe/session.log",
@@ -511,6 +587,7 @@ in
     kitty = "hyprctl clients -j | jq -e '[.[] | select(.class == \"kitty\")]"
     machine.send_key("meta_l-ret")
     wait_session(kitty + " | length == 1'")
+    check_cursor_environment(in_session(kitty + " | .[0].pid'").strip())
     window = json.loads(in_session(kitty + " | .[0].address'"))
     sleep(2)
     click(62, 20)
@@ -541,6 +618,8 @@ in
 
     try:
         open_launcher()
+        rofi_pid = machine.succeed("pgrep -u 1000 -f '^[^ ]*/bin/rofi .*config-launcher\\.rasi '").strip()
+        check_cursor_environment(rofi_pid)
     finally:
         preview = screenshot("hyprixe-rofi")
     # The sky and forest samples verify that the asynchronous preview painted.
@@ -590,6 +669,7 @@ in
         dolphin = "hyprctl clients -j | jq -e '.[] | select(.class | endswith(\"dolphin\"))'"
         wait_session(dolphin)
         dolphin_pid = json.loads(in_session(dolphin))["pid"]
+        check_cursor_environment(dolphin_pid)
         wait_session(f"grep -F libkvantum.so /proc/{dolphin_pid}/maps")
         machine.screenshot("hyprixe-dolphin")
         in_session('test -w "$XDG_CONFIG_HOME/dolphinrc"; test ! -L "$XDG_CONFIG_HOME/dolphinrc"')
@@ -600,7 +680,7 @@ in
         in_session('kwriteconfig6 --file dolphinrc --group HyprixeFixture --key Saved preserve')
         machine.send_key("meta_l-a")  # Physical QEMU A is logical Q on AZERTY.
         wait_session("! " + dolphin)
-        machine.succeed('systemctl restart "home-manager-$(systemd-escape ${username}).service"')
+        machine.succeed(f"systemctl restart {home_manager_unit}")
         assert in_session("kreadconfig6 --file dolphinrc --group HyprixeFixture --key Saved").strip() == "preserve"
         open_launcher()
         click(255, 381)
@@ -765,6 +845,8 @@ in
         desktop_ready(filename)
 
     reconnect("photo-b.png")
+    with subtest("cursor survives logout and a new UWSM session"):
+        check_cursor("reconnect")
     assert "dynamic theming: enabled" in in_session("hyprixe-theme status")
     assert json.loads(in_session(f"cat {theme}/palette.json")) == palette_b
     in_session('rm -rf "$XDG_CACHE_HOME/hyprixe/theme"')
@@ -858,8 +940,8 @@ in
         existing = "${homeDirectory}/.zshrc"
         machine.succeed("runuser -u ${username} -- sh -c " + quote(f"printf '%s\\n' 'Personal shell file' > {existing}"))
         machine.execute(f"{generation_a}/bin/switch-to-configuration test")
-        machine.wait_until_succeeds("systemctl is-failed home-manager-${username}.service")
+        machine.wait_until_succeeds(f"systemctl is-failed {home_manager_unit}")
         machine.succeed(f"test ! -L {existing} && grep -Fqx 'Personal shell file' {existing}", host_file)
-        machine.succeed("journalctl -b -u home-manager-${username}.service --no-pager | grep -F '.zshrc'")
+        machine.succeed(f"journalctl -b -u {home_manager_unit} --no-pager | grep -F '.zshrc'")
   '';
 }

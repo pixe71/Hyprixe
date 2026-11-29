@@ -2,6 +2,7 @@
 
 let
   cfg = config.programs.hyprixe.sddm;
+  cursor = import ./cursor.nix { inherit lib pkgs; };
   packages = import ../packages/sddm.nix { inherit pkgs; dynamic = cfg.sync.enable; };
   service = "hyprixe-sddm-sync";
   receiver = "hyprixe-theme";
@@ -40,15 +41,28 @@ in
       ];
     }
     (lib.mkIf cfg.enable {
-      environment.systemPackages = [ packages.theme ];
-      environment.pathsToLink = [ "/share/sddm/themes" ];
+      environment.systemPackages = [ packages.theme cursor.package ];
+      environment.pathsToLink = [ "/share/sddm/themes" "/share/icons" ];
       fonts.packages = [ pkgs.jetbrains-mono ];
+      # SDDM 0.21 runs its X11 setup with its own PATH. Provide the cursor
+      # utilities by absolute path and publish the X resources used by Qt.
+      services.xserver.displayManager.setupCommands =
+        lib.mkIf (!config.services.displayManager.sddm.wayland.enable) (lib.mkBefore ''
+          XCURSOR_PATH=/run/current-system/sw/share/icons \
+            ${lib.getExe pkgs.xsetroot} -cursor_name left_ptr
+          printf 'Xcursor.theme: %s\nXcursor.size: %s\n' "$XCURSOR_THEME" "$XCURSOR_SIZE" |
+            ${lib.getExe pkgs.xrdb} -nocpp -merge
+        '');
       services.displayManager.sddm = {
         theme = packages.name;
         extraPackages = with pkgs.kdePackages; [ qtdeclarative qtsvg ];
         settings = {
           General.InputMethod = "";
-          Theme.EnableAvatars = false;
+          Theme = {
+            EnableAvatars = false;
+            CursorTheme = lib.mkDefault cursor.name;
+            CursorSize = lib.mkDefault cursor.size;
+          };
         };
       };
     })

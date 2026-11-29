@@ -25,11 +25,42 @@ let
   applications = import ./applications.nix {
     inherit config lib pkgs core uwsm systemd theme hyprland rofi;
   };
+  breezeCursor = import ./cursor.nix { inherit lib pkgs; };
+  cursor = config.home.pointerCursor;
+  gtkCursor = config.gtk.cursorTheme;
+  # GTK Wayland reads GSettings before settings.ini. With a custom XDG
+  # root the activation-time dconf writer may have used the login default.
+  # Supply the declared cursor as a schema default without copying user data.
+  cursorSchemas = pkgs.runCommand "hyprixe-cursor-schemas" {
+    nativeBuildInputs = [ pkgs.glib ];
+  } ''
+    mkdir "$out"
+    cp ${pkgs.gsettings-desktop-schemas}/share/gsettings-schemas/*/glib-2.0/schemas/*.xml "$out/"
+    cat > "$out/99-hyprixe.gschema.override" <<'EOF'
+    [org.gnome.desktop.interface]
+    cursor-theme=${builtins.toJSON gtkCursor.name}
+    cursor-size=${toString gtkCursor.size}
+    EOF
+    glib-compile-schemas --strict "$out"
+  '';
+  cursorBootstrap = "uwsm/env-hyprland.d/60-hyprixe-cursor.sh";
+  cursorEnv = pkgs.writeText "hyprixe-uwsm-cursor.sh" (''
+    export XCURSOR_THEME=${lib.escapeShellArg cursor.name}
+    export XCURSOR_SIZE=${toString cursor.x11.size}
+    export XCURSOR_PATH=${lib.escapeShellArg "${cursor.package}/share/icons"}''${XCURSOR_PATH:+:$XCURSOR_PATH}
+  '' + lib.optionalString (config.gtk.enable && gtkCursor != null) ''
+    export GSETTINGS_SCHEMA_DIR=${cursorSchemas}''${GSETTINGS_SCHEMA_DIR:+:$GSETTINGS_SCHEMA_DIR}
+  '');
   sessionUnits = desktop.units // applications.units;
   sessionEnv = lib.concatStringsSep "\n" (lib.filter (
     line: !(lib.hasPrefix ''hl.env("QT_STYLE_OVERRIDE",'' line
-      || lib.hasPrefix ''hl.env("QT_QPA_PLATFORMTHEME",'' line)
-  ) (lib.splitString "\n" (builtins.readFile (hypr + "/lua/env.lua"))));
+      || lib.hasPrefix ''hl.env("QT_QPA_PLATFORMTHEME",'' line
+      || lib.hasPrefix ''hl.env("XCURSOR_'' line)
+  ) (lib.splitString "\n" (builtins.readFile (hypr + "/lua/env.lua")))) + lib.optionalString cursor.enable ''
+
+    -- Breeze is an XCursor theme. Do not substitute a native Hyprcursor theme.
+    hl.config({ cursor = { enable_hyprcursor = false } })
+  '';
   home = config.home.homeDirectory;
   customConfig = config.xdg.configHome != "${home}/.config";
   customXdg = customConfig
@@ -148,6 +179,15 @@ in
     ];
 
     fonts.fontconfig.enable = true;
+    gtk.enable = lib.mkDefault cursor.enable;
+    home.pointerCursor = {
+      enable = lib.mkDefault true;
+      name = lib.mkDefault breezeCursor.name;
+      size = lib.mkDefault breezeCursor.size;
+      package = lib.mkDefault breezeCursor.package;
+      gtk.enable = lib.mkDefault true;
+      x11.enable = lib.mkDefault true;
+    };
     home.packages = desktop.packages ++ applications.packages ++ [ theme.package theme.brightness wallust ];
     xdg.dataFile = theme.dataFiles // applications.dataFiles;
     home.activation.hyprixeInitialTheme = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
@@ -170,11 +210,14 @@ in
       "hypr/scripts/SessionStartup.sh".source = sessionStartup;
     } // lib.optionalAttrs customXdg {
       "${xdgBootstrap}".source = xdgEnv;
+    } // lib.optionalAttrs cursor.enable {
+      "${cursorBootstrap}".source = cursorEnv;
     };
 
     home.file = applications.homeFiles // lib.optionalAttrs customConfig ({
       # UWSM can discover the custom root from a login still using the XDG default.
       ".config/${xdgBootstrap}".source = xdgEnv;
-    } // lib.mapAttrs' (path: file: lib.nameValuePair ".config/${path}" file) units);
+    } // lib.mapAttrs' (path: file: lib.nameValuePair ".config/${path}" file) units
+      // lib.optionalAttrs cursor.enable { ".config/${cursorBootstrap}".source = cursorEnv; });
   };
 }

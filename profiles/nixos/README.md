@@ -94,6 +94,24 @@ hyprixe-session.target` and `journalctl --user -b -u hyprixe-wallpaper.service
 -u waybar.service`. After repairing an unusable theme cache, restart Waybar
 and SwayNC if they started with the packaged fallback stylesheet.
 
+### Pointer cursor
+
+The Hyprixe Home Manager profile applies the Core's Breeze XCursor
+(`breeze_cursors`, 24 pixels). UWSM makes the theme available before Hyprland
+starts, including when the account uses custom XDG directories. Home Manager
+provides the theme and its GTK and X11 settings. A host with existing Home
+Manager GTK preferences can keep using the `gtk` options. If activation
+reports a collision with an unmanaged GTK settings file or cursor link,
+keep a copy and migrate the settings you want to preserve before retrying.
+
+```sh
+systemctl --user show-environment | grep '^XCURSOR_'
+hyprctl getoption cursor:enable_hyprcursor -j
+```
+
+After a new login, expect `XCURSOR_THEME=breeze_cursors`, `XCURSOR_SIZE=24`,
+a store directory in `XCURSOR_PATH`, and `"bool": false` for the Hyprcursor option.
+
 ## Desktop applications
 
 - **Waybar 0.16.0** uses the stable Nixpkgs recipe and a fixed upstream source
@@ -220,6 +238,9 @@ modules for Quick, Basic Controls, Layouts and Effects, and Qt SVG for the icon.
 JetBrains Mono is provided at system scope. The theme uses its packaged
 avatar and leaves the virtual keyboard inactive. The profile uses the host's
 SDDM service, session selection and authentication settings.
+The NixOS greeter defaults to the same Breeze cursor and size as the desktop.
+The Debian greeter inherits the host's cursor settings. A NixOS host can
+override the greeter's `Theme.CursorTheme` and `Theme.CursorSize` settings.
 The graphical fixture exercises X11 for the greeter and Wayland for the
 Hyprland session. The host configures its greeter keyboard layout.
 
