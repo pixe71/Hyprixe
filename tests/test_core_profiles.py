@@ -254,6 +254,7 @@ class DebianEquivalenceTests(unittest.TestCase):
             home.mkdir()
             stage = Path(tmp) / 'runtime'
             stage.mkdir()
+            # The frozen payload hashes include these stub bytes. They are never executed.
             for name in ('rofi', 'waybar', 'awww', 'awww-daemon'):
                 (stage / name).write_bytes(b'#!/bin/sh\nexit 0\n')
             for name, expected in fixture['cases'].items():

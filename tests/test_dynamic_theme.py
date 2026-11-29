@@ -730,8 +730,10 @@ class FormatAndArchitectureTests(unittest.TestCase):
                     (path / name).write_text(outputs[name])
 
     def test_runtime_cannot_target_git_checkout(self):
-        with patch.dict(os.environ, XDG_CACHE_HOME=str(ROOT / '.cache')):
-            with self.assertRaisesRegex(ValueError, 'outside the Git checkout'): engine.Engine(RESOURCES)
+        with tempfile.TemporaryDirectory() as checkout:
+            (Path(checkout) / '.git').mkdir()
+            with patch.dict(os.environ, XDG_CACHE_HOME=str(Path(checkout) / '.cache')):
+                with self.assertRaisesRegex(ValueError, 'outside the Git checkout'): engine.Engine(RESOURCES)
 
     def test_core_is_platform_independent_and_components_never_use_raw_indices(self):
         text = (RESOURCES / 'engine.py').read_text()

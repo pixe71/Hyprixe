@@ -3,15 +3,16 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-from support import source_path, configure_imports, shell_bytes
+from support import source_path, configure_imports, shell_bytes, write_mock
 configure_imports()
 
 SCRIPTS = source_path(ROOT, '.config/hypr/scripts')
-MOCK = '''#!/usr/bin/python3
+MOCK = '''\
 import json, os, pathlib, sys
 name=pathlib.Path(sys.argv[0]).name
 root=pathlib.Path(os.environ['MOCK_ROOT'])
@@ -54,7 +55,6 @@ elif name=='hyprixe-theme':
 '''
 
 
-@unittest.skipUnless(shutil.which('jq'), 'jq required for runtime script mocks')
 class RuntimeTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(prefix='hyprixe-runtime-test-')
@@ -62,16 +62,14 @@ class RuntimeTests(unittest.TestCase):
         bin_dir = self.root / 'bin'
         bin_dir.mkdir()
         for name in ('hyprctl', 'awww', 'awww-daemon', 'rofi', 'sleep', 'systemctl', 'pgrep', 'waybar', 'uwsm'):
-            p = bin_dir / name
-            p.write_text(MOCK)
-            p.chmod(0o755)
+            write_mock(bin_dir / name, MOCK)
         self.env = dict(os.environ, HOME=str(self.root), XDG_RUNTIME_DIR=str(self.root),
                         XDG_CONFIG_HOME=str(source_path(ROOT, '.config')), XDG_DATA_HOME=str(self.root / 'data'),
                         XDG_STATE_HOME=str(self.root / 'state'), MOCK_ROOT=str(self.root),
                         PATH=str(bin_dir) + ':' + os.environ['PATH'])
         helper = self.root / '.local/bin/hyprixe-theme'
         helper.parent.mkdir(parents=True)
-        helper.write_text(MOCK); helper.chmod(0o755)
+        write_mock(helper, MOCK)
         wallpaper = self.root / 'data/hyprixe/wallpapers/min_forest.jpg'
         wallpaper.parent.mkdir(parents=True)
         wallpaper.write_bytes(b'wallpaper fixture')
@@ -168,9 +166,8 @@ class RuntimeTests(unittest.TestCase):
     def test_switcher_prefers_managed_rofi(self):
         managed = self.root / '.local/bin/rofi'
         managed.parent.mkdir(parents=True, exist_ok=True)
-        managed.write_text(MOCK.replace("name=pathlib.Path(sys.argv[0]).name", "name='rofi-managed'")
-                           + "\nif name=='rofi-managed': print('0')\n")
-        managed.chmod(0o755)
+        write_mock(managed, MOCK.replace("name=pathlib.Path(sys.argv[0]).name", "name='rofi-managed'")
+                   + "\nif name=='rofi-managed': print('0')\n")
         result = self.run_script('WindowSwitcher.sh')
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertTrue(any(c[0] == 'rofi-managed' for c in self.calls()))
@@ -331,8 +328,7 @@ class RuntimeTests(unittest.TestCase):
 
     def test_power_menu_only_forwards_to_shared_wlogout_helper(self):
         helper = self.root / 'bin/hyprixe-session'
-        helper.write_text(MOCK + '\nsys.exit(int(os.environ.get("MOCK_SESSION_STATUS", "0")))\n')
-        helper.chmod(0o755)
+        write_mock(helper, MOCK + '\nsys.exit(int(os.environ.get("MOCK_SESSION_STATUS", "0")))\n')
         for status in (0, 17):
             with self.subTest(status=status):
                 (self.root / 'calls').write_text('')
@@ -354,7 +350,7 @@ class InstallPreflightTests(unittest.TestCase):
         # Existing WSL/Linux test environment intentionally has no Hyprland session.
         with tempfile.TemporaryDirectory() as tmp:
             env = dict(os.environ, PATH=tmp)
-            r = subprocess.run(['/usr/bin/python3', str(source_path(ROOT, 'scripts/check-deps.py'))], env=env, capture_output=True)
+            r = subprocess.run([sys.executable, str(source_path(ROOT, 'scripts/check-deps.py'))], env=env, capture_output=True)
             self.assertNotEqual(r.returncode, 0)
             self.assertIn(b'Missing commands', r.stderr)
 

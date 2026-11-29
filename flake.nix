@@ -17,6 +17,8 @@
     }:
     let
       system = "x86_64-linux";
+      pkgs = nixpkgs.legacyPackages.${system};
+      desktopPackages = import ./profiles/nixos/packages { inherit pkgs; };
       tests = import ./profiles/nixos/tests {
         inherit nixpkgs home-manager system;
         hyprixe = self;
@@ -27,8 +29,32 @@
       homeManagerModules.default = import ./profiles/nixos/modules/home.nix;
 
       checks.${system} = tests.checks;
-      packages.${system} = (import ./profiles/nixos/packages {
-        pkgs = nixpkgs.legacyPackages.${system};
-      }) // { session-vm = tests.sessionVM; };
+      packages.${system} = desktopPackages // { session-vm = tests.sessionVM; };
+      devShells.${system}.default = pkgs.mkShell {
+        FONTCONFIG_FILE = pkgs.makeFontsConf { fontDirectories = [ pkgs.jetbrains-mono ]; };
+        packages = with pkgs; [
+          (python3.withPackages (ps: [ ps.pillow ps.pygobject3 ]))
+          bash
+          coreutils
+          diffutils
+          findutils
+          gawk
+          gitMinimal
+          gnugrep
+          gnused
+          jq
+          lua5_4
+          procps
+          shellcheck
+          util-linux
+          gobject-introspection
+          gtk3
+          hyprland
+          kitty
+          desktopPackages.rofi
+          desktopPackages.wallust
+          desktopPackages.waybar
+        ];
+      };
     };
 }

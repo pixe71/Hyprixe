@@ -7,12 +7,12 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-from support import source_path, configure_imports, shell_bytes
+from support import source_path, configure_imports, shell_bytes, write_mock
 configure_imports()
 
 SCRIPT = source_path(ROOT, '.config/hypr/scripts/ScreenShot.sh')
 PNG = b'\x89PNG\r\n\x1a\nmock capture bytes'
-MOCK = '''#!/usr/bin/python3
+MOCK = '''\
 import json, os, pathlib, sys
 root=pathlib.Path(os.environ['SCREENSHOT_TEST_ROOT'])
 name=pathlib.Path(sys.argv[0]).name
@@ -46,9 +46,7 @@ class ScreenshotTests(unittest.TestCase):
         self.scratch = self.root / 'tmp'
         self.scratch.mkdir()
         for command in ('grim', 'slurp', 'wl-copy', 'xdg-user-dir', 'notify-send', 'swappy', 'sleep', 'date'):
-            executable = self.bin / command
-            executable.write_text(MOCK)
-            executable.chmod(0o755)
+            write_mock(self.bin / command, MOCK)
         (self.root / 'clipboard').write_bytes(b'previous clipboard')
         self.env = dict(os.environ, HOME=str(self.home), TMPDIR=str(self.scratch),
                         SCREENSHOT_TEST_ROOT=str(self.root), PATH=str(self.bin) + ':' + os.environ['PATH'])

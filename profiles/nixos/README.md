@@ -309,8 +309,24 @@ on demand. Waybar hides the control when no usable screen backlight is found.
 
 ## Checks
 
-From the repository root with Nix flakes enabled, use a `path:` reference to
-include new files before they are tracked by Git.
+### Core regression suite
+
+From the repository root on x86_64 NixOS with flakes enabled, run as your
+ordinary user:
+
+```sh
+nix develop -c ./verify.sh --profile nixos
+```
+
+The dev shell uses the locked Nixpkgs and includes Python with Pillow, Bash,
+jq, flock, ShellCheck, Lua and the packaged native validators. The verifier
+reports missing mandatory dependencies before starting the tests. This command
+checks the shared source and runs the Core regression suite with isolated test
+data. NixOS module integration and the running desktop have separate checks.
+
+### NixOS integration
+
+Use a `path:` reference when testing new files that Git does not yet track.
 
 ```sh
 nix flake show path:.
@@ -319,8 +335,6 @@ nix flake check path:.
 sh profiles/nixos/tests/external/check.sh
 nix build --no-link --no-write-lock-file --override-input hyprixe "path:$PWD" \
   "path:$PWD/profiles/nixos/tests/external#session-vm"
-./verify.sh
-./verify.sh --profile nixos
 ```
 
 The `x86_64-linux` checks compare the disabled fixture with a host that
@@ -354,3 +368,19 @@ configuration in the guest. It checks account isolation and preservation of
 an existing shell file on an activation collision. Run the graphical
 test on a Linux builder with QEMU and access to KVM. Nix evaluation and the
 regular checks can run on a Linux builder without KVM.
+
+### Installed-session diagnostics
+
+Run these read-only checks from a terminal inside the Hyprixe session:
+
+```sh
+hyprctl configerrors -j
+systemctl --user status graphical-session.target hyprixe-session.target
+systemctl --user --failed
+hyprixe-theme status
+journalctl --user -b -u hyprixe-wallpaper.service -u waybar.service --no-pager
+```
+
+On a host using SDDM, `journalctl -b -u display-manager.service --no-pager`
+reports greeter and login events. The installed-layout options of `verify.sh`,
+including `--session`, `--dependencies` and `--sddm`, target Debian.

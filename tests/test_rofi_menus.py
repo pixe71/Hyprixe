@@ -10,7 +10,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-from support import source_path, configure_imports, shell_bytes
+from support import source_path, configure_imports, shell_bytes, write_mock
 configure_imports()
 
 sys.path.insert(0, str(ROOT / 'scripts'))
@@ -71,7 +71,7 @@ class SharedThemeTests(unittest.TestCase):
         self.assertNotIn('wallpaper-panel', themes['config-clipboard']['mainbox']['children'])
 
 
-MOCK = r'''#!/usr/bin/python3
+MOCK = r'''
 import json,os,pathlib,sys
 root=pathlib.Path(os.environ['MOCK_ROOT']);name=pathlib.Path(sys.argv[0]).name
 with (root/'calls').open('a') as f:f.write(json.dumps([name]+sys.argv[1:])+'\n')
@@ -98,9 +98,7 @@ class ClipboardTests(unittest.TestCase):
         bins = self.home / 'bin'
         bins.mkdir()
         for name in ('rofi', 'cliphist', 'wl-copy', 'pkill', 'notify-send'):
-            path = bins / name
-            path.write_text(MOCK)
-            path.chmod(0o755)
+            write_mock(bins / name, MOCK)
         self.env = dict(os.environ, HOME=str(self.home), XDG_CONFIG_HOME=str(self.home / 'settings with spaces'),
                         MOCK_ROOT=str(self.home), PATH=str(bins) + ':' + os.environ['PATH'])
 

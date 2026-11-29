@@ -1,11 +1,21 @@
 """Run common regressions separately from supported platform integration tests."""
 import argparse
 from pathlib import Path
+import shutil
 import sys
 import unittest
 from profile_checks import registry
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def missing_test_dependencies():
+    missing = [name for name in ('bash', 'jq', 'flock') if shutil.which(name) is None]
+    try:
+        import PIL.Image
+    except ImportError:
+        missing.append(f'Pillow (PIL for {sys.executable})')
+    return missing
 
 
 def flatten(suite):
@@ -34,6 +44,10 @@ def main():
     if args.group != 'common' and profiles[args.group]['status'] == 'planned':
         print('SKIPPED: planned profile has no implementation: ' + args.group)
         return 0
+    missing = missing_test_dependencies()
+    if missing:
+        print('Missing Core test dependencies: ' + ', '.join(missing), file=sys.stderr)
+        return 1
     tests = flatten(unittest.defaultTestLoader.discover(str(ROOT / 'tests')))
     chosen = list(select(tests, profiles, args.group))
     if not chosen:

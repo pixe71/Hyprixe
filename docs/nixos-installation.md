@@ -220,6 +220,11 @@ default using the host's existing boot configuration. [NixOS manual on configura
 
 ## Troubleshooting
 
+- **Source verification reports missing Pillow or jq**. Run
+  `nix develop -c ./verify.sh --profile nixos` from the Hyprixe checkout.
+  The dev shell supplies the test dependencies. See the
+  [verification commands](../profiles/nixos/README.md#checks) for module
+  integration tests and diagnostics inside an installed session.
 - **Evaluation fails**. Check the host and Home Manager error messages for
   duplicate modules and SDDM options. Run `nix flake show "path:$PWD"` to
   confirm the selected host key and that local source files are included.

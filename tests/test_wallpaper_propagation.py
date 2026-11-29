@@ -10,7 +10,7 @@ import unittest
 from unittest.mock import patch
 
 import test_dynamic_theme as dynamic
-from support import configure_imports
+from support import configure_imports, write_mock
 configure_imports()
 import deploy
 fixture, SWATCHES, engine, ROOT = dynamic.fixture, dynamic.SWATCHES, dynamic.engine, dynamic.ROOT
@@ -144,13 +144,11 @@ class WallpaperPropagationTests(unittest.TestCase):
         self.assertEqual(self.engine.current_wallpaper.resolve(), self.image)
         self.assertEqual(self.engine.cache_status(self.engine.load_state()), 'valid')
 
-    @unittest.skipUnless(shutil.which('jq'), 'startup helper monitor parsing needs jq')
     def test_real_startup_helper_uses_engine_for_persisted_and_absent_state(self):
         from test_runtime import MOCK
         bin_dir = self.root / 'mock-bin'; bin_dir.mkdir()
         for name in ('awww', 'awww-daemon', 'hyprctl', 'uwsm', 'systemctl', 'pgrep'):
-            command = bin_dir / name
-            command.write_text(MOCK); command.chmod(0o755)
+            write_mock(bin_dir / name, MOCK)
         helper = self.root / '.local/bin/hyprixe-theme'
         helper.parent.mkdir(parents=True)
         shutil.copyfile(ROOT / 'common/local/bin/hyprixe-theme', helper); helper.chmod(0o755)

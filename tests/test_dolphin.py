@@ -16,7 +16,7 @@ from unittest.mock import patch
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
-from support import source_path, configure_imports, shell_bytes
+from support import source_path, configure_imports, shell_bytes, write_mock
 configure_imports()
 
 sys.path.insert(0, str(ROOT / 'scripts'))
@@ -433,15 +433,15 @@ class DolphinInstallerTests(unittest.TestCase):
         self.home = Path(self.temp.name)
         self.bin = self.home / 'bin'
         self.bin.mkdir()
-        python = '''#!/usr/bin/python3
+        python = '''\
 import os,pathlib,sys
 if pathlib.Path(sys.argv[1]).name=='dolphin_checks.py':
  if not (pathlib.Path(os.environ['HOME'])/'dependencies-ready').exists():
   print('ERROR: fixture missing preview dependency',file=sys.stderr);sys.exit(1)
  print('PASS: fixture component dependencies');sys.exit(0)
-os.execv('/usr/bin/python3',['python3']+sys.argv[1:])
+os.execv(sys.executable, [sys.executable, *sys.argv[1:]])
 '''
-        sudo = '''#!/usr/bin/python3
+        sudo = '''\
 import json,os,pathlib,sys
 home=pathlib.Path(os.environ['HOME'])
 with (home/'apt-calls').open('a') as out:out.write(json.dumps(sys.argv[1:])+'\\n')
@@ -449,13 +449,12 @@ assert sys.argv[1]=='apt-get',sys.argv
 if os.environ.get('MOCK_APT_FAILURE'):sys.exit(17)
 if sys.argv[2]=='install':(home/'dependencies-ready').touch()
 '''
-        for name, code in (('python3', python), ('sudo', sudo), ('pgrep', '#!/bin/sh\nexit 1\n')):
-            path = self.bin / name
-            path.write_text(code)
-            path.chmod(0o755)
+        write_mock(self.bin / 'python3', python)
+        write_mock(self.bin / 'sudo', sudo)
+        write_mock(self.bin / 'pgrep', 'exit 1\n', interpreter=shutil.which('bash'))
         for path in [self.home, *self.home.rglob('*')]:
             os.chown(path, 65534, 65534)
-        self.env = dict(os.environ, HOME=str(self.home), PATH=str(self.bin) + ':/usr/bin:/bin',
+        self.env = dict(os.environ, HOME=str(self.home), PATH=str(self.bin) + os.pathsep + os.environ['PATH'],
                         XDG_CONFIG_HOME=str(self.home / '.config'), XDG_DATA_HOME=str(self.home / '.local/share'),
                         XDG_STATE_HOME=str(self.home / '.local/state'), PYTHONDONTWRITEBYTECODE='1')
 

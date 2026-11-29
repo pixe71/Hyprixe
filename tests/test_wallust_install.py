@@ -9,7 +9,7 @@ import tempfile
 import unittest
 from unittest.mock import Mock, patch
 
-from support import ROOT
+from support import ROOT, write_mock
 import wallust
 
 
@@ -54,8 +54,8 @@ class WallustInstallTests(unittest.TestCase):
             root = Path(folder); root.chmod(0o755)
             home = root / 'home'; home.mkdir(mode=0o777); home.chmod(0o777)
             binaries = root / 'bin'; binaries.mkdir()
-            binary = binaries / 'wallust'; binary.write_text('#!/bin/sh\necho wallust 2.10.0\n'); binary.chmod(0o755)
-            command = ['env', 'HOME=' + str(home), 'PATH=' + str(binaries) + ':/usr/bin:/bin',
+            write_mock(binaries / 'wallust', 'echo wallust 2.10.0\n', interpreter=shutil.which('bash'))
+            command = ['env', 'HOME=' + str(home), 'PATH=' + str(binaries) + os.pathsep + os.environ['PATH'],
                        'bash', str(ROOT / 'install.sh'), 'native', '--no-packages']
             if os.geteuid() == 0:
                 command = ['runuser', '-u', 'nobody', '--', *command]
