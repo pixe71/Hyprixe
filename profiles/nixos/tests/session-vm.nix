@@ -7,6 +7,7 @@
   rofi,
   gtkPython,
   peer ? "hyprixe-second",
+  cursorOnly ? false,
 }:
 
 let
@@ -19,6 +20,18 @@ let
     (builtins.substring 0 10 (builtins.hashString "sha256" "${username}-session-test"));
   rogue = "hyprixe-socket-test";
   sddm = import ../packages/sddm.nix { inherit pkgs; };
+  qt = pkgs.kdePackages;
+  qtCursorProbe = pkgs.stdenv.mkDerivation {
+    name = "probe-cursor-qt";
+    dontUnpack = true;
+    nativeBuildInputs = [ pkgs.pkg-config qt.wrapQtAppsHook ];
+    buildInputs = [ qt.qtbase qt.qtwayland ];
+    buildPhase = ''
+      $CXX ${./cursor-qt.cpp} -o probe-cursor-qt $(pkg-config --cflags --libs Qt6Widgets)
+    '';
+    installPhase = ''install -Dm755 probe-cursor-qt "$out/bin/probe-cursor-qt"'';
+  };
+  xlibPython = pkgs.python3.withPackages (ps: [ ps.xlib ]);
   wallpapers = pkgs.runCommand "hyprixe-vm-wallpaper-fixtures" {
     nativeBuildInputs = [ (pkgs.python3.withPackages (ps: [ ps.pillow ])) ];
   } ''
@@ -32,11 +45,11 @@ let
   };
 in
 {
-  name = "hyprixe-uwsm-session";
+  name = if cursorOnly then "hyprixe-cursor-surfaces" else "hyprixe-uwsm-session";
   extraPythonPackages = ps: [ ps.pillow ];
 
   nodes.machine = { pkgs, lib, ... }: {
-    imports = [ host ];
+    imports = [ host ] ++ lib.optional cursorOnly desktop;
     # The VM recreates its writable Nix store overlay at boot. Keep the user's
     # package environment in the system closure across both boot cycles.
     home-manager.useUserPackages = true;
@@ -51,7 +64,13 @@ in
         exec ${lib.getExe gtkPython} ${./brightness-session.py} \
           ${../../../common/local/bin/hyprixe-brightness-popup}
       '')
-    ];
+    ] ++ lib.optional cursorOnly qtCursorProbe;
+    # A stale same-name theme in an inherited search directory must not win.
+    environment.sessionVariables.XCURSOR_PATH = lib.mkIf cursorOnly
+      (lib.mkForce "/etc/hyprixe-older-cursors");
+    environment.etc."hyprixe-older-cursors/breeze_cursors" = lib.mkIf cursorOnly {
+      source = "${pkgs.adwaita-icon-theme}/share/icons/Adwaita";
+    };
     environment.etc."hyprixe-test/photo-a.jpg".source = "${wallpapers}/photo-a.jpg";
     environment.etc."hyprixe-test/photo-b.png".source = "${wallpapers}/photo-b.png";
     users.users.${username} = {
@@ -65,8 +84,18 @@ in
     security.polkit.adminIdentities = lib.mkForce [ "unix-user:${username}" ];
     users.users.${peer}.isNormalUser = true;
     users.users.${rogue}.isNormalUser = true;
-    home-manager.users.${username}.home.file.".pre-hyprixe".text = "Existing Home Manager file\n";
-    specialisation.hyprixe-installed.configuration = {
+    home-manager.users.${username} = {
+      home.file.".pre-hyprixe".text = "Existing Home Manager file\n";
+    } // lib.optionalAttrs cursorOnly {
+      # Keep the Hyprland update dialog from covering the cursor probe windows.
+      xdg.configFile."hypr/UserConfigs/user_settings.lua".source =
+        lib.mkForce (pkgs.writeText "cursor-probe-user-settings.lua" (
+          builtins.readFile ../../../common/config/hypr/UserConfigs/user_settings.lua + ''
+            hl.config({ ecosystem = { no_update_news = true, no_donation_nag = true } })
+          ''
+        ));
+    };
+    specialisation.hyprixe-installed.configuration = lib.mkIf (!cursorOnly) {
       imports = [ desktop ];
       programs.hyprixe.sddm.sync = {
         enable = true;
@@ -75,7 +104,7 @@ in
       # Fixture-only membership separates the protocol's UID check from DAC.
       users.users.${rogue}.extraGroups = [ "hyprixe-sddm-sync" ];
     };
-    specialisation.sddm-static.configuration = desktop;
+    specialisation.sddm-static.configuration = lib.mkIf (!cursorOnly) desktop;
 
     # The original host runs stock SDDM and already owns its UWSM session.
     programs.hyprland.enable = true;
@@ -88,14 +117,14 @@ in
     };
   };
 
-  testScript = (builtins.readFile ../../../common/theme/hyprland_errors.py) + ''
-    from base64 import b64decode
-    from io import BytesIO
-    from pathlib import Path
+  testScript = (builtins.readFile ../../../common/theme/hyprland_errors.py)
+    + (builtins.readFile ./cursor-visual.py)
+    + lib.optionalString (!cursorOnly) ''
+    from PIL import ImageChops
+    ''
+    + ''
     from shlex import quote
-    from struct import unpack_from
-    from time import sleep
-    from PIL import Image, ImageChops, ImageOps
+    from PIL import ImageOps
 
     def user(command):
         return (
@@ -145,13 +174,22 @@ in
         with Image.open(Path(machine.out_dir) / (name + ".png")) as image:
             return image.convert("RGB")
 
+    icon_dir = "${pkgs.kdePackages.breeze}/share/icons"
+
+    def cursor_at(label, x, y, *shapes):
+        try:
+            check_image(dispatch, in_session, machine.out_dir, icon_dir + "/breeze_cursors/cursors",
+                        label, x, y, *shapes)
+        except AssertionError:
+            machine.screenshot(label + "-full-screen")
+            print(in_session("hyprctl clients -j"))
+            raise
+
     def check_cursor(label):
         environment = dict(line.split("=", 1) for line in
                            in_session("env | grep '^XCURSOR_'").splitlines())
         assert environment["XCURSOR_THEME"] == "breeze_cursors"
         assert environment["XCURSOR_SIZE"] == "24"
-        icon_dir = "${pkgs.kdePackages.breeze}/share/icons"
-        assert environment["XCURSOR_PATH"].split(":")[0] == icon_dir
         check_cursor_environment(machine.succeed(user("systemctl --user show -P MainPID waybar.service")).strip())
         cli = in_session("hyprctl getoption cursor:enable_hyprcursor -j")
         assert json.loads(cli)["bool"] is False, cli
@@ -164,39 +202,13 @@ in
         in_session("${lib.getExe gtkPython} -c " + quote(gtk_probe))
         in_session("GDK_BACKEND=x11 ${lib.getExe gtkPython} -c " + quote(gtk_probe))
 
-        # Compare the actual Wayland screencopy cursor image against the
-        # opaque pixels of the Breeze XCursor file at nominal size 24.
-        raw = Path(icon_dir + "/breeze_cursors/cursors/left_ptr").read_bytes()
-        toc_count, = unpack_from("<I", raw, 12)
-        offset = next(offset for kind, size, offset in
-                      (unpack_from("<III", raw, 16 + 12 * i) for i in range(toc_count))
-                      if kind == 0xfffd0002 and size == 24)
-        width, height, hot_x, hot_y = unpack_from("<IIII", raw, offset + 16)
-        pixels = unpack_from(f"<{width * height}I", raw, offset + 36)
-        dispatch("hl.dsp.cursor.move({ x = 100, y = 250 })")
-        sleep(1)
-        capture = b64decode(in_session("grim -c -s 1 -g '80,230 60x60' - | base64 -w0"))
-        with_cursor = Image.open(BytesIO(capture)).convert("RGB")
-        reference = []
-        for i, pixel in enumerate(pixels):
-            if pixel >> 24 == 255:
-                point = (20 - hot_x + i % width, 20 - hot_y + i // width)
-                rgb = ((pixel >> 16) & 255, (pixel >> 8) & 255, pixel & 255)
-                reference.append((point, rgb))
-        with_cursor.resize((360, 360), Image.Resampling.NEAREST).save(
-            Path(machine.out_dir) / f"cursor-{label}.png"
-        )
-        # Compositor readback rounds individual RGB channels by one level.
-        assert reference
-        for point, rgb in reference:
-            actual = with_cursor.getpixel(point)
-            assert isinstance(actual, tuple)
-            assert max(abs(a - b) for a, b in zip(actual, rgb)) <= 1, (point, rgb, actual)
+        cursor_at("cursor-" + label, 100, 250, "left_ptr")
 
     def check_cursor_environment(pid):
         settings = machine.succeed(f"tr '\\0' '\\n' < /proc/{pid}/environ | grep '^XCURSOR_'")
         assert "XCURSOR_THEME=breeze_cursors" in settings.splitlines(), settings
         assert "XCURSOR_SIZE=24" in settings.splitlines(), settings
+        assert "XCURSOR_PATH=" + in_session("printenv XCURSOR_PATH").strip() in settings.splitlines(), settings
 
     def desktop_ready(wallpaper="min_forest.jpg"):
         for unit in desktop_units:
@@ -274,6 +286,7 @@ in
         # Renew its supplementary groups after changing socket enrollment.
         machine.succeed("systemctl restart user@1000.service")
 
+  '' + lib.optionalString (!cursorOnly) ''
     with subtest("install from an external configuration on an existing host"):
         machine.wait_for_unit("display-manager.service")
         machine.wait_until_succeeds(greeter_process, timeout=90)
@@ -299,6 +312,9 @@ in
     machine.fail(f"systemctl is-active {server}.service")
     assert machine.succeed(f"stat -c '%a %U %G' /run/{server}.sock").strip() == "660 root hyprixe-sddm-sync"
     machine.succeed(f"test -f {policy} && test ! -L {policy} && test \"$(stat -c '%a %u' {policy})\" = '444 0'")
+  '' + lib.optionalString cursorOnly ''
+    machine.wait_for_unit("display-manager.service")
+  '' + ''
     greeter("sddm-first-boot", official)
     greeter_pid = machine.succeed(greeter_process).strip()
     greeter_x11 = machine.succeed(f"tr '\\0' '\\n' < /proc/{greeter_pid}/environ | grep -E '^(DISPLAY|XAUTHORITY)='")
@@ -307,11 +323,124 @@ in
                                + " ${lib.getExe pkgs.xrdb} -query")
     assert "Xcursor.theme:\tbreeze_cursors" in resources, resources
     assert "Xcursor.size:\t24" in resources, resources
+  '' + lib.optionalString cursorOnly ''
+    def check_greeter_cursor(label):
+        pid = machine.succeed(greeter_process).strip()
+        x11 = machine.succeed(f"tr '\\0' '\\n' < /proc/{pid}/environ | grep -E '^(DISPLAY|XAUTHORITY)='")
+        probe = (
+            "import json,time; from Xlib.display import Display; "
+            "d = Display(); d.xfixes_query_version(); root = d.screen().root; "
+            "root.warp_pointer(100, 250); d.sync(); time.sleep(.5); "
+            "r = d.xfixes_get_cursor_image(root); "
+            "print(json.dumps([r.width, r.height, r.xhot, r.yhot, r.cursor_image]))"
+        )
+        width, height, hot_x, hot_y, pixels = json.loads(machine.succeed(
+            "runuser -u sddm -- env " + " ".join(quote(line) for line in x11.splitlines())
+            + " ${lib.getExe xlibPython} -c " + quote(probe)
+        ))
+        cursor_image = Image.new("RGBA", (width, height))
+        cursor_image.putdata([((p >> 16) & 255, (p >> 8) & 255, p & 255, p >> 24) for p in pixels])
+        cursor_image.resize((width * 6, height * 6), Image.Resampling.NEAREST).save(
+            Path(machine.out_dir) / f"{label}-sddm.png"
+        )
+        reference = breeze_pixels(icon_dir + "/breeze_cursors/cursors/left_ptr")
+        for (dx, dy), expected in reference:
+            x, y = hot_x + dx, hot_y + dy
+            assert 0 <= x < width and 0 <= y < height, (label, width, height, x, y)
+            actual = cursor_image.getpixel((x, y))
+            assert actual == (*expected, 255), (label, actual, expected)
+        print(f"Breeze pixels {label}-sddm: {len(reference)} opaque pixels match")
+
+    check_greeter_cursor("first-login")
+  '' + ''
     login()
     desktop_ready()
     with subtest("Wayland renders the Breeze cursor at 24 pixels"):
         check_cursor("first-login")
 
+  '' + lib.optionalString cursorOnly ''
+    def find_client(field, value):
+        command = "hyprctl clients -j | jq -ec " + quote(f'.[] | select(.{field} == "{value}")')
+        wait_session(command)
+        return json.loads(in_session(command))
+
+    def close_window(window):
+        dispatch(f'hl.dsp.window.close({{ window = "address:{window["address"]}" }})')
+        wait_session("! hyprctl clients -j | grep -F " + quote(window["address"]))
+
+    def toolkit_cursors(label, command, title, xwayland):
+        for shape in ("left_ptr", "text", "ew-resize", "pointer"):
+            # The probes reuse the same geometry. Park outside before mapping
+            # each window so the toolkit receives a fresh pointer enter.
+            dispatch("hl.dsp.cursor.move({ x = 110, y = 25 })")
+            start_in_session(command + " " + shape)
+            window = find_client("title", title + " " + shape)
+            assert window["xwayland"] is xwayland, window
+            active_window(window["address"])
+            sleep(0.4)
+            x, y = window["at"]
+            width, height = window["size"]
+            cursor_at(f"{label}-{shape}", x + width // 2, y + height // 2, shape)
+            close_window(window)
+
+    def check_surfaces(label):
+        check_cursor_environment(in_session("hyprctl instances -j | jq -er '.[0].pid'").strip())
+        cursor_at(label + "-desktop", 110, 260, "left_ptr")
+        cursor_at(label + "-waybar-tray", 26, 20, "left_ptr")
+        cursor_at(label + "-waybar-workspace", 62, 20, "left_ptr")
+        cursor_at(label + "-waybar-clock", 700, 20, "left_ptr")
+
+        machine.send_key("meta_l-ret")
+        window = find_client("class", "kitty")
+        assert not window["xwayland"], window
+        check_cursor_environment(window["pid"])
+        x, y = window["at"]
+        cursor_at(label + "-kitty-text", x + 45, y + 80, "text")
+        in_session("hyprctl setcursor breeze_cursors 24")
+        cursor_at(label + "-kitty-after-setcursor", x + 48, y + 80, "text")
+        machine.send_chars("exit\n")
+        wait_session("! hyprctl clients -j | grep -F " + quote(window["address"]))
+
+        open_launcher()
+        cursor_at(label + "-rofi-search", 724, 244, "text", "left_ptr")
+        cursor_at(label + "-rofi-action", 255, 381, "pointer", "left_ptr")
+        machine.send_key("esc")
+        wait_session(layer("rofi", 0))
+
+        machine.send_key("meta_l-e")
+        window = find_client("class", "org.kde.dolphin")
+        assert not window["xwayland"], window
+        x, y = window["at"]
+        width, height = window["size"]
+        cursor_at(label + "-dolphin", x + width - 80, y + height - 90, "left_ptr")
+        close_window(window)
+
+        gtk = "${lib.getExe gtkPython} ${./cursor-gtk.py}"
+        toolkit_cursors(label + "-gtk-wayland", "GDK_BACKEND=wayland " + gtk, "Hyprixe GTK cursor probe", False)
+        toolkit_cursors(label + "-gtk-x11", "GDK_BACKEND=x11 " + gtk, "Hyprixe GTK cursor probe", True)
+        toolkit_cursors(label + "-qt-wayland", "QT_QPA_PLATFORM=wayland probe-cursor-qt", "Hyprixe Qt cursor probe", False)
+
+    check_surfaces("login")
+    machine.succeed(user("uwsm stop"))
+    logged_out()
+    check_greeter_cursor("after-logout")
+    login()
+    desktop_ready()
+    check_surfaces("reconnect")
+
+    boot = machine.succeed("cat /proc/sys/kernel/random/boot_id")
+    machine.succeed(user("uwsm stop"))
+    logged_out()
+    machine.shutdown()
+    machine.start()
+    assert machine.succeed("cat /proc/sys/kernel/random/boot_id") != boot
+    greeter("sddm-cursor-after-reboot", official)
+    check_greeter_cursor("reboot")
+    login()
+    desktop_ready()
+    check_surfaces("reboot")
+
+  '' + lib.optionalString (!cursorOnly) ''
     def snapshot(wallpaper, palette):
         published = json.loads(machine.succeed(f"cat {current}/palette.json"))
         assert published == {role: palette[role] for role in roles}

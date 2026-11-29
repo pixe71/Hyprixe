@@ -2,7 +2,11 @@
 
 let
   cfg = config.programs.hyprixe.sddm;
+  sddm = config.services.displayManager.sddm;
   cursor = import ./cursor.nix { inherit lib pkgs; };
+  greeterCursorPath = if sddm.settings.Theme.CursorTheme == cursor.name
+    then toString (cursor.mkIcons cursor)
+    else "/run/current-system/sw/share/icons";
   packages = import ../packages/sddm.nix { inherit pkgs; dynamic = cfg.sync.enable; };
   service = "hyprixe-sddm-sync";
   receiver = "hyprixe-theme";
@@ -47,8 +51,8 @@ in
       # SDDM 0.21 runs its X11 setup with its own PATH. Provide the cursor
       # utilities by absolute path and publish the X resources used by Qt.
       services.xserver.displayManager.setupCommands =
-        lib.mkIf (!config.services.displayManager.sddm.wayland.enable) (lib.mkBefore ''
-          XCURSOR_PATH=/run/current-system/sw/share/icons \
+        lib.mkIf (!sddm.wayland.enable) (lib.mkBefore ''
+          XCURSOR_PATH=${greeterCursorPath} \
             ${lib.getExe pkgs.xsetroot} -cursor_name left_ptr
           printf 'Xcursor.theme: %s\nXcursor.size: %s\n' "$XCURSOR_THEME" "$XCURSOR_SIZE" |
             ${lib.getExe pkgs.xrdb} -nocpp -merge
@@ -58,6 +62,10 @@ in
         extraPackages = with pkgs.kdePackages; [ qtdeclarative qtsvg ];
         settings = {
           General.InputMethod = "";
+          # SDDM supplies the theme and size separately. Give the Qt X11
+          # greeter the same search path as the root cursor in Xsetup.
+          General.GreeterEnvironment = lib.mkIf (!sddm.wayland.enable)
+            (lib.mkDefault "XCURSOR_PATH=${greeterCursorPath}");
           Theme = {
             EnableAvatars = false;
             CursorTheme = lib.mkDefault cursor.name;

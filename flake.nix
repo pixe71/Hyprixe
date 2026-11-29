@@ -29,7 +29,10 @@
       homeManagerModules.default = import ./profiles/nixos/modules/home.nix;
 
       checks.${system} = tests.checks;
-      packages.${system} = desktopPackages // { session-vm = tests.sessionVM; };
+      packages.${system} = desktopPackages // {
+        session-vm = tests.sessionVM;
+        cursor-vm = tests.cursorVM;
+      };
       devShells.${system}.default = pkgs.mkShell {
         FONTCONFIG_FILE = pkgs.makeFontsConf { fontDirectories = [ pkgs.jetbrains-mono ]; };
         packages = with pkgs; [

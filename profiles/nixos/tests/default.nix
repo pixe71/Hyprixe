@@ -205,7 +205,12 @@ let
       source "$XDG_CONFIG_HOME/${cursorBootstrap}"
       test "$XCURSOR_THEME" = breeze_cursors
       test "$XCURSOR_SIZE" = 24
-      test "$XCURSOR_PATH" = '${pkgs.kdePackages.breeze}/share/icons:/existing/icons'
+      test -n "$XCURSOR_PATH"
+      case "$XCURSOR_PATH" in *:*) exit 1;; esac
+      for name in breeze_cursors default; do
+        cmp "$XCURSOR_PATH/$name/cursors/left_ptr" \
+          '${pkgs.kdePackages.breeze}/share/icons/breeze_cursors/cursors/left_ptr'
+      done
       test -r "$HOME/.data-fixture/icons/breeze_cursors/cursors/left_ptr"
       grep -Fxq 'Inherits=breeze_cursors' "$HOME/.data-fixture/icons/default/index.theme"
       for version in 3 4; do
@@ -329,6 +334,16 @@ let
     done
     touch "$out"
   '';
+  sessionFixture = {
+    inherit pkgs username homeDirectory configDirectory rofi gtkPython;
+    host = {
+      imports = [ (hostModule { importHyprixe = true; }) ];
+      home-manager.users.hyprixe-second = {
+        imports = [ hyprixe.homeManagerModules.default ];
+        home.stateVersion = "26.05";
+      };
+    };
+  };
 in
 {
   checks = {
@@ -338,14 +353,6 @@ in
     sddm-profiles = greeterCheck;
   };
 
-  sessionVM = pkgs.testers.runNixOSTest (import ./session-vm.nix {
-    inherit pkgs username homeDirectory configDirectory rofi gtkPython;
-    host = {
-      imports = [ (hostModule { importHyprixe = true; }) ];
-      home-manager.users.hyprixe-second = {
-        imports = [ hyprixe.homeManagerModules.default ];
-        home.stateVersion = "26.05";
-      };
-    };
-  });
+  sessionVM = pkgs.testers.runNixOSTest (import ./session-vm.nix sessionFixture);
+  cursorVM = pkgs.testers.runNixOSTest (import ./session-vm.nix (sessionFixture // { cursorOnly = true; }));
 }

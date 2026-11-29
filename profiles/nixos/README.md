@@ -99,7 +99,10 @@ and SwayNC if they started with the packaged fallback stylesheet.
 The Hyprixe Home Manager profile applies the Core's Breeze XCursor
 (`breeze_cursors`, 24 pixels). UWSM makes the theme available before Hyprland
 starts, including when the account uses custom XDG directories. Home Manager
-provides the theme and its GTK and X11 settings. A host with existing Home
+provides the theme and its GTK and X11 settings. The UWSM session uses one
+Nix Store search directory containing Breeze under its own name and as
+`default`. This keeps an inherited, same-name theme from supplying different
+cursor images to the compositor and clients. A host with existing Home
 Manager GTK preferences can keep using the `gtk` options. If activation
 reports a collision with an unmanaged GTK settings file or cursor link,
 keep a copy and migrate the settings you want to preserve before retrying.
@@ -111,6 +114,8 @@ hyprctl getoption cursor:enable_hyprcursor -j
 
 After a new login, expect `XCURSOR_THEME=breeze_cursors`, `XCURSOR_SIZE=24`,
 a store directory in `XCURSOR_PATH`, and `"bool": false` for the Hyprcursor option.
+Relogin to apply a changed search path. `hyprctl setcursor breeze_cursors 24`
+uses the compositor's current search path.
 
 ## Desktop applications
 
@@ -239,6 +244,8 @@ JetBrains Mono is provided at system scope. The theme uses its packaged
 avatar and leaves the virtual keyboard inactive. The profile uses the host's
 SDDM service, session selection and authentication settings.
 The NixOS greeter defaults to the same Breeze cursor and size as the desktop.
+With the X11 greeter, both SDDM and its display setup use the isolated
+cursor search directory.
 The Debian greeter inherits the host's cursor settings. A NixOS host can
 override the greeter's `Theme.CursorTheme` and `Theme.CursorSize` settings.
 The graphical fixture exercises X11 for the greeter and Wayland for the
@@ -346,6 +353,11 @@ checks the shared source and runs the Core regression suite with isolated test
 data. NixOS module integration and the running desktop have separate checks.
 
 ### NixOS integration
+
+On a Linux builder with KVM, `nix build path:.#cursor-vm` runs the focused
+graphical cursor regression. It introduces a competing theme directory and
+compares rendered cursor images with Breeze, including after a full reboot
+and a UWSM logout/login.
 
 Use a `path:` reference when testing new files that Git does not yet track.
 

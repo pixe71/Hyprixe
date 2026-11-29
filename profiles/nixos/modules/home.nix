@@ -27,6 +27,7 @@ let
   };
   breezeCursor = import ./cursor.nix { inherit lib pkgs; };
   cursor = config.home.pointerCursor;
+  cursorIcons = breezeCursor.mkIcons cursor;
   gtkCursor = config.gtk.cursorTheme;
   # GTK Wayland reads GSettings before settings.ini. With a custom XDG
   # root the activation-time dconf writer may have used the login default.
@@ -47,7 +48,7 @@ let
   cursorEnv = pkgs.writeText "hyprixe-uwsm-cursor.sh" (''
     export XCURSOR_THEME=${lib.escapeShellArg cursor.name}
     export XCURSOR_SIZE=${toString cursor.x11.size}
-    export XCURSOR_PATH=${lib.escapeShellArg "${cursor.package}/share/icons"}''${XCURSOR_PATH:+:$XCURSOR_PATH}
+    export XCURSOR_PATH=${lib.escapeShellArg (toString cursorIcons)}
   '' + lib.optionalString (config.gtk.enable && gtkCursor != null) ''
     export GSETTINGS_SCHEMA_DIR=${cursorSchemas}''${GSETTINGS_SCHEMA_DIR:+:$GSETTINGS_SCHEMA_DIR}
   '');
