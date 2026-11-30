@@ -1,16 +1,15 @@
 # NixOS profile · Hyprixe desktop and SDDM
 
-The NixOS profile is planned. It integrates the Hyprland session, desktop
-and per-user theming on the pinned NixOS 26.05 and Home Manager 26.05 inputs.
-Debian 13 remains the supported Hyprixe desktop.
+Hyprixe supports NixOS 26.05 with Home Manager release-26.05 on
+`x86_64-linux`, alongside Debian 13. The supported NixOS setup uses Hyprland
+under UWSM with optional SDDM using its X11 greeter.
 
 ## Install from an external flake
 
 The [installation guide](../../docs/nixos-installation.md) covers both an
 existing Flake and a traditional NixOS configuration wrapped in a small
-Flake. Use the complete local source while the profile is under development.
-The tested target is NixOS 26.05 with Home Manager release-26.05 and
-`x86_64-linux`.
+Flake. It explains how to select a published revision or use a complete
+local source, and records the [VM and physical validation](../../docs/nixos-installation.md#validation-and-limitations).
 
 The root flake exports `nixosModules.default` and `homeManagerModules.default`.
 Each module declares `programs.hyprixe.enable` in its own scope, disabled by
@@ -105,7 +104,7 @@ Nix Store search directory containing Breeze under its own name and as
 cursor images to the compositor and clients. A host with existing Home
 Manager GTK preferences can keep using the `gtk` options. If activation
 reports a collision with an unmanaged GTK settings file or cursor link,
-keep a copy and migrate the settings you want to preserve before retrying.
+follow the [backup and migration steps](../../docs/nixos-installation.md#home-manager-gtk-file-collisions).
 
 ```sh
 systemctl --user show-environment | grep '^XCURSOR_'

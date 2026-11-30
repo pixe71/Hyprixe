@@ -1,8 +1,18 @@
 {
   "id": "nixos",
-  "status": "planned",
+  "status": "supported",
   "distribution": "NixOS",
+  "release": "26.05",
+  "architecture": "x86_64-linux",
+  "home_manager_release": "release-26.05",
   "common_source": "common",
+  "flake": {
+    "entrypoint": "flake.nix",
+    "lockfile": "flake.lock",
+    "system_module": "profiles/nixos/modules/system.nix",
+    "home_module": "profiles/nixos/modules/home.nix",
+    "checks": "profiles/nixos/tests/default.nix"
+  },
   "overrides": [],
   "tests": []
 }

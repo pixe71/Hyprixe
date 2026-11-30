@@ -19,7 +19,7 @@ else:
     from support import ROOT, source_path, configure_imports, shell_bytes
 from source_layout import detect_profile, mapped_files, profile_metadata, shipping_wallpapers, WALLPAPER_MANIFEST
 from profile_checks import check_sources, duplication_errors, registry
-from run_tests import select
+from run_tests import python_profile_groups, select
 from waybar_checks import validate_backlight
 import deploy
 import sddm_theme
@@ -130,13 +130,17 @@ class ShippingWallpaperSourceTests(unittest.TestCase):
 
 
 class CoreProfileTests(unittest.TestCase):
-    def test_supported_debian_planned_nixos_and_no_duplicated_sources(self):
+    def test_supported_debian_and_nixos_with_no_duplicated_sources(self):
         results = []
         profiles = check_sources(lambda ok, message: results.append((ok, message)), ROOT)
         self.assertTrue(all(ok for ok, _ in results), results)
         self.assertEqual(profiles['debian']['status'], 'supported')
-        self.assertEqual(profiles['nixos']['status'], 'planned')
-        self.assertNotIn('backend', profiles['nixos'])
+        nixos = profiles['nixos']
+        self.assertEqual(nixos['status'], 'supported')
+        self.assertEqual(nixos['release'], '26.05')
+        self.assertEqual(nixos['architecture'], 'x86_64-linux')
+        self.assertEqual(nixos['home_manager_release'], 'release-26.05')
+        self.assertNotIn('backend', nixos)
         for old in ('.config', '.local', 'wallpapers', 'sddm', '.zshrc', '.p10k.zsh', 'profiles/vmware'):
             self.assertFalse((ROOT / old).exists(), old)
         # Git does not track empty directories left by a local move.
@@ -158,17 +162,23 @@ class CoreProfileTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             shutil.copytree(ROOT / 'profiles', root / 'profiles')
+            shutil.copyfile(ROOT / 'flake.nix', root / 'flake.nix')
+            shutil.copyfile(ROOT / 'flake.lock', root / 'flake.lock')
             (root / 'tests').mkdir()
             for module in profile_metadata('debian')['tests']:
                 (root / 'tests' / (module + '.py')).write_text('# metadata fixture\n')
             path = root / 'profiles/nixos/profile.json'
             data = json.loads(path.read_text())
-            data['status'] = 'supported'
-            path.write_text(json.dumps(data))
-            with self.assertRaisesRegex(ValueError, 'backend and regression tests'):
+            path.write_text(json.dumps({**data, 'status': 'unknown'}))
+            with self.assertRaisesRegex(ValueError, 'Invalid platform metadata'):
                 registry(root)
-            data['status'] = 'planned'
             path.write_text(json.dumps(data))
+            checks = root / data['flake']['checks']
+            contents = checks.read_bytes()
+            checks.unlink()
+            with self.assertRaisesRegex(ValueError, 'Supported Flake profile needs a locked entrypoint'):
+                registry(root)
+            checks.write_bytes(contents)
             # Debian's backend exists in this fixture. A divergent shadow still
             # requires a declared override, even though its hash differs.
             path = root / 'common/config/hypr/scripts/Polkit.sh'
@@ -193,7 +203,7 @@ class CoreProfileTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             profile_metadata('native')
 
-    def test_test_groups_are_disjoint_complete_and_planned_not_supported(self):
+    def test_python_test_groups_are_disjoint_and_flake_checks_are_separate(self):
         import unittest as loader
         from run_tests import flatten
         tests = list(flatten(loader.defaultTestLoader.discover(str(ROOT / 'tests'))))
@@ -203,6 +213,9 @@ class CoreProfileTests(unittest.TestCase):
         self.assertFalse(common & debian)
         self.assertEqual(common | debian, {t.id() for t in tests})
         self.assertFalse(list(select(tests, profiles, 'nixos')))
+        self.assertEqual(python_profile_groups(profiles), ['debian'])
+        self.assertEqual(python_profile_groups(profiles, 'debian'), ['debian'])
+        self.assertEqual(python_profile_groups(profiles, 'nixos'), [])
         # A failure in any required group is propagated by the runner/verifier.
         self.assertIn('test_deploy.DeploymentTests.test_native_install_and_noop_repeat', debian)
 

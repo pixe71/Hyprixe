@@ -340,6 +340,30 @@ in
         machine.fail(f"test -e {current}")
         machine.fail("test -L ${homeDirectory}/${configDirectory}/hypr/hyprland.lua")
         machine.fail("test -x /etc/profiles/per-user/${username}/bin/hyprixe-theme")
+        with subtest("Home Manager preserves unmanaged GTK files and updates its own links"):
+            gtk_files = [Path("${homeDirectory}") / path for path in (
+                ".gtkrc-2.0", "${configDirectory}/gtk-3.0/settings.ini", "${configDirectory}/gtk-4.0/settings.ini",
+            )]
+            gtk_backup = "${homeDirectory}/gtk-backup-fixture"
+            for path in gtk_files:
+                command = f"mkdir -p {quote(str(path.parent))}; echo 'Personal GTK settings' > {quote(str(path))}"
+                machine.succeed("runuser -u ${username} -- sh -ec " + quote(command))
+            machine.execute(f"{generation_a}/bin/switch-to-configuration test")
+            machine.wait_until_succeeds(f"systemctl is-failed {home_manager_unit}")
+            journal = machine.succeed(f"journalctl -b -u {home_manager_unit} --no-pager")
+            machine.succeed(f"runuser -u ${username} -- mkdir -m 700 {gtk_backup}")
+            for index, path in enumerate(gtk_files):
+                target = quote(str(path))
+                assert str(path) in journal, journal
+                machine.succeed(f"test ! -L {target} && grep -Fxq 'Personal GTK settings' {target}")
+                machine.succeed(f"runuser -u ${username} -- mv -- {target} {gtk_backup}/{index}")
+            for generation in (generation_a, static):
+                activate(generation)
+                machine.succeed(f"systemctl is-active {home_manager_unit}")
+                for index, path in enumerate(gtk_files):
+                    target = quote(str(path))
+                    machine.succeed(f"test -L {target} && test -r {target}",
+                                    f"grep -Fxq 'Personal GTK settings' {gtk_backup}/{index}")
         activate(generation_a)
         machine.succeed(host_file, "test -L /home/${peer}/.config/hypr/hyprland.lua")
         machine.wait_for_unit(server + ".socket")

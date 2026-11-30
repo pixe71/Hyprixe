@@ -1,12 +1,13 @@
 # Hyprixe Wiki
 
-Hyprixe is a dark Frosted Glass Hyprland desktop for **Debian 13 Trixie**.
-The Wiki is the single maintained user guide; the project README is the overview.
-NixOS support is planned, not implemented.
+Hyprixe is a dark Frosted Glass Hyprland desktop for **Debian 13 Trixie**
+and **NixOS 26.05** with Home Manager release-26.05 on `x86_64-linux`.
+Both profiles use Hyprland under UWSM.
 
 ## Start here
 
-- [Installation](Installation): requirements, native/VMware options and first login.
+- [Debian installation](Installation): requirements, native/VMware options and first login.
+- [NixOS installation](../nixos-installation.md): Flake, Home Manager and optional SDDM X11 greeter.
 - [Keybindings](Keybindings): applications, workspaces, screenshots and media keys.
 
 ## Make it yours

@@ -17,7 +17,7 @@ import tempfile
 import xml.etree.ElementTree as ET
 from source_layout import detect_profile
 from profile_checks import check_sources
-from run_tests import missing_test_dependencies
+from run_tests import missing_test_dependencies, python_profile_groups
 from waybar_compat import has_lua_workspace_ipc, has_wlr_taskbar
 from waybar_checks import check_source as check_waybar_source, check_installed as check_waybar_installed
 from rofi_compat import has_wayland_support
@@ -203,6 +203,9 @@ def main():
     parser.add_argument('--profile', choices=('debian', 'nixos'), help='Platform integration; detected automatically on Debian 13/NixOS')
     args = parser.parse_args()
     selected = args.profile or detect_profile()
+    if selected == 'nixos' and (args.dependencies or args.session or args.sddm or args.waybar
+                                or args.dolphin or args.diagnostics):
+        parser.error('Installed-layout checks in verify.sh target Debian; see profiles/nixos/README.md for NixOS session diagnostics')
     if not (args.waybar or args.dolphin):
         missing = missing_test_dependencies()
         if missing:
@@ -214,14 +217,12 @@ def main():
             print(f'RESULT: {failed} failed check(s)')
             return 1
     profiles = check_sources(report, ROOT)
-    if selected and profiles.get(selected, {}).get('status') == 'planned':
-        if args.dependencies or args.session or args.sddm or args.waybar or args.dolphin or args.diagnostics:
-            parser.error('Installed-layout checks in verify.sh target Debian; see profiles/nixos/README.md for NixOS session diagnostics')
-        print('NixOS verification: shared source and Core tests (profile planned). Run nix flake check for integration checks.')
+    if selected == 'nixos':
+        print('NixOS verification: shared source and Core tests. Run nix flake check for NixOS integration.')
     elif not selected:
-        print('SKIPPED: no installed platform detected; checking Core and all supported profile regressions')
+        print('No platform detected; checking Core and all Python profile regressions')
         if args.dependencies or args.session or args.sddm or args.waybar or args.dolphin:
-            parser.error('Installed checks need a supported platform (Debian 13); use source checks here')
+            parser.error('Installed-layout checks require Debian 13; use source checks here')
     print('COMMON TESTS: shared configuration and desktop behaviour')
     if args.waybar:
         if args.dolphin or args.sddm or args.diagnostics:
@@ -277,11 +278,7 @@ def main():
             except SyntaxError as exc: report(False, str(exc))
     report(True, 'Python syntax parsed without generating bytecode')
     if sources_ok:
-        groups = ['common']
-        # Full release validation gates every supported integration. A planned
-        # profile never claims deployment support or adds an empty success.
-        if not selected or profiles.get(selected, {}).get('status') == 'supported':
-            groups += [name for name, data in profiles.items() if data['status'] == 'supported']
+        groups = ['common', *python_profile_groups(profiles, selected)]
         for group in groups:
             print(('COMMON TESTS' if group == 'common' else 'PROFILE TESTS: ' + group), flush=True)
             tests = run([sys.executable, 'scripts/run_tests.py', group], 'Regression suite: ' + group + ' (isolated HOME / mocked commands)')
@@ -339,7 +336,9 @@ def main():
                 # upstream 2.0's early -rasi-validate path can segfault.
                 run([rofi, '-config', str(p), '-dump-theme'], 'Rofi parser: ' + str(p.relative_to(rendered)))
     elif rofi:
-        report(False, f'Rofi lacks Wayland support: {rofi}; run ./install.sh native')
+        remedy = ('run nix develop -c ./verify.sh --profile nixos' if selected == 'nixos'
+                  else 'run ./install.sh native')
+        report(False, f'Rofi lacks Wayland support: {rofi}; {remedy}')
         print('SKIPPED: theme parser requires a suitable Wayland Rofi; this is a runtime capability failure, not six theme failures')
     else:
         print('SKIPPED: real Rofi theme parser unavailable')
@@ -402,7 +401,7 @@ def main():
     elif selected != 'nixos':
         print('SKIPPED: UWSM/session services, hyprctl configerrors, outputs and wallpaper IPC (use --session inside Hyprland)')
     else:
-        print('SKIPPED: live NixOS session diagnostics; see profiles/nixos/README.md')
+        print('SKIPPED: live NixOS session diagnostics; see profiles/nixos/README.md#installed-session-diagnostics')
     if args.diagnostics:
         collect_session_diagnostics()
     print('SKIPPED: visual theme, keyboard/mouse actions, PAM unlock and suspend/resume require interactive hardware testing')
