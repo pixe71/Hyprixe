@@ -123,6 +123,7 @@ in
     from PIL import ImageChops
     ''
     + ''
+    from itertools import combinations
     from shlex import quote
     from PIL import ImageOps
 
@@ -163,6 +164,45 @@ in
 
     def active_window(address):
         wait_session("hyprctl activewindow -j | jq -e " + quote(f'.address == "{address}"'))
+
+    kitty_clients = "hyprctl clients -j | jq '[.[] | select(.class == \"kitty\")]'"
+
+    def kitty_tiled(count):
+        wait_session(kitty_clients + f" | jq -e 'length == {count}'")
+        sleep(0.5)  # Allow Wayland to apply the initial window state.
+        windows = json.loads(in_session(kitty_clients))
+        space = json.loads(in_session("hyprctl activeworkspace -j"))
+        assert not space["hasfullscreen"], space
+        assert all(w["workspace"]["id"] == space["id"] and not w["floating"]
+                   and not w["fullscreen"] and not w["fullscreenClient"] for w in windows), windows
+        for a, b in combinations(windows, 2):
+            ax, ay = a["at"]
+            aw, ah = a["size"]
+            bx, by = b["at"]
+            bw, bh = b["size"]
+            assert ax + aw <= bx or bx + bw <= ax or ay + ah <= by or by + bh <= ay, (a, b)
+        return windows
+
+    def kitty_window_state(address, state):
+        wait_session(kitty_clients + " | jq -e " + quote(
+            f'any(.[]; .address == "{address}" and .fullscreen == {state})'
+        ))
+
+    def close_kitty(address):
+        dispatch(f'hl.dsp.focus({{ window = "address:{address}" }})')
+        active_window(address)
+        machine.send_chars("exit\n")
+        wait_session(kitty_clients + " | jq -e " + quote(f'all(.[]; .address != "{address}")'))
+
+    def wait_kitty_maximized_cache():
+        wait_session('jq -e \'."window-state" == "maximized"\' "$XDG_CACHE_HOME/kitty/main.json"')
+
+    def seed_kitty_maximized_cache():
+        start_in_session("uwsm app -- kitty --start-as=maximized")
+        wait_session(kitty_clients + " | jq -e 'length == 1 and .[0].fullscreen == 1'")
+        address = json.loads(in_session(kitty_clients))[0]["address"]
+        close_kitty(address)
+        wait_kitty_maximized_cache()
 
     def open_launcher():
         machine.send_key("meta_l-spc")
@@ -793,6 +833,28 @@ in
     difference = ImageChops.difference(closed.crop(taskbar), desktop.crop(taskbar)).convert("L")
     assert not difference.point(lambda value: 255 if value > 5 else 0).getbbox()
 
+    with subtest("Kitty tiles five windows and ignores a cached maximization"):
+        seed_kitty_maximized_cache()
+        for count in range(1, 6):
+            machine.send_key("meta_l-ret")
+            tiled = kitty_tiled(count)
+        machine.screenshot("hyprixe-kitty-five-tiled")
+        address = tiled[-1]["address"]
+        dispatch(f'hl.dsp.focus({{ window = "address:{address}" }})')
+        active_window(address)
+        for shortcut, state in (("meta_l-shift-f", 1), ("meta_l-f", 2)):
+            machine.send_key(shortcut)
+            kitty_window_state(address, state)
+            machine.send_key(shortcut)
+            kitty_window_state(address, 0)
+        machine.send_key("meta_l-shift-f")
+        kitty_window_state(address, 1)
+        close_kitty(address)
+        wait_kitty_maximized_cache()
+        machine.send_key("meta_l-ret")
+        for window in kitty_tiled(5):
+            close_kitty(window["address"])
+
     with subtest("Dolphin shortcut, Qt style, and writable preferences"):
         machine.send_key("meta_l-e")
         dolphin = "hyprctl clients -j | jq -e '.[] | select(.class | endswith(\"dolphin\"))'"
@@ -973,7 +1035,18 @@ in
         login()
         desktop_ready(filename)
 
+    # Close the palette probes before seeding the cache that survives logout.
+    for window in json.loads(in_session(kitty_clients)):
+        close_kitty(window["address"])
+    seed_kitty_maximized_cache()
     reconnect("photo-b.png")
+    with subtest("Kitty ignores the last maximized window after reconnecting"):
+        wait_kitty_maximized_cache()
+        for count in (1, 2):
+            machine.send_key("meta_l-ret")
+            tiled = kitty_tiled(count)
+        for window in tiled:
+            close_kitty(window["address"])
     with subtest("cursor survives logout and a new UWSM session"):
         check_cursor("reconnect")
     assert "dynamic theming: enabled" in in_session("hyprixe-theme status")
