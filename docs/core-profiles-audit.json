@@ -1,6 +1,6 @@
 {
   "baseline_commit": "0315699206f0450fdc79d92c0b622502abf17c95",
-  "scope": "Pre-move classification. FUTURE_NIXOS has no existing implementation; only planned metadata/documentation will be added. Tests are classified by execution layer in the profile registry.",
+  "scope": "Historical pre-move classification at the baseline commit. FUTURE_NIXOS records items expected to move into the later NixOS integration. Current support and test layers are recorded in the profile registry.",
   "files": [
     {
       "file": ".config/Kvantum/Frosted-Glass-Dolphin/Frosted-Glass-Dolphin.kvconfig",

@@ -17,6 +17,7 @@ import tempfile
 import xml.etree.ElementTree as ET
 from source_layout import detect_profile
 from profile_checks import check_sources
+from run_tests import missing_test_dependencies, python_profile_groups
 from waybar_compat import has_lua_workspace_ipc, has_wlr_taskbar
 from waybar_checks import check_source as check_waybar_source, check_installed as check_waybar_installed
 from rofi_compat import has_wayland_support
@@ -52,6 +53,27 @@ def run(command, message, **kwargs):
     if r.returncode:
         print(r.stdout + r.stderr)
     return r
+
+
+def feature_binary(executable):
+    """Read compiled feature markers from the payload of a Nix binary wrapper."""
+    path = Path(executable).resolve()
+    store = Path('/nix/store')
+    if not path.is_relative_to(store):
+        return path
+    name = re.escape(path.name.encode())
+    # makeBinaryWrapper embeds the exec target as a literal store path.
+    pattern = (rb'/nix/store/[a-z0-9]{32}-[^/\x00\s\'\"]+/bin/'
+               rb'(?:' + name + rb'|\.' + name + rb'-wrapped)(?=[\x00\s\'\"])')
+    try:
+        data = path.read_bytes()
+    except OSError:
+        return path
+    if b'makeBinaryWrapper' in data:
+        targets = {Path(os.fsdecode(match)) for match in re.findall(pattern, data)} - {path}
+        if len(targets) == 1:
+            return targets.pop()
+    return path
 
 
 def check_configuration_formats(root):
@@ -151,7 +173,7 @@ def check_sddm(root, installed=False):
                (': ' + '; '.join(dynamic) if dynamic else ''))
         run(['python3', str(source_path(ROOT, 'scripts/sddm_theme.py')), 'prerequisites'], 'Installed SDDM Qt 6 greeter and QML dependencies')
     else:
-        print('SKIPPED: system SDDM installation (use --sddm or --dependencies on target)')
+        print('SKIPPED: installed Debian SDDM layout checks (--sddm or --dependencies)')
 
 
 def check_taskbar(root):
@@ -181,15 +203,26 @@ def main():
     parser.add_argument('--profile', choices=('debian', 'nixos'), help='Platform integration; detected automatically on Debian 13/NixOS')
     args = parser.parse_args()
     selected = args.profile or detect_profile()
+    if selected == 'nixos' and (args.dependencies or args.session or args.sddm or args.waybar
+                                or args.dolphin or args.diagnostics):
+        parser.error('Installed-layout checks in verify.sh target Debian; see profiles/nixos/README.md for NixOS session diagnostics')
+    if not (args.waybar or args.dolphin):
+        missing = missing_test_dependencies()
+        if missing:
+            report(False, 'Missing Core test dependencies: ' + ', '.join(missing))
+            if selected == 'nixos':
+                print('Run: nix develop -c ./verify.sh --profile nixos')
+            else:
+                print('On Debian 13, install bash, jq, util-linux and python3-pil for the Python running verify.sh.')
+            print(f'RESULT: {failed} failed check(s)')
+            return 1
     profiles = check_sources(report, ROOT)
-    if selected and profiles.get(selected, {}).get('status') == 'planned':
-        if args.dependencies or args.session or args.sddm or args.waybar or args.dolphin or args.diagnostics:
-            parser.error(selected + ' is planned, not installable; only source/Core validation is available')
-        print('SKIPPED: ' + selected + ' integration is planned; running Core checks only')
+    if selected == 'nixos':
+        print('NixOS verification: shared source and Core tests. Run nix flake check for NixOS integration.')
     elif not selected:
-        print('SKIPPED: no installed platform detected; checking Core and all supported profile regressions')
+        print('No platform detected; checking Core and all Python profile regressions')
         if args.dependencies or args.session or args.sddm or args.waybar or args.dolphin:
-            parser.error('Installed checks need a supported platform (Debian 13); use source checks here')
+            parser.error('Installed-layout checks require Debian 13; use source checks here')
     print('COMMON TESTS: shared configuration and desktop behaviour')
     if args.waybar:
         if args.dolphin or args.sddm or args.diagnostics:
@@ -245,14 +278,10 @@ def main():
             except SyntaxError as exc: report(False, str(exc))
     report(True, 'Python syntax parsed without generating bytecode')
     if sources_ok:
-        groups = ['common']
-        # Full release validation gates every supported integration. A planned
-        # profile never claims deployment support or adds an empty success.
-        if not selected or profiles.get(selected, {}).get('status') == 'supported':
-            groups += [name for name, data in profiles.items() if data['status'] == 'supported']
+        groups = ['common', *python_profile_groups(profiles, selected)]
         for group in groups:
             print(('COMMON TESTS' if group == 'common' else 'PROFILE TESTS: ' + group), flush=True)
-            tests = run(['python3', 'scripts/run_tests.py', group], 'Regression suite: ' + group + ' (isolated HOME / mocked commands)')
+            tests = run([sys.executable, 'scripts/run_tests.py', group], 'Regression suite: ' + group + ' (isolated HOME / mocked commands)')
             if tests.returncode == 0:
                 for line in tests.stderr.splitlines():
                     if line.startswith('Ran ') or line.startswith('OK'): print(line)
@@ -298,21 +327,26 @@ def main():
                (': ' + '; '.join(ordering) if ordering else ''))
     rofi = shutil.which('rofi')
     if rofi and has_wayland_support(rofi):
-        report(has_launcher_actions(rofi), 'Rofi includes scoped Hyprixe launcher button actions (./install.sh native to prepare)')
-        report(has_launcher_cover(rofi), 'Rofi includes adaptive launcher wallpaper cropping (./install.sh native to prepare)')
+        binary = feature_binary(rofi)
+        report(has_launcher_actions(binary), 'Rofi includes scoped Hyprixe launcher button actions')
+        report(has_launcher_cover(binary), 'Rofi includes adaptive launcher wallpaper cropping')
         with resolved_config(ROOT) as rendered:
             for p in sorted((rendered / 'hypr/rofi').rglob('*.rasi')):
                 # -dump-theme uses the initialized parser without a window;
                 # upstream 2.0's early -rasi-validate path can segfault.
                 run([rofi, '-config', str(p), '-dump-theme'], 'Rofi parser: ' + str(p.relative_to(rendered)))
     elif rofi:
-        report(False, f'Rofi lacks Wayland support: {rofi}; run ./install.sh native')
+        remedy = ('run nix develop -c ./verify.sh --profile nixos' if selected == 'nixos'
+                  else 'run ./install.sh native')
+        report(False, f'Rofi lacks Wayland support: {rofi}; {remedy}')
         print('SKIPPED: theme parser requires a suitable Wayland Rofi; this is a runtime capability failure, not six theme failures')
     else:
         print('SKIPPED: real Rofi theme parser unavailable')
-    if shutil.which('waybar'):
-        report(has_lua_workspace_ipc(), 'Waybar supports Lua workspace IPC required by this configuration')
-        report(has_wlr_taskbar(), 'Waybar includes native wlr/taskbar and foreign-toplevel support')
+    waybar = shutil.which('waybar')
+    if waybar:
+        binary = feature_binary(waybar)
+        report(has_lua_workspace_ipc(binary), 'Waybar supports Lua workspace IPC required by this configuration')
+        report(has_wlr_taskbar(binary), 'Waybar includes native wlr/taskbar and foreign-toplevel support')
     else:
         print('SKIPPED: Waybar Lua IPC capability check (binary unavailable)')
     check_original_assets(ROOT)
@@ -323,15 +357,20 @@ def main():
             if secrets.search(p.read_text()): secret_files.append(str(p.relative_to(ROOT)))
         except UnicodeError: pass
     report(not secret_files, 'Secret-pattern scan (current files): ' + (', '.join(secret_files) if secret_files else 'no matches'))
-    if shutil.which('git'):
-        executable_paths = ['install.sh', 'uninstall.sh', 'verify.sh', str(source_path(ROOT, 'scripts/build-runtime.sh').relative_to(ROOT)), str(source_path(ROOT, '.local/bin/hyprixe-session').relative_to(ROOT))]
-        executable_paths += [str(p.relative_to(ROOT)) for p in (config / 'scripts').glob('*.sh')]
-        executable_paths += [str(p.relative_to(ROOT)) for p in (config / 'UserScripts').glob('*.sh')]
-        waybar_css = str(source_path(ROOT, '.config/hypr/waybar/style.css').relative_to(ROOT))
+    executable_paths = ['install.sh', 'uninstall.sh', 'verify.sh', str(source_path(ROOT, 'scripts/build-runtime.sh').relative_to(ROOT)), str(source_path(ROOT, '.local/bin/hyprixe-session').relative_to(ROOT))]
+    executable_paths += [str(p.relative_to(ROOT)) for p in (config / 'scripts').glob('*.sh')]
+    executable_paths += [str(p.relative_to(ROOT)) for p in (config / 'UserScripts').glob('*.sh')]
+    waybar_css = str(source_path(ROOT, '.config/hypr/waybar/style.css').relative_to(ROOT))
+    if (ROOT / '.git').exists() and shutil.which('git'):
         index = subprocess.run(['git', 'ls-files', '-s', '--', *executable_paths, waybar_css], cwd=ROOT, capture_output=True, text=True)
         modes = {line.split('\t', 1)[1]: line.split()[0] for line in index.stdout.splitlines()}
         report(index.returncode == 0 and all(modes.get(name) == '100755' for name in executable_paths), 'Executable entrypoints and active scripts recorded as 100755 in Git')
         report(index.returncode == 0 and modes.get(waybar_css) == '100644', 'Waybar style.css recorded as a regular file in Git (not a CSS-text symlink)')
+    else:
+        report(all(os.access(ROOT / name, os.X_OK) for name in executable_paths),
+               'Source entrypoints and active scripts are executable on disk')
+        css = ROOT / waybar_css
+        report(css.is_file() and not css.is_symlink(), 'Waybar style.css is a regular file on disk')
     if args.dependencies:
         check_theme_installed(report)
         run(['python3', str(source_path(ROOT, 'scripts/check-deps.py'))], 'Installed runtime dependencies')
@@ -342,7 +381,7 @@ def main():
         check_waybar_installed(report)
         check_dolphin_installed(report)
         check_dolphin_runtime(report)
-    else:
+    elif selected != 'nixos':
         print('SKIPPED: installed graphical dependencies (use --dependencies on target)')
         print('SKIPPED: Wallust installed/current wallpaper/generated palette checks (use --dependencies on target)')
     if args.session:
@@ -359,8 +398,10 @@ def main():
             run(['awww', 'query'], 'awww query')
         else:
             print('SKIPPED: compositor IPC checks require hyprctl and a current Hyprland environment')
-    else:
+    elif selected != 'nixos':
         print('SKIPPED: UWSM/session services, hyprctl configerrors, outputs and wallpaper IPC (use --session inside Hyprland)')
+    else:
+        print('SKIPPED: live NixOS session diagnostics; see profiles/nixos/README.md#installed-session-diagnostics')
     if args.diagnostics:
         collect_session_diagnostics()
     print('SKIPPED: visual theme, keyboard/mouse actions, PAM unlock and suspend/resume require interactive hardware testing')

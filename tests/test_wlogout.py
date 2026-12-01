@@ -91,7 +91,7 @@ class SessionMenuTests(unittest.TestCase):
 
     def test_unknown_actions_are_rejected_by_cli(self):
         for name in ('suspend', 'hibernate', 'poweroff;anything'):
-            result = subprocess.run(['python3', str(source_path(ROOT, '.local/bin/hyprixe-session')), name], capture_output=True)
+            result = subprocess.run([sys.executable, str(source_path(ROOT, '.local/bin/hyprixe-session')), name], capture_output=True)
             self.assertEqual(result.returncode, 2)
 
     def test_toggle_stops_only_our_active_or_starting_menu(self):

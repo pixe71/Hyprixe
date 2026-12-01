@@ -59,8 +59,10 @@ under `--dependencies` is a failure. Source tests isolate HOME/XDG and test
 configuration, deployment, theme generation, rollback, locking and restore.
 
 Other options: `--sddm`, `--waybar`, `--dolphin`, `--session --diagnostics` and
-`--profile debian`. Scoped checks do not replace the full suite. The planned
-NixOS profile supports Core source checks only, not installed/session validation.
+`--profile debian`. Scoped checks do not replace the full suite.
+On NixOS, run `nix develop -c ./verify.sh --profile nixos` for the Core suite.
+See the [NixOS verification commands](../../profiles/nixos/README.md#checks)
+for module integration and installed-session diagnostics.
 Inspect `./verify.sh --help` before combining options.
 
 On hardware, test menus, real shortcuts, PAM unlock, audio, idle/resume, monitor

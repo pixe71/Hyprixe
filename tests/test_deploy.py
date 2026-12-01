@@ -201,6 +201,7 @@ class DeploymentTests(unittest.TestCase):
         expected = (source_path(ROOT, '.config/kitty/kitty.conf')).read_text().replace(
             '@HYPRIXE_THEME@', str(self.home / '.cache/hyprixe/theme/current'))
         self.assertEqual(kitty.read_text(), expected)
+        self.assertIn('remember_window_size no', kitty.read_text().splitlines())
         self.assertIn('TerminalApplication=kitty\n', kde.read_text())
         self.assertIn('TerminalService=kitty.desktop\n', kde.read_text())
         self.assertIn('Unrelated=keep', kde.read_text())

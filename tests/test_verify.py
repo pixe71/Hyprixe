@@ -18,6 +18,21 @@ with patch.object(sys, 'path', [str(ROOT / 'scripts'), *sys.path]):
     spec.loader.exec_module(verify)
 
 
+class DependencyPreflightTests(unittest.TestCase):
+    def test_missing_pillow_and_jq_report_one_failure_before_running_checks(self):
+        output = io.StringIO()
+        with patch.object(sys, 'argv', ['verify.py', '--profile', 'nixos']), \
+             patch.dict(sys.modules, {'PIL': None, 'PIL.Image': None}), \
+             patch('shutil.which', side_effect=lambda name: None if name == 'jq' else name), \
+             patch.object(verify, 'check_sources') as check_sources, patch.object(verify, 'failed', 0), \
+             contextlib.redirect_stdout(output):
+            self.assertEqual(verify.main(), 1)
+        check_sources.assert_not_called()
+        self.assertIn('Missing Core test dependencies: jq, Pillow', output.getvalue())
+        self.assertIn('nix develop -c ./verify.sh --profile nixos', output.getvalue())
+        self.assertIn('RESULT: 1 failed check(s)', output.getvalue())
+
+
 class ConfigurationFormatTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(prefix='hyprixe-verify-test-')

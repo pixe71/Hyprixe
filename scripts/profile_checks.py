@@ -5,8 +5,9 @@ from pathlib import Path
 
 
 def registry(root):
+    root = Path(root)
     result = {}
-    for path in sorted((Path(root) / 'profiles').glob('*/profile.json')):
+    for path in sorted((root / 'profiles').glob('*/profile.json')):
         data = json.loads(path.read_text())
         name = path.parent.name
         if data.get('id') != name or data.get('status') not in ('supported', 'planned'):
@@ -14,11 +15,20 @@ def registry(root):
         if data.get('common_source') != 'common':
             raise ValueError('Profiles must consume common/: ' + name)
         if data['status'] == 'supported':
-            backend = Path(root) / data.get('backend', '')
-            if not (backend / 'install.sh').is_file() or not data.get('tests'):
-                raise ValueError('Supported profile needs a backend and regression tests: ' + name)
-            for module in data['tests']:
-                if not (Path(root) / 'tests' / (module + '.py')).is_file():
+            if 'flake' in data:
+                flake = data['flake']
+                keys = ('entrypoint', 'lockfile', 'system_module', 'home_module', 'checks')
+                if not isinstance(flake, dict) or any(
+                    not isinstance(flake.get(key), str) or not (root / flake[key]).is_file()
+                    for key in keys
+                ):
+                    raise ValueError('Supported Flake profile needs a locked entrypoint, modules and integration checks: ' + name)
+            else:
+                backend = root / data.get('backend', '')
+                if not (backend / 'install.sh').is_file() or not data.get('tests'):
+                    raise ValueError('Supported profile needs a backend and regression tests: ' + name)
+            for module in data.get('tests', []):
+                if not (root / 'tests' / (module + '.py')).is_file():
                     raise ValueError('Supported profile test module missing: ' + module)
         result[name] = data
     if not result:
@@ -53,7 +63,8 @@ def check_sources(report, root):
                     relative = path.relative_to(Path(root) / 'profiles' / name / 'config')
                     if (Path(root) / 'common/config' / relative).exists() and relative.as_posix() not in overrides:
                         errors.append(f'Undeclared common override: {name}/{relative}')
-        report(not errors, 'Core sources and platform registry: ' + ('; '.join(errors) if errors else 'one canonical source; supported/planned profiles explicit'))
+        summary = 'one canonical source; ' + ', '.join(f'{name} ({data["status"]})' for name, data in profiles.items())
+        report(not errors, 'Core sources and platform registry: ' + ('; '.join(errors) if errors else summary))
         return profiles
     except (OSError, ValueError, KeyError) as exc:
         report(False, 'Platform registry: ' + str(exc))
