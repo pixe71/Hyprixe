@@ -20,19 +20,25 @@ Keep the host's hardware modules, boot settings, account, shell and
 
 ## With an existing Flake
 
-Until a revision containing the supported profile is published, use a
-complete local copy including `flake.nix`, `flake.lock`, `profiles/nixos/`
-and `common/`. Add this input in the host's `flake.nix`, replacing the example
-with the absolute Linux path. An explicit `path:` includes files that
-Git-based Flake references can exclude.
+Once the v1.3.0 tag is available on GitHub, add this input in the host's
+`flake.nix`.
+
+```nix
+inputs.hyprixe.url = "github:pixe71/Hyprixe?ref=v1.3.0";
+```
+
+To use an unpublished revision, point the input at a complete local copy
+including `flake.nix`, `flake.lock`, `profiles/nixos/` and `common/`. Replace
+the example with the absolute Linux path. An explicit `path:` includes files
+that Git-based Flake references can exclude.
 
 ```nix
 inputs.hyprixe.url = "path:/absolute/path/to/Hyprixe";
 ```
 
-For a published revision, use one of the GitHub references in
-[Update, roll back and uninstall](#update-roll-back-and-uninstall). The
-examples use the dependency pair from Hyprixe's lock.
+The examples use the dependency pair from Hyprixe's lock. The
+[update guide](#update-roll-back-and-uninstall) explains how to change the
+input reference.
 
 Open the host's existing `nixpkgs.lib.nixosSystem` definition. Add `hyprixe`
 to its `outputs` arguments if necessary. Add these module entries to its
@@ -218,6 +224,7 @@ is published, choose a fixed commit or a branch that contains the profile.
 
 | Source | Input URL | How it updates |
 | --- | --- | --- |
+| Release tag | `github:pixe71/Hyprixe?ref=v1.3.0` | Choose a newer published tag in the host Flake, then refresh the lock. |
 | Fixed Git commit | `github:pixe71/Hyprixe?rev=FULL_COMMIT_SHA` | Replace `FULL_COMMIT_SHA` with the full SHA you want, then refresh the lock. A fixed revision stays the same on subsequent updates. |
 | Branch | `github:pixe71/Hyprixe?ref=main` | The lock records a specific commit. An explicit refresh resolves the branch again. Use `main` once it contains the supported profile. |
 | Local source | `path:/absolute/path/to/Hyprixe` | Update the complete local source or change the path, then refresh the lock. |

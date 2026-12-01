@@ -214,6 +214,8 @@ retained. Read [restore](docs/wiki/Maintenance.md#restore) before selecting a ba
 
 ## Status
 
+Read the [Hyprixe v1.3.0 release notes](docs/releases/v1.3.0.md).
+
 Debian 13 and the NixOS setup listed above are supported. NixOS was tested in
 VMs and on a physical installation. See the
 [validation scope and limitations](docs/nixos-installation.md#validation-and-limitations).
