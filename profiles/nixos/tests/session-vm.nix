@@ -119,6 +119,7 @@ in
 
   testScript = (builtins.readFile ../../../common/theme/hyprland_errors.py)
     + (builtins.readFile ./cursor-visual.py)
+    + lib.optionalString (!cursorOnly) (builtins.readFile ./rofi-preview.py)
     + lib.optionalString (!cursorOnly) ''
     from PIL import ImageChops
     ''
@@ -208,6 +209,11 @@ in
         machine.send_key("meta_l-spc")
         wait_session(layer("rofi"))
         sleep(2)
+
+    def open_projection():
+        machine.send_key("meta_l-p")
+        wait_session(layer("rofi"))
+        wait_session("hyprctl layers -j | jq -e '[.. | objects | select(.namespace? == \"rofi\") | .w] == [390]'")
 
     def screenshot(name):
         machine.screenshot(name)
@@ -987,6 +993,28 @@ in
     machine.send_key("esc")
     wait_session(layer("rofi", 0))
     themed_consumers("a", palette_a)
+    with subtest("Display projection opens in UWSM and rolls back an unconfirmed native mirror"):
+        in_session("command -v hyprixe-display")
+        open_projection()
+        machine.screenshot("hyprixe-display-dynamic")
+        machine.send_key("esc")
+        wait_session(layer("rofi", 0))
+        virtual = "hyprixe-projection-test"
+        assert in_session(f"hyprctl output create headless {virtual}").strip() == "ok"
+        try:
+            wait_session("hyprctl -j monitors all | jq -e 'length == 2 and all(.[]; .disabled == false)'")
+            open_projection()
+            machine.send_key("up")
+            machine.send_key("ret")
+            sleep(0.7)
+            machine.send_key("ret")  # Select the first source on a desktop.
+            mirror_query = "hyprctl -j monitors all | jq -e "
+            wait_session(mirror_query + quote('any(.[]; .disabled == false and .mirrorOf != "none")'))
+            wait_session(layer("rofi"))
+            wait_session(mirror_query + quote('length == 2 and all(.[]; .disabled == false and .mirrorOf == "none")'))
+            wait_session(layer("rofi", 0))
+        finally:
+            in_session(f"hyprctl output remove {virtual}")
     palette_b = apply_wallpaper("photo-b.png")
     assert palette_b != palette_a and in_session(gradient) != gradient_a
     assert rofi_theme() != rofi_a
@@ -1146,6 +1174,10 @@ in
         desktop_ready("photo-b.png")
         assert machine.succeed(state_hash) == saved_state
         assert in_session("kreadconfig6 --file dolphinrc --group HyprixeFixture --key Saved").strip() == "preserve"
+        # This test changes the virtual output mode. Run it after the last
+        # screenshot that depends on the fixture's original resolution.
+        with subtest("Rofi centers and covers the wallpaper in both menus"):
+            check_rofi_previews()
         machine.succeed(user("uwsm stop"))
         logged_out()
         preserved = machine.succeed(f"readlink {current}")

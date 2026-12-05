@@ -99,6 +99,8 @@ for _, chord in ipairs({"super + backspace", "super + shift + e"}) do
     "Session shortcuts must use the same Wlogout helper: " .. chord)
 end
 assert(binds["super + space"].fn.opts:find('RofiLauncher.sh"', 1, true), "Application launcher changed")
+assert(binds["super + p"].fn.name == "exec_cmd" and binds["super + p"].fn.opts == "hyprixe-display")
+assert(binds["super + shift + p"].fn.name == "pseudo")
 for chord, binding in pairs(binds) do
   if type(binding.fn) == "table" and binding.fn.name == "exec_cmd" then
     assert(not binding.fn.opts:find("PowerMenu.sh", 1, true) and

@@ -14,6 +14,14 @@ let
   unit = core + "/systemd/user";
   inherit (import ../packages { inherit pkgs; }) rofi waybar;
   python = lib.getExe pkgs.python3;
+  displayProjection = pkgs.writeShellApplication {
+    name = "hyprixe-display";
+    runtimeInputs = [ hyprland rofi systemd pkgs.libnotify ];
+    text = ''
+      export HYPRIXE_DISPLAY_STATIC_PALETTE=${lib.escapeShellArg "${theme.fallback}/rofi.rasi"}
+      exec ${python} ${../../../common/local/bin/hyprixe-display} "$@"
+    '';
+  };
   kitty = lib.getExe pkgs.kitty;
   kittyPalette = pkgs.writeShellScript "hyprixe-kitty-palette" ''
     palette=${lib.escapeShellArg "${theme.current}/kitty.conf"}
@@ -144,6 +152,7 @@ let
 in
 {
   packages = [
+    displayProjection
     pkgs.awww
     pkgs.kitty
     pkgs.jetbrains-mono

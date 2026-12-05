@@ -6,7 +6,7 @@ for _, name in ipairs({
   "UserConfigs/user_defaults.lua", "lua/env.lua", "profile.lua",
   "lua/settings.lua", "UserConfigs/user_settings.lua",
   "UserConfigs/user_decorations.lua", "lua/animations.lua",
-  "UserConfigs/user_animations.lua", "lua/monitors.lua",
+  "UserConfigs/user_animations.lua", "lua/display.lua", "lua/monitors.lua",
   "UserConfigs/monitors.lua", "lua/workspaces.lua", "lua/rules.lua", "lua/keybinds.lua",
   "UserConfigs/user_keybinds.lua", "lua/startup.lua",
 }) do

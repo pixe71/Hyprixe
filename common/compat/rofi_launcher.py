@@ -3,7 +3,7 @@
 Stock drun interprets custom actions as mode switches. Reserve three otherwise
 unused actions only when our application launcher explicitly opts in. Other
 Rofi invocations keep upstream behaviour, including dmenu's return codes.
-The preview cover property changes only image sizing, not launcher actions.
+The preview cover property sizes and centers the image independently of launcher actions.
 """
 
 from pathlib import Path as _Path
@@ -16,7 +16,7 @@ from pathlib import Path
 import sys
 
 MARKER = '-hyprixe-launcher'
-COVER_MARKER = 'hyprixe-preview-cover'
+COVER_MARKER = 'hyprixe-preview-cover-centered'
 ORIGINAL = 'ModeMode retv = mode_result(sw, mretv, &input, selected_line);'
 REPLACEMENT = '''ModeMode retv;
     unsigned int hyprixe_action = mretv & MENU_LOWER_MASK;
@@ -82,18 +82,39 @@ LEAVE_REPLACEMENT = '''    wayland->cursor.frame_cb = NULL;
 static void wayland_pointer_motion'''
 COVER_ORIGINAL = '''cairo_surface_t *img = rofi_icon_fetcher_get(p->value.image.surface_id);
 
-      if (img != NULL) {'''
+      if (img != NULL) {
+        cairo_pattern_t *pat = cairo_pattern_create_for_surface(img);
+        cairo_surface_set_device_scale(img, scale, scale);
+        cairo_pattern_set_extend(pat, CAIRO_EXTEND_REPEAT);'''
 COVER_REPLACEMENT = '''cairo_surface_t *img = rofi_icon_fetcher_get(p->value.image.surface_id);
 
-      /* Keep height cropping, but cover wide launcher previews without tiling. */
-      if (img != NULL && rofi_theme_get_boolean(wid, "hyprixe-preview-cover", FALSE) &&
-          p->value.image.scaling == ROFI_SCALE_HEIGHT &&
-          cairo_image_surface_get_width(img) < wid->w * (int)scale) {
+      const gboolean cover = p->value.image.scaling == ROFI_SCALE_HEIGHT &&
+          wid->w > 0 && wid->h > 0 &&
+          rofi_theme_get_boolean(wid, "hyprixe-preview-cover", FALSE);
+      /* Decode at height first. Request width for a taller source image. */
+      if (img != NULL && cover && cairo_image_surface_get_width(img) < wid->w * (int)scale) {
         img = rofi_icon_fetcher_get(rofi_icon_fetcher_query_advanced(
             p->value.image.url, wid->w, -1));
       }
 
-      if (img != NULL) {'''
+      if (img != NULL) {
+        cairo_surface_set_device_scale(img, scale, scale);
+        cairo_pattern_t *pat = cairo_pattern_create_for_surface(img);
+        if (cover) {
+          const double width = cairo_image_surface_get_width(img) / (double)scale;
+          const double height = cairo_image_surface_get_height(img) / (double)scale;
+          const double inverse = MIN(width / wid->w, height / wid->h);
+          cairo_matrix_t matrix;
+          /* A pattern matrix maps widget coordinates back to the source. */
+          cairo_matrix_init(&matrix, inverse, 0, 0, inverse,
+              (width - wid->w * inverse) / 2.0,
+              (height - wid->h * inverse) / 2.0);
+          cairo_pattern_set_matrix(pat, &matrix);
+          cairo_pattern_set_extend(pat, CAIRO_EXTEND_PAD);
+          g_debug("hyprixe-preview-cover-centered: %dx%d", wid->w, wid->h);
+        } else {
+          cairo_pattern_set_extend(pat, CAIRO_EXTEND_REPEAT);
+        }'''
 PATCHES = (
     ('source/rofi.c', ORIGINAL, REPLACEMENT),
     ('include/view-internal.h', 'box *main_window;', 'box *main_window;\n  widget *hyprixe_hover;'),
@@ -131,7 +152,7 @@ def has_launcher_actions(executable):
 
 
 def has_launcher_cover(executable):
-    """Detect the visual-only preview fix without mistaking old actions for it."""
+    """Require centered cover, including when an older Hyprixe build is installed."""
     if not executable:
         return False
     try:

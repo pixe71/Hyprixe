@@ -278,6 +278,10 @@ let
       grep -Fq '"Symbols Nerd Font Mono"' "$bar/style/Frosted-Glass.css"
       test -x "$(sed -n 's/^geninclude //p' "$XDG_CONFIG_HOME/kitty/kitty.conf")"
       test -r "$(sed -n 's/^@import "\(.*\)"$/\1/p' "$XDG_CONFIG_HOME/hypr/rofi/fallback/wallust/colors-rofi.rasi")"
+      test -r "$XDG_CONFIG_HOME/hypr/rofi/config-display.rasi"
+      for icon in pc duplicate extend second; do
+        test -r "$XDG_CONFIG_HOME/hypr/rofi/display-icons/$icon.svg"
+      done
       if grep -Rq '@HYPRIXE_THEME@' "$bar" "$XDG_CONFIG_HOME/hypr/rofi" "$XDG_CONFIG_HOME/kitty"; then
         exit 1
       fi
@@ -288,6 +292,11 @@ let
         -config "$XDG_CONFIG_HOME/hypr/rofi/fallback/config-launcher.rasi" \
         -dump-theme > "$TMPDIR/rofi.rasi"
       grep -Fq 'hyprixe-preview-cover: true;' "$TMPDIR/rofi.rasi"
+      projectionPalette=$(sed -n 's/^@import "\(.*\)"$/\1/p' "$XDG_CONFIG_HOME/hypr/rofi/fallback/wallust/colors-rofi.rasi")
+      XDG_CACHE_HOME="$TMPDIR/rofi-cache" ${lib.getExe rofi} \
+        -config "$XDG_CONFIG_HOME/hypr/rofi/config-display.rasi" \
+        -theme-str "@import \"$projectionPalette\"" -dump-theme > "$TMPDIR/projection.rasi"
+      grep -Eq 'width:[[:space:]]+390px;' "$TMPDIR/projection.rasi"
       ${lib.getExe pkgs.python3} -B - ${../../../common/theme} ${lib.getExe pkgs.kitty} \
         "$XDG_CONFIG_HOME/kitty/kitty.conf" <<'PY'
     import subprocess
@@ -329,7 +338,7 @@ let
 
     assert Gtk.CssProvider and Gio.DBusConnection and GtkLayerShell.KeyboardMode.ON_DEMAND
     PY
-    for file in test_dynamic_theme.py test_palette_refinement.py test_brightness_popup.py; do
+    for file in test_dynamic_theme.py test_palette_refinement.py test_brightness_popup.py test_display_projection.py; do
       hyprixe-gtk-python -m unittest discover -s tests -p "$file"
     done
     touch "$out"

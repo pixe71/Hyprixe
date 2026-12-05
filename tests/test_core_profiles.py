@@ -25,6 +25,11 @@ import deploy
 import sddm_theme
 
 FIXTURES = ROOT / 'tests/fixtures'
+PROJECTION_CONFIGS = (
+    'hypr/lua/display.lua', 'hypr/rofi/config-display.rasi',
+    *(f'hypr/rofi/display-icons/{mode}.svg' for mode in ('pc', 'duplicate', 'extend', 'second')),
+)
+PROJECTION_COMMAND = '.local/bin/hyprixe-display'
 
 
 class ShippingWallpaperSourceTests(unittest.TestCase):
@@ -253,8 +258,10 @@ class DebianEquivalenceTests(unittest.TestCase):
             self.assertIn(name, actual, 'Missing declared shipping wallpaper')
             self.assertEqual(actual[name], record, name)
         popup = {'.local/bin/hyprixe-brightness-popup'} if scope in ('full', 'runtime', 'waybar') else set()
+        projection = {PROJECTION_COMMAND, *(config_prefix + name for name in PROJECTION_CONFIGS)} \
+            if scope in ('full', 'runtime') else set()
         for name in set(actual) - set(expected):
-            self.assertTrue(name in popup or name in wallpapers or name.startswith(data_prefix + 'hyprixe/theme/') or
+            self.assertTrue(name in projection or name in popup or name in wallpapers or name.startswith(data_prefix + 'hyprixe/theme/') or
                             name in ('.local/bin/hyprixe-theme', '.local/bin/hyprixe-login-theme-sync',
                                      config_prefix + 'swaync/style.css', config_prefix + 'hypr/waybar/colors.css'),
                             'Unexpected runtime destination: ' + name)
@@ -282,8 +289,27 @@ class DebianEquivalenceTests(unittest.TestCase):
                         self.assertEqual(payload.get(home / popup), (source_path(ROOT, popup).read_bytes(), 0o755))
                     else:
                         self.assertNotIn(home / popup, payload)
+                    projection = [(home / PROJECTION_COMMAND, source_path(ROOT, PROJECTION_COMMAND), 0o755)]
+                    projection += [(roots['config'] / name, source_path(ROOT, '.config/' + name), 0o644)
+                                   for name in PROJECTION_CONFIGS]
+                    for target, source, mode in projection:
+                        if scope in ('full', 'runtime'):
+                            self.assertEqual(payload.get(target), (source.read_bytes(), mode), target)
+                        else:
+                            self.assertNotIn(target, payload)
                     actual = {}
                     for target, (data, mode) in payload.items():
+                        if target == roots['config'] / 'hypr/hyprland.lua':
+                            module = b'"lua/display.lua", '
+                            self.assertEqual(data.count(module), 1)
+                            data = data.replace(module, b'')
+                        if target == roots['config'] / 'hypr/lua/keybinds.lua':
+                            bindings = (b'bind("SUPER + P", d.exec_cmd("hyprixe-display"), { description = "Display projection" })\n'
+                                        b'bind("SUPER + SHIFT + P", w.pseudo(), { description = "Toggle pseudotiling" })')
+                            self.assertEqual(data.count(bindings), 1)
+                            self.assertIn(b'HYPRIXE_KEYBINDS_REVISION = 3', data)
+                            data = data.replace(bindings, b'bind("SUPER + P", w.pseudo())')
+                            data = data.replace(b'HYPRIXE_KEYBINDS_REVISION = 3', b'HYPRIXE_KEYBINDS_REVISION = 2')
                         if target == roots['config'] / 'hypr/waybar/configs/Frosted-Glass':
                             # Check the new module separately and compare all remaining
                             # config to the immutable pre-refactor Waybar fingerprint.
