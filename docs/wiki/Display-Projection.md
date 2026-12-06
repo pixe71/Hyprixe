@@ -49,6 +49,8 @@ snapshot. Extend also accounts for rotation and remembers independent positions.
 
 The helper reads a fresh monitor snapshot before each change and verifies
 the result through Hyprland. Select **Keep changes** within 15 seconds.
+The confirmation shows the remaining seconds and a shrinking progress bar
+in the same window. Both follow the worker's restoration deadline.
 Escape, closing or losing the prompt, a timeout or an IPC failure restores
 the previous configuration. The user service owns the timer independently
 of Rofi. Open requests share one service per compositor.

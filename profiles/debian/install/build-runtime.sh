@@ -51,8 +51,8 @@ if ! python3 "$repo/common/compat/waybar_compat.py"; then
     meson compile -C "$build/waybar/build" -j 2
     install -m755 "$build/waybar/build/waybar" "$output/waybar"
 fi
-if ! python3 "$repo/common/compat/rofi_compat.py" --launcher; then
-    echo 'Building Rofi 2.0.0 with native Wayland and scoped Hyprixe launcher buttons.'
+if ! python3 "$repo/common/compat/rofi_compat.py" --launcher --display-countdown; then
+    echo 'Building Rofi 2.0.0 with native Wayland and Hyprixe launcher and display confirmation support.'
     install_build_dependencies rofi
     checkout https://github.com/davatorium/rofi.git 0b6aa8ba8b4879f00c3cc96f2e47a13c079fe814 rofi
     python3 "$repo/common/compat/rofi_launcher.py" --patch "$build/rofi"

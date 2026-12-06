@@ -21,7 +21,7 @@ from run_tests import missing_test_dependencies, python_profile_groups
 from waybar_compat import has_lua_workspace_ipc, has_wlr_taskbar
 from waybar_checks import check_source as check_waybar_source, check_installed as check_waybar_installed
 from rofi_compat import has_wayland_support
-from rofi_launcher import has_launcher_actions, has_launcher_cover
+from rofi_launcher import has_display_countdown, has_launcher_actions, has_launcher_cover
 from rofi_checks import check_source as check_rofi_source, check_installed as check_rofi_installed
 from session_checks import check_session, check_source_order
 from keybind_checks import check_native_config, check_session_keybinds
@@ -330,6 +330,7 @@ def main():
         binary = feature_binary(rofi)
         report(has_launcher_actions(binary), 'Rofi includes scoped Hyprixe launcher button actions')
         report(has_launcher_cover(binary), 'Rofi includes adaptive launcher wallpaper cropping')
+        report(has_display_countdown(binary), 'Rofi includes the Hyprixe display confirmation countdown')
         with resolved_config(ROOT) as rendered:
             for p in sorted((rendered / 'hypr/rofi').rglob('*.rasi')):
                 # -dump-theme uses the initialized parser without a window;

@@ -1023,6 +1023,28 @@ in
                 wait_session(layer("rofi"))
                 if upgrade:
                     in_session("${lib.getExe pkgs.python3} ${projectionUpdate}")
+                else:
+                    confirmation_pid = "pgrep -u 1000 -f '[r]ofi .* -hyprixe-display-countdown '"
+                    wait_session(confirmation_pid)
+                    dialog_process = in_session(confirmation_pid).strip()
+                    dialog_layer = "hyprctl layers -j | jq -c '[.. | objects | select(.namespace? == \"rofi\")][0]'"
+                    sleep(0.7)
+                    dialog = json.loads(in_session(dialog_layer))
+                    x, y = dialog["x"], dialog["y"]
+                    width, height = dialog["w"], dialog["h"]
+                    header = (x + 20, y + 13, x + width - 20, y + height // 2)
+                    choices = (x + 20, y + height - 42, x + width - 20, y + height - 18)
+                    first = screenshot("hyprixe-display-countdown-start")
+                    machine.send_key("down")
+                    sleep(0.2)
+                    selected = screenshot("hyprixe-display-countdown-selected")
+                    assert ImageChops.difference(first.crop(choices), selected.crop(choices)).getbbox()
+                    sleep(1.2)
+                    later = screenshot("hyprixe-display-countdown-tick")
+                    assert ImageChops.difference(selected.crop(header), later.crop(header)).getbbox()
+                    assert not ImageChops.difference(selected.crop(choices), later.crop(choices)).getbbox()
+                    assert in_session(confirmation_pid).strip() == dialog_process
+                    assert json.loads(in_session(dialog_layer)) == dialog
                 wait_session(restored)
                 if upgrade:
                     assert in_session(pid).strip() not in ("0", "", original_worker)

@@ -336,11 +336,17 @@ class TransactionTests(unittest.TestCase):
         elapsed = 0
 
         class NoConfirmation(FakeMenu):
-            def start(menu, rows, *_args, **_kwargs):
+            def start(menu, rows, *_args, **kwargs):
                 super().start(rows)
                 if len(rows) == 2:
+                    self.assertEqual(kwargs['countdown'], (elapsed, elapsed + 15))
                     self.assertEqual(ipc.outputs()[HI_DPI['name']].current.scale, 1)
                     self.assertEqual(ipc.outputs()[QHD['name']].current.mirror, HI_DPI['name'])
+
+            def close(menu):
+                if menu.answer is None:
+                    self.assertEqual(display.layout(ipc.outputs()), display.layout(original))
+                super().close()
 
         def advance(seconds):
             nonlocal elapsed
@@ -354,6 +360,24 @@ class TransactionTests(unittest.TestCase):
         self.assertLess(elapsed, 15.21)
         self.assertIsNone(session.committed)
         self.assertEqual(display.layout(ipc.outputs()), display.layout(original))
+
+    def test_accept_at_deadline_cannot_keep_the_changes(self):
+        ipc = FakeIPC([HI_DPI, QHD])
+        original = display.layout(ipc.outputs())
+        now = 12.0
+
+        class LateConfirmation(FakeMenu):
+            def result(menu):
+                nonlocal now
+                if menu.answer == 1 and ipc.outputs()[QHD['name']].current.mirror:
+                    now += 15
+                return menu.answer
+
+        with patch.object(display.time, 'monotonic', side_effect=lambda: now):
+            session = display.Session(ipc, LateConfirmation(1, 1))
+            session.open()
+        self.assertIsNone(session.committed)
+        self.assertEqual(display.layout(ipc.outputs()), original)
 
     def test_hdmi_unplug_restores_duplicate_source_during_and_after_confirmation(self):
         for confirmed in (False, True):
@@ -560,7 +584,15 @@ class MenuTests(unittest.TestCase):
                                      '@import ' + json.dumps(str(palette), ensure_ascii=False))
                     self.assertIn('-markup-rows', args)
                     self.assertIn('-show-icons', args)
+                    self.assertNotIn('-hyprixe-display-countdown', args)
                     popen.return_value.stdin.write.assert_called_with(b'<b>Extend</b>&#10;<small>Description</small>\n')
+                    menu.start([display.row('Restore'), display.row('Keep')], 'Keep this display layout?',
+                               lines=2, monitor='DP-1', countdown=(12.5, 27.5))
+                    args = popen.call_args.args[0]
+                    self.assertEqual(args[args.index('-hyprixe-display-countdown') + 1], '12500000:27500000')
+                    self.assertEqual(args[args.index('-theme-str') + 1],
+                                     '@import ' + json.dumps(str(palette), ensure_ascii=False))
+                    self.assertIn('-sync', args)
 
 
 if __name__ == '__main__':

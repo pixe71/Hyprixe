@@ -31,10 +31,12 @@ def has_wayland_support(executable=None):
 
 if __name__ == '__main__':
     import argparse
-    from rofi_launcher import has_launcher_actions, has_launcher_cover
+    from rofi_launcher import has_display_countdown, has_launcher_actions, has_launcher_cover
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--launcher', action='store_true', help='also require launcher buttons and preview rendering')
+    parser.add_argument('--display-countdown', action='store_true', help='also require the display confirmation countdown')
     args = parser.parse_args()
-    sys.exit(0 if has_wayland_support() and
-             (not args.launcher or (has_launcher_actions(shutil.which('rofi')) and
-                                    has_launcher_cover(shutil.which('rofi')))) else 1)
+    binary = shutil.which('rofi')
+    sys.exit(0 if has_wayland_support(binary) and
+             (not args.launcher or (has_launcher_actions(binary) and has_launcher_cover(binary))) and
+             (not args.display_countdown or has_display_countdown(binary)) else 1)

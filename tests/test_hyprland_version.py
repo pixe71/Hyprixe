@@ -61,7 +61,8 @@ class InstallPolicyTests(unittest.TestCase):
             for name in ('waybar_compat.has_lua_workspace_ipc', 'waybar_compat.has_wlr_taskbar',
                          'waybar_compat.has_click_drawer', 'waybar_compat.has_safe_backlight',
                          'rofi_compat.has_wayland_support',
-                         'rofi_launcher.has_launcher_actions', 'rofi_launcher.has_launcher_cover'):
+                         'rofi_launcher.has_launcher_actions', 'rofi_launcher.has_launcher_cover',
+                         'rofi_launcher.has_display_countdown'):
                 stack.enter_context(patch(name, return_value=True))
             for name in ('dolphin_checks.runtime_errors', 'terminal_checks.runtime_errors',
                          'terminal_checks.config_errors', 'wlogout_checks.runtime_errors',

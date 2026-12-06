@@ -364,7 +364,7 @@ class Menu:
         self.root = xdg('XDG_CONFIG_HOME', '.config') / 'hypr/rofi'
         self.process = None
 
-    def start(self, rows, message, *, selected=0, lines=4, monitor=None, icons=False):
+    def start(self, rows, message, *, selected=0, lines=4, monitor=None, icons=False, countdown=None):
         palette = xdg('XDG_CACHE_HOME', '.cache') / 'hyprixe/theme/current/rofi.rasi'
         if not palette.is_file():
             data = xdg('XDG_DATA_HOME', '.local/share') / 'hyprixe/theme/fallback/rofi.rasi'
@@ -379,6 +379,11 @@ class Menu:
             args += ['-m', monitor]
         if icons:
             args.append('-show-icons')
+        if countdown is not None:
+            start, deadline = countdown
+            # GLib and Python use the same monotonic clock on Linux.
+            timing = f'{int(start * 1_000_000)}:{int(deadline * 1_000_000)}'
+            args += ['-sync', '-hyprixe-display-countdown', timing]
         self.process = subprocess.Popen(args, stdin=subprocess.PIPE, stdout=subprocess.PIPE)
         self.process.stdin.write(('\n'.join(rows) + '\n').encode())
         self.process.stdin.close()
@@ -576,14 +581,19 @@ class Session:
         return names[answer] if answer is not None else None
 
     def confirm(self, expected, applied):
-        deadline = time.monotonic() + CONFIRM_SECONDS
+        start = time.monotonic()
+        deadline = start + CONFIRM_SECONDS
         usable = [output for output in applied.values() if output.usable]
         monitor = next((output.name for output in usable if output.focused), usable[0].name)
+        expired = False
         try:
             self.menu.start([row('Restore previous layout'), row('Keep changes')],
-                            'Keep this display layout? Restores after 15 seconds.',
-                            lines=2, monitor=monitor)
-            while not self.stopped() and time.monotonic() < deadline:
+                            'Keep this display layout?', lines=2, monitor=monitor,
+                            countdown=(start, deadline))
+            while not self.stopped():
+                if time.monotonic() >= deadline:
+                    expired = True
+                    return None
                 current = self.hypr.outputs()
                 if (topology(current) != topology(applied) or not matches(expected, current)
                         or not any(o.usable for o in current.values())):
@@ -591,10 +601,11 @@ class Session:
                 answer = self.menu.result()
                 if answer is not None:
                     return answer == 1 and time.monotonic() < deadline
-                time.sleep(0.20)
+                time.sleep(max(0, min(0.20, deadline - time.monotonic())))
             return False
         finally:
-            self.menu.close()
+            if not expired:
+                self.menu.close()
 
     def remember(self, outputs, duplicate_heads=()):
         sources = mirror_sources(outputs)
@@ -648,9 +659,11 @@ class Session:
         if self.hypr.command('configerrors'):
             raise DisplayError('Fix the existing Hyprland configuration errors before changing projection.')
         self.record((topology(fresh), layout(fresh)), self.committed)
+        confirmed = False
         try:
             applied = self.apply(desired, fresh)
-            if self.confirm(desired, applied) and not self.stopped():
+            confirmed = self.confirm(desired, applied)
+            if confirmed and not self.stopped():
                 self.record(None, (mode, topology(applied), layout(applied)))
                 notify(MODES[mode][0] + ' is active.')
         finally:
@@ -662,6 +675,9 @@ class Session:
                     self.finish_restore()
                 finally:
                     self.stopped = stopped
+                    if confirmed is None:
+                        # At expiry, let the same prompt show zero during rollback.
+                        self.menu.close()
 
     def hotplug(self):
         if self.pending_restore is not None:
