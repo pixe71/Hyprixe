@@ -19,6 +19,8 @@ from gi.repository import GLib, Gtk, GtkLayerShell
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'common/local/share/hyprixe/network'))
+from ip_config import EditableProfile, Family, IPProfile
+from ip_transaction import boot_time
 from model import (AccessPoint, Interface, Profile, State, OPEN, WPA2, WPA3, TRANSITION,
                    DEFAULT_COLOURS, group_networks)
 from ui import Panel
@@ -38,11 +40,29 @@ ETHERNET = Interface('/ethernet', 'enp3s0', False, True, 'disconnected', '02:FF:
 SAVED = Profile('home', 'Maison Fibre', ACCESS_POINTS[0].ssid, WPA2, False, True, (WIFI.path,), True)
 
 
+class FixtureTransaction:
+    confirming = False
+
+    def __init__(self, ready, finished):
+        self.ready, self.finished = ready, finished
+
+    def start(self):
+        self.ready(boot_time() + 30)
+
+    def keep(self):
+        self.confirming = True
+        self.finished(None)
+
+    def abort(self, error=None):
+        self.finished(error)
+
+
 class FixtureBackend:
     def __init__(self):
         self.state = State('running', True, True, (WIFI, ETHERNET), WIFI.path,
                            group_networks(ACCESS_POINTS), (SAVED,))
         self.requests = []
+        self.edits = []
 
     def start(self):
         self.changed(self.state)
@@ -65,10 +85,18 @@ class FixtureBackend:
         self.update(profiles=tuple(profile for profile in self.state.profiles if profile.uuid != uuid))
         done(None)
 
+    def editable_profiles(self, path):
+        return (EditableProfile('home', 'Maison Fibre', path, 12,
+                                IPProfile(Family('auto'), Family('auto'), True)),)
+
+    def ip_transaction(self, profile, settings, ready, finished):
+        self.edits.append((profile, settings))
+        return FixtureTransaction(ready, finished)
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--output', type=Path, help='Save the panel as preview.png using grim on a single 1280×720 output')
+    parser.add_argument('--output', type=Path, help='Save three captures using grim on a single 1280×720 output')
     args = parser.parse_args()
     fixture = FixtureBackend()
     app = Gtk.Application(application_id='org.hyprixe.TestNetwork')
@@ -78,6 +106,39 @@ def main():
         path = Path(work) / 'hyprixe/theme/current/palette.json'
         path.parent.mkdir(parents=True)
 
+        def capture(panel, name):
+            if args.output:
+                args.output.mkdir(parents=True, exist_ok=True)
+                width, height = panel.window.get_size()
+                geometry = f'{1280 - width - 18},0 {width + 18}x{height + 16}'
+                subprocess.run(['grim', '-g', geometry, str(args.output / name)], check=True)
+
+        def verify_confirmation(panel):
+            try:
+                assert panel.title.get_text() == 'Confirmer les réglages IP'
+                assert '30 s' in panel.form_body.get_children()[1].get_text()
+                capture(panel, 'ip-confirmation.png')
+                panel.form_body.get_children()[-1].get_children()[1].emit('clicked')
+                assert not panel.busy and panel.stack.get_visible_child_name() == 'details'
+                panel.close()
+            except Exception:
+                failed.append(traceback.format_exc())
+                app.quit()
+            return False
+
+        def verify_editor(panel):
+            try:
+                capture(panel, 'ip-editor.png')
+                panel.apply_ip()
+                assert fixture.edits[0][1].ipv4 == Family(
+                    'manual', (('192.0.2.45', 24),), '192.0.2.1', ('192.0.2.53',))
+                assert fixture.edits[0][1].ipv6 == Family('auto')
+                GLib.timeout_add(200, verify_confirmation, panel)
+            except Exception:
+                failed.append(traceback.format_exc())
+                app.quit()
+            return False
+
         def verify(panel):
             try:
                 assert panel.active_name.get_text() == 'Maison Fibre'
@@ -85,11 +146,7 @@ def main():
                 assert panel.toggle.get_sensitive() and panel.toggle.get_active()
                 row = panel.networks.rows[(ACCESS_POINTS[1].ssid, WPA3)]
                 assert row.title.get_text() == 'Café <Place & Jardin>'
-                if args.output:
-                    args.output.mkdir(parents=True, exist_ok=True)
-                    width, height = panel.window.get_size()
-                    geometry = f'{1280 - width - 18},0 {width + 18}x{height + 16}'
-                    subprocess.run(['grim', '-g', geometry, str(args.output / 'preview.png')], check=True)
+                capture(panel, 'preview.png')
                 colours = dict(DEFAULT_COLOURS, accent='#f3bde5', selection='#655782')
                 path.write_text(json.dumps(colours))
                 panel.paint()
@@ -120,7 +177,24 @@ def main():
                 assert not panel.toggle.get_active() and not panel.hidden_button.get_sensitive()
                 fixture.update(service='missing', interfaces=(), networks=(), selected='')
                 assert 'NetworkManager' in panel.active_status.get_text()
-                panel.close()
+                fixture.update(service='running', wifi=True, interfaces=(WIFI, ETHERNET), selected=WIFI.path)
+                panel.show_details()
+                panel.choose_ip_profile(WIFI.path)
+                editor = panel.ip_editor
+                assert not editor.ipv4.address[1].get_visible()
+                assert editor.ipv4.dns[1].get_visible()
+                editor.ipv4.mode.set_active_id('manual')
+                editor.ipv4.address[1].set_text('999.0.2.45')
+                editor.ipv4.prefix[1].set_text('255.255.255.0')
+                panel.apply_ip()
+                assert panel.alert.get_visible() and not fixture.edits
+                editor.ipv4.normalize_prefix()
+                assert editor.ipv4.prefix[1].get_text() == '/24'
+                editor.ipv4.address[1].set_text('192.0.2.45')
+                editor.ipv4.gateway[1].set_text('192.0.2.1')
+                editor.ipv4.dns[1].set_text('192.0.2.53')
+                panel.notice()
+                GLib.timeout_add(250, verify_editor, panel)
             except Exception:
                 failed.append(traceback.format_exc())
                 app.quit()

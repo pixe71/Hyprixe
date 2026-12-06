@@ -2,11 +2,14 @@
 
 from dataclasses import dataclass
 import json
+import math
 import os
 from pathlib import Path
 
 from gi.repository import Gdk, Gio, GLib, Gtk, Pango
 
+from ip_editor import IPEditor
+from ip_transaction import CONFIRM_SECONDS, boot_time
 from model import (IDENTITY, State, OPEN, OWE, WPA2, WPA3, TRANSITION, PERSONAL,
                    SUPPORTED, SECURITY_LABELS, palette, placement, ssid_bytes, ssid_label,
                    valid_password)
@@ -65,6 +68,11 @@ def css(colours):
     #network-panel switch:checked {{ background: {selection}; border-color: {accent}; }}
     #network-panel switch slider {{ background: {foreground}; min-width: 16px; min-height: 16px; }}
     #network-panel switch:focus {{ outline-color: {accent}; }}
+    #network-panel progressbar trough, #network-panel progressbar progress {{
+      min-height: 5px; border: 0; border-radius: 4px; box-shadow: none;
+    }}
+    #network-panel progressbar trough {{ background: {surface_alt}; }}
+    #network-panel progressbar progress {{ background: {accent}; }}
     '''.format(**colours).encode()
 
 
@@ -198,6 +206,12 @@ class Panel:
         self.retry = None
         self.join = None
         self.saved_profile = None
+        self.ip_page = False
+        self.ip_editor = None
+        self.ip_transaction = None
+        self.ip_timer = 0
+        self.details_interfaces = None
+        self.detail_edit_buttons = {}
         self.scan_device = ''
         self.wifi_sync = False
         self.position_request = None
@@ -340,6 +354,12 @@ class Panel:
     def back(self):
         if self.busy:
             return
+        if self.ip_page:
+            self.ip_page = False
+            self.ip_editor = None
+            self.clear_form()
+            self.show_details()
+            return
         self.notice()
         self.clear_form()
         if self.saved_profile is not None:
@@ -404,8 +424,9 @@ class Panel:
         self.disconnect_button.set_visible(connected)
         self.disconnect_button.set_sensitive(not self.busy)
         self.back_button.set_sensitive(not self.busy)
-        self.spinner.set_visible(self.busy or state.scanning)
-        if self.busy or state.scanning:
+        spinning = (self.busy and not self.ip_timer) or state.scanning
+        self.spinner.set_visible(spinning)
+        if spinning:
             self.spinner.start()
         else:
             self.spinner.stop()
@@ -689,6 +710,11 @@ class Panel:
         self.render_details()
 
     def render_details(self):
+        if self.details_interfaces == self.state.interfaces:
+            return
+        self.details_interfaces = self.state.interfaces
+        focused = next((path for path, control in self.detail_edit_buttons.items() if control.is_focus()), '')
+        self.detail_edit_buttons.clear()
         for child in self.details_body.get_children():
             child.destroy()
         entries = vertical()
@@ -696,7 +722,13 @@ class Panel:
             card = vertical(3)
             card.get_style_context().add_class('card')
             heading = ('Wi-Fi' if device.wifi else 'Ethernet') + '  ·  ' + device.name
-            card.pack_start(label(heading, 'section'), False, False, 0)
+            header = Gtk.Box(spacing=8)
+            header.pack_start(label(heading, 'section'), True, True, 0)
+            if self.backend and device.managed:
+                control = button('Modifier', lambda path=device.path: self.choose_ip_profile(path))
+                self.detail_edit_buttons[device.path] = control
+                header.pack_end(control, False, False, 0)
+            card.pack_start(header, False, False, 0)
             state = STATES.get(device.state, 'Connexion en cours…')
             if not device.wifi:
                 state += '  ·  ' + ('Câble branché' if device.carrier else 'Câble débranché')
@@ -712,6 +744,113 @@ class Panel:
             entries.pack_start(card, False, False, 0)
         self.details_body.pack_start(scroll(entries, maximum=335), False, False, 0)
         self.details_body.show_all()
+        if focused in self.detail_edit_buttons:
+            self.detail_edit_buttons[focused].grab_focus()
+
+    def choose_ip_profile(self, path):
+        profiles = self.backend.editable_profiles(path)
+        if not profiles:
+            self.notice('Aucun profil NetworkManager modifiable pour cette interface.')
+            return
+        if len(profiles) == 1:
+            self.edit_ip_profile(profiles[0])
+            return
+        self.notice()
+        self.clear_form()
+        self.ip_page = True
+        choice = Gtk.ComboBoxText()
+        choice.get_accessible().set_name('Profil réseau')
+        for profile in profiles:
+            choice.append(profile.uuid, profile.name)
+        choice.set_active(0)
+        self.form_body.pack_start(choice, False, False, 0)
+        self.form_body.pack_start(button('Modifier ce profil', lambda: self.edit_ip_profile(
+            next(profile for profile in profiles if profile.uuid == choice.get_active_id())), style='primary'),
+            False, False, 0)
+        self.form_body.show_all()
+        self.go('form', 'Choisir un profil')
+        choice.grab_focus()
+
+    def edit_ip_profile(self, profile):
+        self.notice()
+        self.clear_form()
+        self.ip_page = True
+        self.ip_editor = IPEditor(profile, self.form_body, label, vertical, scroll, button, self.back, self.apply_ip)
+        self.go('form', 'Modifier le profil')
+        self.ip_editor.ipv4.mode.grab_focus()
+
+    def apply_ip(self):
+        if self.busy:
+            return
+        try:
+            settings = self.ip_editor.settings()
+        except ValueError as error:
+            self.notice(str(error))
+            return
+        self.begin()
+        self.ip_transaction = self.backend.ip_transaction(self.ip_editor.profile, settings,
+                                                          self.confirm_ip, self.finish_ip)
+        self.ip_transaction.start()
+
+    def confirm_ip(self, deadline):
+        self.clear_form()
+        self.ip_editor = None
+        self.form_body.set_sensitive(True)
+        self.form_body.pack_start(label('Vérifiez votre connexion avant de conserver ces réglages.', wrap=True),
+                                  False, False, 0)
+        counter = label(style='section')
+        self.form_body.pack_start(counter, False, False, 0)
+        progress = Gtk.ProgressBar()
+        self.form_body.pack_start(progress, False, False, 0)
+        footer = Gtk.Box(spacing=6)
+        restore = button('Restaurer', self.ip_transaction.abort)
+        keep = button('Conserver', lambda: self.keep_ip(counter, footer), style='primary')
+        footer.pack_start(restore, True, True, 0)
+        footer.pack_start(keep, True, True, 0)
+        self.form_body.pack_start(footer, False, False, 0)
+        self.form_body.show_all()
+        self.go('form', 'Confirmer les réglages IP')
+        restore.grab_focus()
+
+        def tick():
+            remaining = max(0, deadline - boot_time())
+            counter.set_text(f'Restauration automatique dans {math.ceil(remaining)} s')
+            progress.set_fraction(min(1, remaining / CONFIRM_SECONDS))
+            if not remaining:
+                self.ip_timer = 0
+                footer.set_sensitive(False)
+                self.ip_transaction.abort('Délai écoulé. NetworkManager reprend les réglages précédents.')
+                return False
+            return True
+
+        if tick():
+            self.ip_timer = GLib.timeout_add(100, tick)
+            self.spinner.stop()
+            self.spinner.hide()
+
+    def stop_ip_timer(self):
+        if self.ip_timer:
+            GLib.source_remove(self.ip_timer)
+            self.ip_timer = 0
+
+    def keep_ip(self, counter, footer):
+        self.stop_ip_timer()
+        self.spinner.show()
+        self.spinner.start()
+        counter.set_text('Enregistrement du profil…')
+        footer.set_sensitive(False)
+        self.ip_transaction.keep()
+
+    def finish_ip(self, error):
+        self.stop_ip_timer()
+        self.ip_transaction = None
+        if not error or self.ip_editor is None:
+            self.ip_page = False
+            self.ip_editor = None
+            self.clear_form()
+            self.go('details', 'Informations réseau')
+            self.render_details()
+        self.end(error)
 
     def on_key(self, _window, event):
         if event.keyval == Gdk.KEY_Escape:
@@ -724,6 +863,10 @@ class Panel:
         return True
 
     def close(self):
+        if self.ip_transaction and not self.ip_transaction.confirming:
+            self.window.hide()
+            self.ip_transaction.abort()
+            return
         if self.join is not None:
             self.password.set_text('')
             self.password_visibility()
@@ -734,6 +877,7 @@ class Panel:
 
     def destroyed(self, *_):
         self.closed = True
+        self.stop_ip_timer()
         if self.position_request:
             self.position_request.cancel()
         GLib.source_remove(self.palette_timer)

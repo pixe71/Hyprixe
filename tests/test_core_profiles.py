@@ -31,7 +31,7 @@ PROJECTION_CONFIGS = (
 )
 PROJECTION_COMMAND = '.local/bin/hyprixe-display'
 NETWORK_COMMAND = '.local/bin/hyprixe-network'
-NETWORK_RESOURCES = ('backend.py', 'model.py', 'ui.py')
+NETWORK_RESOURCES = ('backend.py', 'model.py', 'ui.py', 'ip_config.py', 'ip_editor.py', 'ip_transaction.py')
 
 
 class ShippingWallpaperSourceTests(unittest.TestCase):

@@ -3,6 +3,8 @@
 import time
 import uuid
 
+from ip_config import EditableProfile, read_profile
+from ip_transaction import IPTransaction
 from model import (AccessPoint, Interface, Profile, State, OPEN, OWE, WPA2, WPA3, TRANSITION,
                    WEP, ENTERPRISE, UNKNOWN, PERSONAL, group_networks, security_kind, ssid_label,
                    valid_password)
@@ -198,6 +200,25 @@ class NMBackend:
         if self.client is None or not self.client.get_nm_running():
             return None
         return self.client.get_connection_by_uuid(uuid)
+
+    def editable_profiles(self, path):
+        device = self.device(path)
+        if not device or not device.get_managed():
+            return ()
+        current = device.get_active_connection()
+        active_uuid = current.get_uuid() if current else ''
+        flags = self.nm.SettingsConnectionFlags
+        kind = '802-11-wireless' if isinstance(device, self.nm.DeviceWifi) else '802-3-ethernet'
+        profiles = [profile for profile in self.client.get_connections()
+                    if profile.get_connection_type() == kind and device.connection_valid(profile)
+                    and not profile.get_flags() & (flags.EXTERNAL | flags.VOLATILE)]
+        profiles.sort(key=lambda profile: (profile.get_uuid() != active_uuid, profile.get_id().casefold(),
+                                           profile.get_uuid()))
+        return tuple(EditableProfile(profile.get_uuid(), profile.get_id(), path, profile.get_version_id(),
+                                     read_profile(profile)) for profile in profiles)
+
+    def ip_transaction(self, profile, settings, ready, finished):
+        return IPTransaction(self, profile, settings, ready, finished)
 
     def error_message(self, error, fallback):
         if isinstance(error, self.glib.Error):
