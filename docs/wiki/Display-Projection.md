@@ -53,6 +53,16 @@ Escape, closing or losing the prompt, a timeout or an IPC failure restores
 the previous configuration. The user service owns the timer independently
 of Rofi. Open requests share one service per compositor.
 
+After a Debian redeploy or a NixOS activation, the next **Super + P** or
+`hyprixe-display` checks the worker's program fingerprint. A changed
+program replaces that compositor's worker through systemd. The old worker
+cancels any pending preview before it exits, and its replacement can finish
+an interrupted rollback from the snapshot in the user's runtime directory.
+The same snapshot also preserves confirmed layouts and their independent
+timings across worker updates. A worker from before runtime snapshots held
+its saved timings only in memory. In that case, reloading Hyprland restores
+the configured host rules.
+
 If displays are added or removed after confirmation, Hyprixe releases the
 temporary rules and reloads the configured Hyprland rules. If the sole
 external output disappears and no display remains usable, the helper
@@ -92,3 +102,8 @@ Workspaces may move when Hyprland disables an output.
 Virtual outputs can exercise IPC, layout transitions and the Rofi surface.
 A physical run is needed to validate DRM timing changes, real connector
 events, dock behaviour and the displayed image on a mixed-resolution mirror.
+
+Run `python3 tests/display_worker_smoke.py` from a Linux session with an active
+systemd user manager to exercise an update at the same install path. Add
+`--nix "$(command -v nix)"` to exercise two immutable Nix store paths. This test
+uses simulated displays and an isolated transient service.

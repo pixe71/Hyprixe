@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Temporary display projection in a Hyprland Lua session."""
 
-from dataclasses import dataclass, replace
+from dataclasses import asdict, dataclass, replace
 from hashlib import sha256
 from html import escape
 import json
@@ -13,6 +13,7 @@ import signal
 import socket
 import subprocess
 import sys
+import tempfile
 import time
 
 
@@ -406,11 +407,54 @@ class Menu:
 
 
 class Session:
-    def __init__(self, hypr, menu, stopped=lambda: False):
+    def __init__(self, hypr, menu, stopped=lambda: False, state_path=None):
         self.hypr, self.menu, self.stopped = hypr, menu, stopped
+        self.state_path = state_path
         self.previous = {}
         self.committed = None
         self.pending_restore = None
+        if state_path is not None:
+            self.load_state()
+
+    def load_state(self):
+        def setting(values):
+            mode = values['mode']
+            return Setting(**{**values, 'mode': Mode(**mode) if mode else None,
+                              'position': tuple(values['position'])})
+
+        def snapshot(inventory, settings):
+            return ({name: tuple(identity) for name, identity in inventory.items()},
+                    {name: setting(values) for name, values in settings.items()})
+
+        try:
+            state = json.loads(self.state_path.read_text(encoding='utf-8'))
+            self.previous = {name: (tuple(identity), setting(values))
+                             for name, (identity, values) in state['previous'].items()}
+            if state['committed'] is not None:
+                mode, inventory, settings = state['committed']
+                self.committed = (mode, *snapshot(inventory, settings))
+            if state['pending'] is not None:
+                self.pending_restore = snapshot(*state['pending'])
+        except FileNotFoundError:
+            pass
+        except (ValueError, KeyError, TypeError, AttributeError) as error:
+            raise DisplayError('Cannot read the display recovery state.') from error
+
+    def record(self, pending, committed):
+        # Write the rollback state before touching outputs. The next worker
+        # can finish the rollback even if this process was forcibly stopped.
+        if self.state_path is not None:
+            with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', delete=False,
+                                             dir=self.state_path.parent, prefix=self.state_path.name + '.') as stream:
+                temporary = Path(stream.name)
+                try:
+                    json.dump({'previous': self.previous, 'committed': committed, 'pending': pending},
+                              stream, default=asdict)
+                    stream.close()
+                    temporary.replace(self.state_path)
+                finally:
+                    temporary.unlink(missing_ok=True)
+        self.pending_restore, self.committed = pending, committed
 
     def wait(self, settings, inventory, *, usable=None):
         deadline = time.monotonic() + 2
@@ -479,11 +523,12 @@ class Session:
         raise DisplayError('No connected display could be re-enabled.')
 
     def restore(self, snapshot):
+        inventory, settings = snapshot
         current = self.hypr.outputs()
-        if topology(current) != topology(snapshot):
+        if topology(current) != inventory:
             current = self.recover()
-        survivors = {name: output.current for name, output in snapshot.items()
-                     if name in current and current[name].identity == output.identity}
+        survivors = {name: setting for name, setting in settings.items()
+                     if name in current and current[name].identity == inventory[name]}
         survivors = {name: replace(setting, mirror='') if setting.mirror not in survivors else setting
                      for name, setting in survivors.items()}
         if any(s.enabled and not s.mirror for s in survivors.values()):
@@ -496,10 +541,11 @@ class Session:
     def finish_restore(self):
         snapshot = self.pending_restore
         restored = self.restore(snapshot)
-        self.pending_restore = None
-        if self.committed and not matches(self.committed[2], restored):
-            self.committed = None
-        if matches(layout(snapshot), restored):
+        committed = self.committed
+        if committed and not matches(committed[2], restored):
+            committed = None
+        self.record(None, committed)
+        if matches(snapshot[1], restored):
             notify('Previous display layout restored.')
         elif restored:
             notify('A usable display layout was recovered after the change.')
@@ -601,12 +647,11 @@ class Session:
             return
         if self.hypr.command('configerrors'):
             raise DisplayError('Fix the existing Hyprland configuration errors before changing projection.')
-        self.pending_restore = fresh
+        self.record((topology(fresh), layout(fresh)), self.committed)
         try:
             applied = self.apply(desired, fresh)
-            if self.confirm(desired, applied):
-                self.committed = (mode, topology(applied), layout(applied))
-                self.pending_restore = None
+            if self.confirm(desired, applied) and not self.stopped():
+                self.record(None, (mode, topology(applied), layout(applied)))
                 notify(MODES[mode][0] + ' is active.')
         finally:
             if self.pending_restore is not None:
@@ -627,7 +672,6 @@ class Session:
         current = self.hypr.outputs()
         if topology(current) != inventory:
             recovered = self.recover()
-            self.committed = None
             if mode == 'duplicate':
                 # Reload clears the removed connector's rules. Restore the
                 # independent timings on surviving, independently active heads.
@@ -640,15 +684,32 @@ class Session:
                         recovered = self.apply(survivors, recovered)
                     except FAILURES:
                         recovered = self.recover()
+            self.record(None, None)
             notify('Displays changed. Hyprland display rules were restored.' if recovered
                    else 'Waiting for a connected display.')
         elif not matches(expected, current):
             if not any(o.usable for o in current.values()):
                 self.recover()
-            self.committed = None
+            self.record(None, None)
 
 
 FAILURES = (DisplayError, OSError, subprocess.TimeoutExpired)
+
+# Verify the bytes that are executed, including when Debian replaces the
+# installed script at the same path between reading its hash and starting it.
+LOAD_WORKER = """
+from hashlib import sha256
+from pathlib import Path
+import sys
+
+path, expected = sys.argv[1:]
+source = Path(path).read_bytes()
+if sha256(source).hexdigest() != expected:
+    raise SystemExit('hyprixe-display changed while the worker was starting.')
+sys.argv[:] = [path, '--worker']
+__file__ = path
+exec(compile(source, path, 'exec'))
+"""
 
 
 def worker(endpoint, ipc):
@@ -660,27 +721,33 @@ def worker(endpoint, ipc):
 
     signal.signal(signal.SIGTERM, stop)
     signal.signal(signal.SIGINT, stop)
-    session = Session(Hyprland(), Menu(), lambda: stopping)
+    state_path = endpoint.with_suffix('.json')
+    session = Session(Hyprland(), Menu(), lambda: stopping, state_path=state_path)
     with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as listener:
-        endpoint.unlink(missing_ok=True)
         listener.bind(str(endpoint))
-        endpoint.chmod(0o600)
-        listener.settimeout(0.65)
-        pending = True
-        last_error = None
         try:
+            endpoint.chmod(0o600)
+            listener.settimeout(0.65)
+            address = os.environ.get('NOTIFY_SOCKET')
+            if address:
+                address = '\0' + address[1:] if address.startswith('@') else address
+                with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as notification:
+                    notification.sendto(b'READY=1', address)
+            pending = True
+            last_error = None
             while not stopping and ipc.is_socket():
                 try:
                     session.hotplug()
-                    if pending:
+                    if pending and not stopping:
                         try:
                             session.open()
                         finally:
+                            pending = False
                             # Coalesce key repeats and concurrent requests
                             # received while a menu or confirmation owned input.
                             listener.setblocking(False)
                             try:
-                                while listener.recv(16):
+                                while not stopping and listener.recv(16):
                                     pass
                             except BlockingIOError:
                                 pass
@@ -691,42 +758,125 @@ def worker(endpoint, ipc):
                     if str(error) != last_error:
                         last_error = str(error)
                         notify(last_error, error=True)
-                pending = False
+                if stopping:
+                    break
                 try:
-                    pending = listener.recv(16) == b'open'
+                    pending |= listener.recv(16) == b'open'
                 except TimeoutError:
                     pass
         finally:
-            endpoint.unlink(missing_ok=True)
+            try:
+                if not ipc.is_socket():
+                    state_path.unlink(missing_ok=True)
+                elif session.pending_restore is not None:
+                    session.stopped = lambda: False
+                    session.finish_restore()
+            finally:
+                endpoint.unlink(missing_ok=True)
 
 
-def request(endpoint, unit):
+def send_open(endpoint):
     with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as client:
         client.settimeout(0.25)
         try:
             client.sendto(b'open', str(endpoint))
-            return
+        except TimeoutError:
+            # A full receive queue already contains an open request.
+            return True
         except (FileNotFoundError, ConnectionRefusedError):
-            pass
-    # A user service survives the terminal and Rofi, and follows the UWSM
-    # graphical session. The instance-specific unit serializes simultaneous starts.
+            return False
+        return True
+
+
+def worker_status(unit):
+    result = subprocess.run(['systemctl', '--user', 'show', '-p', 'LoadState,ActiveState,Description',
+                             unit + '.service'], capture_output=True, text=True, timeout=5)
+    properties = dict(line.split('=', 1) for line in result.stdout.splitlines() if '=' in line)
+    if properties.get('LoadState') == 'not-found':
+        return None
+    if result.returncode or not {'LoadState', 'ActiveState', 'Description'} <= properties.keys():
+        raise DisplayError(result.stderr.strip() or 'Cannot check the display projection service.')
+    return properties
+
+
+def remove_orphan(endpoint):
+    if not endpoint.is_socket():
+        return
+    # Never unlink a listening endpoint. A worker outside the user manager
+    # cannot be safely stopped by this launcher.
+    with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as client:
+        client.settimeout(0.25)
+        try:
+            client.connect(str(endpoint))
+        except (FileNotFoundError, ConnectionRefusedError):
+            endpoint.unlink(missing_ok=True)
+        else:
+            raise DisplayError('A display projection worker is still listening outside its service.')
+
+
+def start_worker(unit, script, digest, description):
     command = ['systemd-run', '--user', '--collect', '--quiet', '--unit=' + unit,
-               '--property=PartOf=graphical-session.target']
+               '--description=' + description, '--service-type=notify',
+               '--property=PartOf=graphical-session.target', '--property=KillMode=mixed',
+               '--property=TimeoutStartSec=10s', '--property=TimeoutStopSec=45s']
     for key in ('PATH', 'XDG_CONFIG_HOME', 'XDG_DATA_HOME', 'XDG_CACHE_HOME', 'XDG_RUNTIME_DIR',
                 'WAYLAND_DISPLAY', 'DISPLAY', 'HYPRLAND_INSTANCE_SIGNATURE',
                 'HYPRIXE_DISPLAY_STATIC_PALETTE', 'FONTCONFIG_FILE', 'FONTCONFIG_PATH',
                 'XDG_DATA_DIRS', 'XDG_CONFIG_DIRS', 'LANG', 'LC_ALL'):
         if key in os.environ:
             command.append(f'--setenv={key}={os.environ[key]}')
-    result = subprocess.run([*command, sys.executable, str(Path(__file__).resolve()), '--worker'],
-                            capture_output=True, text=True, timeout=5)
-    if result.returncode:
-        # Another invocation may have won the fixed-unit startup race.
-        for _ in range(10):
-            if endpoint.is_socket():
+    return subprocess.run([*command, sys.executable, '-c', LOAD_WORKER, str(script), digest],
+                          capture_output=True, text=True, timeout=15)
+
+
+def request(endpoint, unit):
+    import fcntl
+
+    script = Path(__file__).resolve()
+    # Keep one lock inode per compositor. The socket itself is replaced on
+    # upgrade, so it cannot serialize the stop/collect/start sequence.
+    with endpoint.with_suffix('.lock').open('ab') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        for _ in range(3):
+            digest = sha256(script.read_bytes()).hexdigest()
+            description = 'Hyprixe display worker ' + digest
+            status = worker_status(unit)
+            if status is not None:
+                if status['Description'] == description and status['ActiveState'] in ('active', 'activating'):
+                    deadline = time.monotonic() + 10
+                    while status is not None and status['ActiveState'] in ('active', 'activating'):
+                        if send_open(endpoint):
+                            return
+                        if time.monotonic() >= deadline:
+                            raise DisplayError('Cannot reach the active display projection worker.')
+                        time.sleep(0.05)
+                        status = worker_status(unit)
+                        if status and status['Description'] != description:
+                            break
+                    continue
+                # The blocking stop gives the old worker time to roll back.
+                stopped = subprocess.run(['systemctl', '--user', 'stop', unit + '.service'],
+                                         capture_output=True, text=True, timeout=50)
+                status = worker_status(unit)
+                if stopped.returncode and status is not None:
+                    raise DisplayError(stopped.stderr.strip() or 'Cannot stop the previous display projection worker.')
+                deadline = time.monotonic() + 3
+                while status is not None and status['ActiveState'] in ('inactive', 'failed'):
+                    if time.monotonic() >= deadline:
+                        raise DisplayError('The previous display projection service is still registered.')
+                    time.sleep(0.05)
+                    status = worker_status(unit)
+                if status is not None:
+                    continue
+            remove_orphan(endpoint)
+            started = start_worker(unit, script, digest, description)
+            if started.returncode == 0:
                 return
-            time.sleep(0.05)
-        raise DisplayError(result.stderr.strip() or 'Cannot start the display projection service.')
+            # A legacy launcher does not acquire our lock. If its start
+            # raced ours, inspect that unit instead of using its socket.
+            if worker_status(unit) is None and sha256(script.read_bytes()).hexdigest() == digest:
+                raise DisplayError(started.stderr.strip() or 'Cannot start the display projection service.')
+        raise DisplayError('The display projection service changed during startup.')
 
 
 def main():

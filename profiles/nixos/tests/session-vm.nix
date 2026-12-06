@@ -32,6 +32,9 @@ let
     installPhase = ''install -Dm755 probe-cursor-qt "$out/bin/probe-cursor-qt"'';
   };
   xlibPython = pkgs.python3.withPackages (ps: [ ps.xlib ]);
+  projectionUpdate = pkgs.writeText "hyprixe-display-updated" (
+    builtins.readFile ../../../common/local/bin/hyprixe-display + "\n# Test a new store generation.\n"
+  );
   wallpapers = pkgs.runCommand "hyprixe-vm-wallpaper-fixtures" {
     nativeBuildInputs = [ (pkgs.python3.withPackages (ps: [ ps.pillow ])) ];
   } ''
@@ -993,7 +996,7 @@ in
     machine.send_key("esc")
     wait_session(layer("rofi", 0))
     themed_consumers("a", palette_a)
-    with subtest("Display projection opens in UWSM and rolls back an unconfirmed native mirror"):
+    with subtest("Display projection rolls back a native mirror on timeout and worker update"):
         in_session("command -v hyprixe-display")
         open_projection()
         machine.screenshot("hyprixe-display-dynamic")
@@ -1003,16 +1006,30 @@ in
         assert in_session(f"hyprctl output create headless {virtual}").strip() == "ok"
         try:
             wait_session("hyprctl -j monitors all | jq -e 'length == 2 and all(.[]; .disabled == false)'")
-            open_projection()
-            machine.send_key("up")
-            machine.send_key("ret")
-            sleep(0.7)
-            machine.send_key("ret")  # Select the first source on a desktop.
             mirror_query = "hyprctl -j monitors all | jq -e "
-            wait_session(mirror_query + quote('any(.[]; .disabled == false and .mirrorOf != "none")'))
-            wait_session(layer("rofi"))
-            wait_session(mirror_query + quote('length == 2 and all(.[]; .disabled == false and .mirrorOf == "none")'))
-            wait_session(layer("rofi", 0))
+            mirrored = mirror_query + quote('any(.[]; .disabled == false and .mirrorOf != "none")')
+            restored = mirror_query + quote('length == 2 and all(.[]; .disabled == false and .mirrorOf == "none")')
+            unit = in_session("systemctl --user list-units --plain --no-legend 'hyprixe-display-*.service' | awk '{print $1}'").strip()
+            assert unit.startswith("hyprixe-display-") and unit.endswith(".service") and "\n" not in unit
+            pid = "systemctl --user show -P MainPID " + quote(unit)
+            original_worker = in_session(pid).strip()
+            for upgrade in (False, True):
+                open_projection()
+                machine.send_key("up")
+                machine.send_key("ret")
+                sleep(0.7)
+                machine.send_key("ret")  # Select the first source on a desktop.
+                wait_session(mirrored)
+                wait_session(layer("rofi"))
+                if upgrade:
+                    in_session("${lib.getExe pkgs.python3} ${projectionUpdate}")
+                wait_session(restored)
+                if upgrade:
+                    assert in_session(pid).strip() not in ("0", "", original_worker)
+                    wait_session(layer("rofi"))
+                    machine.send_key("esc")
+                wait_session(layer("rofi", 0))
+            in_session("systemctl --user stop " + quote(unit))
         finally:
             in_session(f"hyprctl output remove {virtual}")
     palette_b = apply_wallpaper("photo-b.png")

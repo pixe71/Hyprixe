@@ -7,7 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from xml.etree import ElementTree
 
 
@@ -421,13 +421,110 @@ class TransactionTests(unittest.TestCase):
             with self.assertRaisesRegex(display.DisplayError, 'Lua error'):
                 display.Hyprland().ok('eval', 'hello()')
 
-    def test_existing_worker_receives_open_without_starting_another_service(self):
-        family = getattr(display.socket, 'AF_UNIX', 0)
-        with patch.object(display.socket, 'AF_UNIX', family, create=True), \
-                patch.object(display.socket, 'socket') as sock, patch.object(subprocess, 'run') as run:
-            display.request(Path('/runtime/display.sock'), 'hyprixe-display-instance')
-        sock.return_value.__enter__.return_value.sendto.assert_called_once()
+    def test_interrupted_worker_restores_pending_snapshot_on_startup(self):
+        ipc = FakeIPC([HI_DPI, QHD])
+        before = ipc.outputs()
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'projection.json'
+            old = display.Session(ipc, FakeMenu(), state_path=path)
+            old.remember(before)
+            old.record((display.topology(before), display.layout(before)), None)
+            old.apply(display.projection('duplicate', before, HI_DPI['name'], QHD['name'],
+                                         old.remembered(before)), before)
+            self.assertEqual(display.current_mode(ipc.outputs()), 'duplicate')
+
+            new = display.Session(ipc, FakeMenu(), state_path=path)
+            new.hotplug()
+            self.assertEqual(display.layout(ipc.outputs()), display.layout(before))
+            self.assertIsNone(json.loads(path.read_text(encoding='utf-8'))['pending'])
+
+    def test_replacement_retains_confirmed_duplicate_and_its_original_timings(self):
+        ipc = FakeIPC([HI_DPI, QHD])
+        before = ipc.outputs()
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'projection.json'
+            old = display.Session(ipc, FakeMenu(1, 1), state_path=path)
+            old.open()
+            mirror = ipc.outputs()
+
+            new = display.Session(ipc, FakeMenu(2, 1), state_path=path)
+            new.hotplug()
+            self.assertEqual(new.committed[0], 'duplicate')
+            self.assertEqual(display.layout(ipc.outputs()), display.layout(mirror))
+            new.open()
+            self.assertEqual(display.layout(ipc.outputs()), display.layout(before))
+
+
+class WorkerLifecycleTests(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.endpoint = Path(directory.name) / 'hyprixe-display-test.sock'
+        self.unit = self.endpoint.stem
+        self.digest = display.sha256(SCRIPT.read_bytes()).hexdigest()
+        self.description = 'Hyprixe display worker ' + self.digest
+        self.fcntl = Mock(LOCK_EX=2)
+        linux = patch.dict(sys.modules, {'fcntl': self.fcntl})
+        linux.start()
+        self.addCleanup(linux.stop)
+
+    def test_existing_current_worker_receives_open_without_restart(self):
+        status = {'Description': self.description, 'ActiveState': 'active'}
+        with patch.object(display, 'worker_status', return_value=status), \
+                patch.object(display, 'send_open', return_value=True) as send, \
+                patch.object(subprocess, 'run') as run:
+            display.request(self.endpoint, self.unit)
+        send.assert_called_once_with(self.endpoint)
+        self.fcntl.flock.assert_called_once()
         run.assert_not_called()
+
+    def test_stop_collect_and_start_replacement_without_contacting_legacy_socket(self):
+        active = {'Description': 'Old worker', 'ActiveState': 'active'}
+        stopped = dict(active, ActiveState='inactive')
+        with patch.object(display, 'worker_status', side_effect=[active, stopped, None]), \
+                patch.object(display, 'send_open') as send, \
+                patch.object(display, 'remove_orphan') as cleanup, \
+                patch.object(subprocess, 'run', return_value=subprocess.CompletedProcess([], 0, '', '')) as run:
+            display.request(self.endpoint, self.unit)
+        send.assert_not_called()
+        cleanup.assert_called_once_with(self.endpoint)
+        stop, start = [call.args[0] for call in run.call_args_list]
+        self.assertEqual(stop, ['systemctl', '--user', 'stop', self.unit + '.service'])
+        self.assertIn('--unit=' + self.unit, start)
+        self.assertIn('--description=' + self.description, start)
+        self.assertIn('--service-type=notify', start)
+        self.assertEqual(start[-2:], [str(SCRIPT), self.digest])
+
+    def test_stop_error_blocks_replacement_and_preserves_socket(self):
+        active = {'Description': 'Old worker', 'ActiveState': 'active'}
+        failed = subprocess.CompletedProcess([], 1, '', 'Stop failed')
+        with patch.object(display, 'worker_status', return_value=active), \
+                patch.object(display, 'remove_orphan') as cleanup, \
+                patch.object(subprocess, 'run', return_value=failed) as run:
+            with self.assertRaisesRegex(display.DisplayError, 'Stop failed'):
+                display.request(self.endpoint, self.unit)
+        run.assert_called_once()
+        cleanup.assert_not_called()
+
+    def test_a_legacy_unit_winning_the_start_race_is_rechecked_and_stopped(self):
+        active = {'Description': 'Old worker', 'ActiveState': 'active'}
+        busy = subprocess.CompletedProcess([], 1, '', 'Unit already exists')
+        ok = subprocess.CompletedProcess([], 0, '', '')
+        with patch.object(display, 'worker_status', side_effect=[None, active, active, None]), \
+                patch.object(display, 'send_open') as send, \
+                patch.object(subprocess, 'run', side_effect=[busy, ok, ok]) as run:
+            display.request(self.endpoint, self.unit)
+        send.assert_not_called()
+        self.assertEqual([call.args[0][0] for call in run.call_args_list],
+                         ['systemd-run', 'systemctl', 'systemd-run'])
+
+    def test_bootstrap_refuses_bytes_changed_at_same_install_path(self):
+        path = self.endpoint.with_suffix('.py')
+        path.write_text('raise RuntimeError("unexpected worker execution")\n', encoding='utf-8')
+        result = subprocess.run([sys.executable, '-c', display.LOAD_WORKER, str(path), self.digest],
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('hyprixe-display changed while the worker was starting.', result.stderr)
 
 
 class MenuTests(unittest.TestCase):
