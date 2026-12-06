@@ -64,6 +64,10 @@ if $waybar_only; then
             echo 'ERROR: The brightness popup requires python3-gi, gir1.2-gtk-3.0 and gir1.2-gtklayershell-0.1; run ./install.sh native to install them.' >&2
             exit 1
         }
+        python3 -c 'import gi; gi.require_version("NM", "1.0"); from gi.repository import NM' || {
+            echo 'ERROR: The network panel requires gir1.2-nm-1.0; run ./install.sh native to install it.' >&2
+            exit 1
+        }
         command -v fc-cache >/dev/null || { echo 'ERROR: fontconfig (fc-cache) is required.' >&2; exit 1; }
     fi
     python3 "$repo/profiles/debian/install/deploy.py" "${args[@]}"

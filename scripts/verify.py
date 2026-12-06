@@ -271,7 +271,7 @@ def main():
         print('SKIPPED: Lua compiler and load test unavailable')
     check_native_config(report, ROOT)
     python_helpers = {source_path(ROOT, '.local/bin/' + name) for name in
-                      ('hyprixe-session', 'hyprixe-brightness-popup')}
+                      ('hyprixe-session', 'hyprixe-brightness-popup', 'hyprixe-network')}
     for p in files:
         if p.suffix == '.py' or p in python_helpers:
             try: ast.parse(p.read_text(), str(p))

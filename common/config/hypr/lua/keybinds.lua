@@ -4,7 +4,7 @@ local scripts = '"${XDG_CONFIG_HOME:-$HOME/.config}/hypr/scripts/'
 KOOLDOTS_BINDS = {}
 -- hyprctl's JSON omits display_key/enabled for Lua binds (and code:N keys).
 -- Stable descriptions + the retained handles allow a real session audit.
-HYPRIXE_KEYBINDS_REVISION = 3
+HYPRIXE_KEYBINDS_REVISION = 4
 local function bind(chord, action, opts)
   assert(not KOOLDOTS_BINDS[chord], "Duplicate binding: " .. chord)
   opts = opts or {}
@@ -24,6 +24,7 @@ bind("SUPER + F", w.fullscreen({ mode = "fullscreen" }))
 bind("SUPER + SHIFT + F", w.fullscreen({ mode = "maximized" }))
 bind("SUPER + V", w.float({ action = "toggle" }))
 bind("SUPER + P", d.exec_cmd("hyprixe-display"), { description = "Display projection" })
+bind("SUPER + N", d.exec_cmd("hyprixe-network"), { description = "Network menu" })
 bind("SUPER + SHIFT + P", w.pseudo(), { description = "Toggle pseudotiling" })
 bind("SUPER + J", d.layout("togglesplit"))
 -- Lua uses the drag/resize dispatchers; opts.mouse is a legacy flag that

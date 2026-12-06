@@ -22,6 +22,18 @@ let
       exec ${python} ${../../../common/local/bin/hyprixe-display} "$@"
     '';
   };
+  networkPython = lib.getExe (import ../packages/gtk-python.nix {
+    inherit pkgs;
+    extraBuildInputs = [ pkgs.networkmanager ];
+  });
+  networkMenu = pkgs.writeShellApplication {
+    name = "hyprixe-network";
+    runtimeInputs = [ hyprland ];
+    text = ''
+      export HYPRIXE_NETWORK_RESOURCES=${../../../common/local/share/hyprixe/network}
+      exec ${networkPython} ${../../../common/local/bin/hyprixe-network} "$@"
+    '';
+  };
   kitty = lib.getExe pkgs.kitty;
   kittyPalette = pkgs.writeShellScript "hyprixe-kitty-palette" ''
     palette=${lib.escapeShellArg "${theme.current}/kitty.conf"}
@@ -45,7 +57,9 @@ let
       on-click = ''"${lib.getExe theme.brightness}" --toggle'';
     };
     bluetooth = removeAttrs bar.bluetooth [ "on-click" ];
-    network = removeAttrs bar.network [ "on-click" ];
+    network = bar.network // {
+      on-click = ''"${lib.getExe networkMenu}"'';
+    };
     pulseaudio = removeAttrs bar.pulseaudio [ "on-click" "on-click-right" ];
   };
   barJson = pkgs.writeText "hyprixe-waybar.json" (builtins.toJSON barSettings);
@@ -153,6 +167,7 @@ in
 {
   packages = [
     displayProjection
+    networkMenu
     pkgs.awww
     pkgs.kitty
     pkgs.jetbrains-mono

@@ -41,7 +41,7 @@ SDDM is not restarted and you are not logged out automatically.
 | `vmware` | Same desktop with isolated VM graphics adaptations and guest packages |
 | `--dry-run` | Preview without writing configuration, backups or packages |
 | `--no-packages` | Reuse already prepared dependencies and verified assets; not a first-install shortcut |
-| `--waybar-only` | Update the bar and its font without package/shell/SDDM changes |
+| `--waybar-only` | Update the bar, its popup helpers and font without package/shell/SDDM changes |
 | `--dolphin-only` | Update Dolphin paint while preserving its interface |
 
 Scoped modes are mutually exclusive. Use `./install.sh --help` for all options.

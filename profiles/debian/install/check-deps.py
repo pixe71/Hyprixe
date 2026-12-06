@@ -43,6 +43,12 @@ try:
     from gi.repository import GtkLayerShell
 except (ImportError, ValueError):
     errors.append('The Waybar brightness popup requires gir1.2-gtklayershell-0.1.')
+try:
+    import gi
+    gi.require_version('NM', '1.0')
+    from gi.repository import NM
+except (ImportError, ValueError):
+    errors.append('The Hyprixe network panel requires gir1.2-nm-1.0.')
 if missing:
     errors.append('Missing commands: ' + ', '.join(missing))
 if not Path('/usr/share/wayland-sessions/hyprland-uwsm.desktop').is_file():

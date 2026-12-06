@@ -131,8 +131,13 @@ def payload(roots, profile, runtime=None, dolphin_only=False, waybar_only=False,
         for name in ('HyprixeDebian.ttf', 'LICENSE.txt', 'README.md'):
             source = source_path(REPO, '.local/share/fonts/hyprixe') / name
             result[roots['data'] / 'fonts/hyprixe' / name] = (source.read_bytes(), 0o644)
-        helper = '.local/bin/hyprixe-brightness-popup'
-        result[home / helper] = (source_path(REPO, helper).read_bytes(), 0o755)
+        for name in ('hyprixe-brightness-popup', 'hyprixe-network'):
+            helper = '.local/bin/' + name
+            result[home / helper] = (source_path(REPO, helper).read_bytes(), 0o755)
+        for name in ('backend.py', 'model.py', 'ui.py'):
+            resource = Path('hyprixe/network') / name
+            source = source_path(REPO, '.local/share/' + resource.as_posix())
+            result[roots['data'] / resource] = (source.read_bytes(), 0o644)
         return result
     if dolphin_only:
         return dolphin_config.payload(REPO, roots, merge_ini)

@@ -131,7 +131,8 @@ automatic recovery use runtime rules and preserve the host's monitor files.
   from the same JSON omits the brightness indicator, including on machines
   where Waybar detects keyboard LEDs. The central distribution glyph uses NixOS and
   Symbols Nerd Font Mono. The power button opens the shared Wlogout menu and
-  the idle control toggles presentation mode. External network, Bluetooth
+  the idle control toggles presentation mode. The network icon opens the
+  [Hyprixe network panel](../../docs/wiki/Network.md). External Bluetooth
   and audio click actions are deferred. Hardware
   and sound indicators depend on the devices and sound service on the host.
 - **Rofi 2.0.0** uses a private build with the canonical launcher patch.

@@ -98,7 +98,7 @@
     "format-ethernet": "",
     "format-disconnected": "",
     "tooltip-format": "{ifname} · ↓ {bandwidthDownBytes} ↑ {bandwidthUpBytes}",
-    "on-click": "nm-connection-editor",
+    "on-click": "\"$HOME/.local/bin/hyprixe-network\"",
     "tooltip-format-wifi": "{essid} · {ipaddr}\n{ifname} · ↓ {bandwidthDownBytes} ↑ {bandwidthUpBytes}",
     "tooltip-format-ethernet": "{ifname} · {ipaddr}\n↓ {bandwidthDownBytes} ↑ {bandwidthUpBytes}",
     "tooltip-format-disconnected": "Réseau hors ligne"

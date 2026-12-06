@@ -11,6 +11,7 @@ Number-row shortcuts refer to physical key positions, not shifted symbols.
 | `SUPER + E` | Dolphin |
 | `SUPER + Space` | Rofi application launcher |
 | `SUPER + P` | [Display projection](Display-Projection.md) |
+| `SUPER + N` | [Network panel](Network.md) |
 | `SUPER + CTRL + V` | Clipboard history |
 | `ALT + F10` | Graphical window switcher across workspaces |
 | `SUPER + L` | Lock with Hyprlock |
