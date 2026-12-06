@@ -18,11 +18,32 @@ eDP, LVDS, DSI and DPI. A single external display can be the only screen in
 either single-display preset on a desktop. With no prior selection, the menu
 labels that arrangement **Second screen only**.
 
-Hyprixe keeps the displays' available timings separate. In Duplicate it
-prefers a timing with the source's aspect ratio when the destination offers
-one at its current scale. Otherwise Hyprland's native mirror renderer
-handles the differing geometries. Extend takes rotation and scale into
-account and remembers independent positions while the helper is active.
+## Duplicate resolution and scaling
+
+Hyprixe compares advertised pixel resolutions after rotation. It chooses
+the largest common resolution with the source's aspect ratio when possible.
+Each display uses one of its own advertised refresh rates, preferring the
+rate closest to its independent setting. A 59.94 Hz display can mirror a
+60 Hz display.
+
+When EDID physical dimensions agree with advertised modes, Hyprixe uses them
+to avoid a timing that could make the monitor stretch the image. If no suitable
+resolution is shared, Hyprixe keeps the source timing and prefers the largest
+destination mode with the same aspect ratio and a suitable panel shape.
+With different known panel ratios, the destination keeps or selects a mode
+that fits its own panel. Hyprland centers a uniformly scaled copy of the
+source in the destination, which can leave bands and soften the image. For
+example, a 16:10 source on a 16:9 destination may have side bands. The
+destination can still apply its own scaling when EDID dimensions are absent
+or inaccurate. [Hyprland monitor modes](https://wiki.hypr.land/configuring/core/monitors/modes/#mirrored-displays)
+
+The source's scale determines the logical desktop size. The destination's
+scale does not change the mirror fit, which uses physical output pixels.
+Hyprixe keeps each scale when it yields whole logical pixels at the selected
+resolution and uses 1× when a new resolution makes the previous scale
+incompatible. Switching out of Duplicate restores both displays' independent
+timings and scales as they are re-enabled. The running helper keeps that
+snapshot. Extend also accounts for rotation and remembers independent positions.
 
 ## Confirmation and recovery
 
@@ -39,7 +60,8 @@ tries to bring back a connected output, preferring the built-in panel.
 During a preview, Hyprixe restores surviving displays from the snapshot
 where possible.
 
-The changes use the Lua monitor API available on Hyprland 0.55.2 and 0.56.2.
+The changes use the Lua monitor API from Hyprland 0.55.2 onward. The pinned
+NixOS package uses 0.55.4.
 They live in the current compositor session. Reload the compositor
 configuration with `hyprctl reload` to return to the host rules.
 Monitor rules supplied by another output manager can take precedence
@@ -61,6 +83,8 @@ Workspaces may move when Hyprland disables an output.
 4. Confirm **Second screen only**, then unplug that screen. Verify that
    the built-in panel or another connected display comes back. With
    three displays, verify that the expected output picker appears.
+   Repeat the unplug test in Duplicate and compare the surviving screen's
+   resolution, refresh rate and scale with its values before Duplicate.
 5. Apply a wallpaper that generates a different Wallust palette and
    reopen the menu. Repeat in static mode with `hyprixe-theme disable`
    and restore your previous theme mode afterwards.

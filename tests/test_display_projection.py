@@ -1,3 +1,4 @@
+from dataclasses import replace
 import importlib.machinery
 import importlib.util
 import json
@@ -20,19 +21,26 @@ loader.exec_module(display)
 
 
 def head(name, mid, *, mode=(1920, 1080, 60), x=0, y=0, scale=1, transform=0,
-         enabled=True, mirror='none', available=None, powered=True):
+         enabled=True, mirror='none', available=None, powered=True, physical=(0, 0)):
     width, height, hz = mode
     return dict(name=name, id=mid, description=f'Maker {name}', serial=mid,
                 disabled=not enabled, mirrorOf=mirror, width=width, height=height,
                 refreshRate=hz, x=x, y=y, scale=scale, transform=transform,
-                dpmsStatus=powered,
-                availableModes=available or [f'{width}x{height}@{hz:.2f}Hz'])
+                dpmsStatus=powered, physicalWidth=physical[0], physicalHeight=physical[1],
+                availableModes=[f'{width}x{height}@{hz:.2f}Hz'] if available is None else available)
 
 
 PANEL = head('eDP-5', 42, mode=(2880, 1800, 90), scale=1.5)
 TV = head('HDMI-A-8', 3, x=1920, mode=(3840, 2160, 59.94), scale=2,
           available=['3840x2160@59.94Hz', '1920x1200@60.00Hz', '1920x1200@75.00Hz'])
 PORTRAIT = head('DP-9', 7, x=-864, mode=(1920, 1080, 144), scale=1.25, transform=1)
+# The 4K scale is valid there but cannot divide the common Full HD height.
+FULL_HD = head('eDP-1', 0, mode=(1920, 1080, 60.003), scale=1.5)
+UHD = head('HDMI-A-1', 3, x=1280, mode=(3840, 2160, 75), scale=3.2,
+           available=['3840x2160@75.00Hz', '1920x1080@59.94Hz'])
+HI_DPI = dict(UHD, name='eDP-1', id=0, serial=0, x=0)
+QHD = head('HDMI-A-1', 3, x=1200, mode=(2560, 1440, 100), scale=1.25,
+           available=['2560x1440@100.00Hz', '1920x1080@60.00Hz'])
 
 
 class FakeIPC:
@@ -132,10 +140,97 @@ class ProjectionTests(unittest.TestCase):
         self.assertEqual(result[TV['name']].mirror, PANEL['name'])
         self.assertFalse(result[PORTRAIT['name']].enabled)
 
+    def test_reported_nixos_pair_keeps_highest_supported_16_10_timing(self):
+        source = head('eDP-1', 0, mode=(1920, 1200, 60.003), scale=1.5)
+        # Only the active HDMI refresh was supplied. The remaining timings
+        # here represent the listed geometries and are used for aspect tests.
+        target = head('HDMI-A-1', 1, mode=(1680, 1050, 59.883), mirror='0', available=[
+            '1920x1080@60.00Hz', '1600x1200@60.00Hz', '1680x1050@59.88Hz',
+            '1440x900@60.00Hz', '1280x1024@60.00Hz', '1280x960@60.00Hz',
+            '1280x720@60.00Hz', '1152x720@60.00Hz', '1024x768@60.00Hz',
+        ])
+        outputs = display.decode_outputs([source, target])
+        result = self.plan('duplicate', outputs, source['name'], target['name'])
+        self.assertEqual(result[source['name']].mode, display.Mode(1920, 1200, 60.003))
+        self.assertEqual(result[source['name']].logical_size(), (1280, 800))
+        self.assertEqual(result[target['name']].mode, display.Mode(1680, 1050, 59.88))
+        self.assertEqual(result[target['name']].logical_size(), (1680, 1050))
+        self.assertTrue(display.matches(result, outputs))
+
+    def test_highest_shared_resolution_preserves_each_refresh_and_valid_scale(self):
+        source = head('DP-2', 0, mode=(2560, 1440, 144), scale=2,
+                      available=['2560x1440@60.00Hz', '1920x1080@144.00Hz', '2560x1440@144.00Hz'])
+        target = head('HDMI-A-3', 1, mode=(1920, 1080, 59.94), x=1280, scale=1.25,
+                      available=['1920x1080@59.94Hz', '2560x1440@59.94Hz', '2560x1440@75.00Hz'])
+        outputs = display.decode_outputs([source, target])
+        result = self.plan('duplicate', outputs, source['name'], target['name'])
+        self.assertEqual(result[source['name']].mode, display.Mode(2560, 1440, 144))
+        self.assertEqual(result[target['name']].mode, display.Mode(2560, 1440, 59.94))
+        self.assertEqual(result[source['name']].logical_size(), (1280, 720))
+        self.assertEqual(result[target['name']].logical_size(), (2048, 1152))
+
+    def test_full_hd_and_uhd_use_common_physical_pixels_with_independent_clocks(self):
+        outputs = display.decode_outputs([FULL_HD, UHD])
+        result = self.plan('duplicate', outputs, FULL_HD['name'], UHD['name'])
+        self.assertEqual(result[FULL_HD['name']].mode, display.Mode(1920, 1080, 60))
+        self.assertEqual(result[UHD['name']].mode, display.Mode(1920, 1080, 59.94))
+        self.assertEqual(result[FULL_HD['name']].scale, 1.5)
+        self.assertEqual(result[UHD['name']].scale, 1)
+
+    def test_same_resolution_and_different_scales_need_no_mode_change(self):
+        target = head('HDMI-A-3', 1, mode=(1920, 1080, 59.94), x=1280)
+        outputs = display.decode_outputs([FULL_HD, target])
+        result = self.plan('duplicate', outputs, FULL_HD['name'], target['name'])
+        self.assertTrue(result[FULL_HD['name']].matches(outputs[FULL_HD['name']].current))
+        self.assertTrue(replace(result[target['name']], mirror='').matches(outputs[target['name']].current))
+
+    def test_physical_16_9_panel_uses_16_9_timing_with_a_16_10_source(self):
+        target = head('HDMI-A-3', 1, mode=(1680, 1050, 59.883), physical=(531, 299),
+                      available=['1920x1080@60.00Hz', '1680x1050@59.88Hz'])
+        outputs = display.decode_outputs([PANEL, target])
+        result = self.plan('duplicate', outputs, PANEL['name'], target['name'])
+        self.assertEqual(result[PANEL['name']].mode, display.Mode(2880, 1800, 90))
+        self.assertEqual(result[target['name']].mode, display.Mode(1920, 1080, 60))
+
+    def test_known_panel_aspect_prevents_a_common_timing_that_the_panel_could_stretch(self):
+        source = dict(PANEL, physicalWidth=302, physicalHeight=189,
+                      availableModes=[*PANEL['availableModes'], '1920x1080@60.00Hz'])
+        target = head('HDMI-A-3', 1, x=1920, physical=(531, 299))
+        outputs = display.decode_outputs([source, target])
+        result = self.plan('duplicate', outputs, source['name'], target['name'])
+        self.assertEqual(result[source['name']].mode, display.Mode(2880, 1800, 90))
+        self.assertEqual(result[target['name']].mode, display.Mode(1920, 1080, 60))
+
+    def test_no_common_resolution_or_aspect_retains_available_timings(self):
+        target = head('HDMI-A-3', 1, mode=(1600, 1200, 60.01))
+        for available in (target['availableModes'], [], ['1920x0@60.00Hz', '1600x1200@0.00Hz']):
+            with self.subTest(available=available):
+                outputs = display.decode_outputs([PANEL, dict(target, availableModes=available)])
+                result = self.plan('duplicate', outputs, PANEL['name'], target['name'])
+                self.assertEqual(result[PANEL['name']].mode, display.Mode(2880, 1800, 90))
+                self.assertEqual(result[target['name']].mode, display.Mode(1600, 1200, 60.01))
+
+    def test_resolution_matching_uses_pixel_geometry_after_rotation(self):
+        target = head('HDMI-A-3', 1, mode=(1080, 1920, 60), physical=(300, 530))
+        outputs = display.decode_outputs([PORTRAIT, target])
+        result = self.plan('duplicate', outputs, PORTRAIT['name'], target['name'])
+        for setting in result.values():
+            self.assertEqual(setting.mode.rotated(setting.transform), (1080, 1920))
+        self.assertEqual(result[PORTRAIT['name']].transform, 1)
+
+    def test_mirror_reference_accepts_id_zero_and_text(self):
+        for mirror in (0, '0', FULL_HD['name']):
+            with self.subTest(mirror=mirror):
+                outputs = display.decode_outputs([dict(FULL_HD, mirrorOf=None), dict(UHD, mirrorOf=mirror)])
+                self.assertEqual(outputs[UHD['name']].current.mirror, FULL_HD['name'])
+                self.assertEqual(display.current_mode(outputs), 'duplicate')
+
     def test_rounded_fractional_scale(self):
         output = display.decode_outputs([head('DP-7', 7, scale=1.33)])['DP-7']
         self.assertAlmostEqual(output.current.scale, 4 / 3)
         self.assertEqual(output.current.rectangle(), (0, 0, 1440, 810))
+        self.assertTrue(output.current.matches(replace(output.current, scale=1.33)))
+        self.assertFalse(output.current.matches(replace(output.current, scale=1.34)))
 
     def test_uses_physical_size_for_portrait_and_never_uses_fallback(self):
         outputs = display.decode_outputs([PORTRAIT, head('FALLBACK', 123)])
@@ -209,6 +304,99 @@ class TransactionTests(unittest.TestCase):
             self.assertEqual(session.committed[0], mode)
         self.assertTrue(display.matches(display.layout(original), ipc.outputs()))
 
+    def test_leaving_duplicate_restores_source_and_target_independent_settings(self):
+        ipc = FakeIPC([HI_DPI, QHD])
+        original = ipc.outputs()
+        # Duplicate, PC screen only, Second screen only, Extend.
+        session = display.Session(ipc, FakeMenu(1, 1, 0, 1, 3, 1, 2, 1))
+        session.open()
+        mirror = ipc.outputs()
+        self.assertEqual(mirror[HI_DPI['name']].current.mode, display.Mode(1920, 1080, 59.94))
+        self.assertEqual(mirror[HI_DPI['name']].current.scale, 1)
+        self.assertEqual(mirror[QHD['name']].current.mode, display.Mode(1920, 1080, 60))
+        for mode, name in (('pc', HI_DPI['name']), ('second', QHD['name'])):
+            session.open()
+            self.assertEqual(session.committed[0], mode)
+            self.assertEqual(ipc.outputs()[name].current, original[name].current)
+        session.open()
+        self.assertEqual(display.layout(ipc.outputs()), display.layout(original))
+
+    def test_extend_restores_timing_of_mirror_that_started_disabled(self):
+        ipc = FakeIPC([FULL_HD, dict(UHD, disabled=True, x=0)])
+        original = ipc.outputs()[UHD['name']].current
+        session = display.Session(ipc, FakeMenu(1, 1, 2, 1))
+        session.open()
+        self.assertEqual(ipc.outputs()[UHD['name']].current.scale, 1)
+        session.open()
+        self.assertEqual(ipc.outputs()[UHD['name']].current, replace(original, enabled=True, position=(1280, 0)))
+
+    def test_duplicate_timeout_restores_changed_timings_and_scales_after_15_seconds(self):
+        ipc = FakeIPC([HI_DPI, QHD])
+        original = ipc.outputs()
+        elapsed = 0
+
+        class NoConfirmation(FakeMenu):
+            def start(menu, rows, *_args, **_kwargs):
+                super().start(rows)
+                if len(rows) == 2:
+                    self.assertEqual(ipc.outputs()[HI_DPI['name']].current.scale, 1)
+                    self.assertEqual(ipc.outputs()[QHD['name']].current.mirror, HI_DPI['name'])
+
+        def advance(seconds):
+            nonlocal elapsed
+            elapsed += seconds
+
+        session = display.Session(ipc, NoConfirmation(1, None))
+        with patch.object(display.time, 'monotonic', side_effect=lambda: elapsed), \
+                patch.object(display.time, 'sleep', side_effect=advance):
+            session.open()
+        self.assertGreaterEqual(elapsed, 15)
+        self.assertLess(elapsed, 15.21)
+        self.assertIsNone(session.committed)
+        self.assertEqual(display.layout(ipc.outputs()), display.layout(original))
+
+    def test_hdmi_unplug_restores_duplicate_source_during_and_after_confirmation(self):
+        for confirmed in (False, True):
+            with self.subTest(confirmed=confirmed):
+                ipc = FakeIPC([HI_DPI, QHD])
+                panel, hdmi = HI_DPI['name'], QHD['name']
+                original = ipc.outputs()[panel].current
+                # The host default differs from the pre-Duplicate live timing.
+                ipc.base[panel]['refreshRate'] = 60
+
+                class UnplugMenu(FakeMenu):
+                    def start(self, rows, *_args, **_kwargs):
+                        super().start(rows)
+                        if len(rows) == 2 and not confirmed:
+                            del ipc.rows[hdmi]
+
+                session = display.Session(ipc, UnplugMenu(1, 1))
+                session.open()
+                if confirmed:
+                    self.assertEqual(session.committed[0], 'duplicate')
+                    del ipc.rows[hdmi]
+                    session.hotplug()
+                self.assertIsNone(session.committed)
+                self.assertTrue(ipc.outputs()[panel].usable)
+                self.assertEqual(ipc.outputs()[panel].current, original)
+                self.assertIn(('reload',), ipc.calls)
+
+    def test_duplicate_rolls_back_if_compositor_applies_different_timing(self):
+        class WrongTimingIPC(FakeIPC):
+            def apply(self, changes, outputs):
+                super().apply(changes, outputs)
+                for name, setting in changes.items():
+                    if setting.mirror:
+                        self.rows[name]['refreshRate'] = self.base[name]['refreshRate']
+
+        ipc = WrongTimingIPC([HI_DPI, QHD])
+        original = ipc.outputs()
+        session = display.Session(ipc, FakeMenu(1))
+        with patch.object(display.time, 'monotonic', side_effect=range(100)):
+            with self.assertRaisesRegex(display.DisplayError, 'did not apply'):
+                session.open()
+        self.assertEqual(display.layout(ipc.outputs()), display.layout(original))
+
     def test_no_transition_can_disable_every_monitor(self):
         session = display.Session(self.ipc, FakeMenu())
         with self.assertRaisesRegex(display.DisplayError, 'At least one'):
@@ -234,7 +422,9 @@ class TransactionTests(unittest.TestCase):
                 display.Hyprland().ok('eval', 'hello()')
 
     def test_existing_worker_receives_open_without_starting_another_service(self):
-        with patch.object(display.socket, 'socket') as sock, patch.object(subprocess, 'run') as run:
+        family = getattr(display.socket, 'AF_UNIX', 0)
+        with patch.object(display.socket, 'AF_UNIX', family, create=True), \
+                patch.object(display.socket, 'socket') as sock, patch.object(subprocess, 'run') as run:
             display.request(Path('/runtime/display.sock'), 'hyprixe-display-instance')
         sock.return_value.__enter__.return_value.sendto.assert_called_once()
         run.assert_not_called()
@@ -269,7 +459,8 @@ class MenuTests(unittest.TestCase):
                     palette.touch()
                     menu.start([display.row('Extend', 'Description')], 'Display projection', icons=True)
                     args = popen.call_args.args[0]
-                    self.assertIn(str(palette), args[args.index('-theme-str') + 1])
+                    self.assertEqual(args[args.index('-theme-str') + 1],
+                                     '@import ' + json.dumps(str(palette), ensure_ascii=False))
                     self.assertIn('-markup-rows', args)
                     self.assertIn('-show-icons', args)
                     popen.return_value.stdin.write.assert_called_with(b'<b>Extend</b>&#10;<small>Description</small>\n')

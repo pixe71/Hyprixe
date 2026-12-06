@@ -17,6 +17,9 @@ import time
 
 
 CONFIRM_SECONDS = 15
+SCALE_ROUNDING_TOLERANCE = 0.0051
+# EDID physical dimensions can be rounded, especially on smaller panels.
+PANEL_ASPECT_TOLERANCE = 0.03
 MODES = {
     'pc': ('PC screen only', 'Use the primary display only'),
     'duplicate': ('Duplicate', 'Show the same desktop on two displays'),
@@ -60,7 +63,7 @@ class Setting:
             return True
         return (
             self.mirror == other.mirror and self.transform == other.transform
-            and abs(self.scale - other.scale) <= 0.011
+            and abs(self.scale - other.scale) <= SCALE_ROUNDING_TOLERANCE
             and (bool(self.mirror) or self.position == other.position)
             and (self.mode is None or (
                 other.mode is not None
@@ -69,10 +72,14 @@ class Setting:
             ))
         )
 
-    def rectangle(self):
+    def logical_size(self):
         width, height = self.mode.rotated(self.transform)
+        return round(width / self.scale), round(height / self.scale)
+
+    def rectangle(self):
+        width, height = self.logical_size()
         x, y = self.position
-        return x, y, x + round(width / self.scale), y + round(height / self.scale)
+        return x, y, x + width, y + height
 
 
 @dataclass(frozen=True)
@@ -84,6 +91,7 @@ class Output:
     focused: bool
     current: Setting
     available: tuple[Mode, ...]
+    physical_size: tuple[int, int]
 
     @property
     def panel(self):
@@ -105,11 +113,12 @@ def decode_outputs(raw):
         if name == 'FALLBACK':
             continue
         match = [MODE.fullmatch(mode) for mode in row['availableModes']]
-        available = tuple(Mode(int(m[1]), int(m[2]), float(m[3])) for m in match if m)
+        available = tuple(Mode(int(m[1]), int(m[2]), float(m[3])) for m in match
+                          if m and int(m[1]) > 0 and int(m[2]) > 0 and float(m[3]) > 0)
         width, height, hz = row['width'], row['height'], row['refreshRate']
         current_mode = Mode(width, height, hz) if width > 0 and height > 0 and hz > 0 else None
-        mirror_id = str(row['mirrorOf'])
-        mirror = '' if mirror_id in ('none', '', '-1') else names.get(mirror_id, mirror_id)
+        mirror_id = str(row.get('mirrorOf')).strip()
+        mirror = '' if mirror_id.lower() in ('none', '', '-1') else names.get(mirror_id, mirror_id)
         scale = row['scale']
         if not math.isfinite(scale) or scale <= 0:
             scale = 1
@@ -118,7 +127,7 @@ def decode_outputs(raw):
         mode = current_mode or (available[0] if available else None)
         if mode and any(abs(value / scale - round(value / scale)) > 0.01 for value in mode.rotated(0)):
             steps = range(max(1, round(scale * 120) - 1), round(scale * 120) + 2)
-            candidates = [s / 120 for s in steps if abs(s / 120 - scale) <= 0.0051
+            candidates = [s / 120 for s in steps if abs(s / 120 - scale) <= SCALE_ROUNDING_TOLERANCE
                           and all(value * 120 % s == 0 for value in mode.rotated(0))]
             scale = min(candidates, key=lambda value: abs(value - scale), default=scale)
         outputs[name] = Output(
@@ -126,6 +135,7 @@ def decode_outputs(raw):
             row['description'], row['dpmsStatus'], row.get('focused', False),
             Setting(not row['disabled'], current_mode, scale, (row['x'], row['y']), row['transform'], mirror),
             available,
+            (row.get('physicalWidth') or 0, row.get('physicalHeight') or 0),
         )
     return outputs
 
@@ -149,20 +159,23 @@ def independent(output, remembered=None):
                    mirror='')
 
 
+def mirror_sources(outputs):
+    return {o.current.mirror for o in outputs.values() if o.current.enabled and o.current.mirror}
+
+
 def overlaps(a, b):
     return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
 
 
-def extend(outputs, previous):
+def extend(outputs, baseline):
     settings, rectangles = {}, []
     # Keep independently positioned live screens first, then remembered positions.
     ordered = sorted(outputs.values(), key=lambda o: not (o.current.enabled and not o.current.mirror))
     for output in ordered:
-        current = output.current
-        existing = current if current.enabled and not current.mirror else previous.get(output.name)
+        existing = baseline[output.name]
         setting = independent(output, existing)
         rect = setting.rectangle() if setting.mode else None
-        if rect and (not existing or any(overlaps(rect, other) for other in rectangles)):
+        if rect and (not existing or not existing.enabled or any(overlaps(rect, other) for other in rectangles)):
             x = max((other[2] for other in rectangles), default=0)
             y = min((other[1] for other in rectangles), default=0)
             setting = replace(setting, position=(x, y))
@@ -173,37 +186,78 @@ def extend(outputs, previous):
     return settings
 
 
-def duplicate(source, target, previous):
-    primary = independent(source, previous.get(source.name) if not source.current.enabled else None)
-    secondary = independent(target, previous.get(target.name) if not target.current.enabled else None)
-    if primary.mode and secondary.mode:
-        width, height = primary.mode.rotated(primary.transform)
-        ratio = width / height
+def same_aspect(a, b):
+    return a[0] * b[1] == b[0] * a[1]
 
-        def distance(mode):
-            w, h = mode.rotated(secondary.transform)
-            return abs(w / h / ratio - 1)
 
-        if distance(secondary.mode) > 0.01:
-            suitable = [mode for mode in target.available if distance(mode) <= 0.01
-                        and all(abs(v / secondary.scale - round(v / secondary.scale)) < 0.01
-                                for v in mode.rotated(0))]
-            if suitable:
-                mode = max(suitable, key=lambda m: (m.width * m.height, -abs(m.hz - secondary.mode.hz)))
-                secondary = replace(secondary, mode=mode)
+def mirror_timings(output, transform):
+    timings = {}
+    for mode in output.available:
+        timings.setdefault(mode.rotated(transform), []).append(mode)
+
+    width, height = output.physical_size
+    panel = {}
+    if width > 0 and height > 0:
+        if transform % 2:
+            width, height = height, width
+        panel = {size: modes for size, modes in timings.items()
+                 if abs(size[0] * height / (size[1] * width) - 1) <= PANEL_ASPECT_TOLERANCE}
+    return timings, panel
+
+
+def at_timing(setting, modes):
+    # Each connector has its own refresh timing. Hyprland mirrors frames
+    # between the outputs without requiring their refresh rates to match.
+    reference = setting.mode
+    mode = min(modes, key=lambda m: (abs(m.hz - reference.hz) if reference else 0, -m.hz))
+    if reference and reference.rotated(0) == mode.rotated(0):
+        return replace(setting, mode=mode)
+    # Hyprland expects the selected mode and scale to yield whole logical pixels.
+    scale = setting.scale
+    if any(abs(v / scale - round(v / scale)) > 1e-6 for v in mode.rotated(0)):
+        scale = 1
+    return replace(setting, mode=mode, scale=scale)
+
+
+def duplicate(source, target, primary, secondary):
+    source_timings, source_panel = mirror_timings(source, primary.transform)
+    target_timings, target_panel = mirror_timings(target, secondary.transform)
+    source_modes = source_panel or source_timings
+    target_modes = target_panel or target_timings
+    common = source_modes.keys() & target_modes.keys()
+    source_size = primary.mode.rotated(primary.transform) if primary.mode else None
+    if common:
+        size = max(common, key=lambda size: (source_size is not None and same_aspect(size, source_size),
+                                             size[0] * size[1], size))
+        primary = at_timing(primary, source_modes[size])
+        secondary = at_timing(secondary, target_modes[size])
+    else:
+        # Keep the source timing. With a known panel shape, use a timing
+        # that fits the panel and let Hyprland add bars if the ratios differ.
+        same_ratio = [size for size in target_modes if source_size and same_aspect(size, source_size)]
+        if same_ratio:
+            size = max(same_ratio, key=lambda size: size[0] * size[1])
+            secondary = at_timing(secondary, target_modes[size])
+        elif target_panel and (secondary.mode is None
+                               or secondary.mode.rotated(secondary.transform) not in target_panel):
+            size = max(target_panel, key=lambda size: (size[0] * size[1], size))
+            secondary = at_timing(secondary, target_panel[size])
     return {source.name: primary, target.name: replace(secondary, mirror=source.name)}
 
 
 def projection(mode, outputs, source, target, previous):
+    sources = mirror_sources(outputs)
+    baseline = {name: o.current if o.current.enabled and not o.current.mirror and name not in sources
+                else previous.get(name) for name, o in outputs.items()}
     if mode == 'extend':
-        return extend(outputs, previous)
+        return extend(outputs, baseline)
     settings = {name: Setting(False) for name in outputs}
+    primary = independent(outputs[source], baseline[source])
     if mode == 'duplicate':
-        settings.update(duplicate(outputs[source], outputs[target], previous))
+        secondary = independent(outputs[target], baseline[target])
+        settings.update(duplicate(outputs[source], outputs[target], primary, secondary))
     else:
-        output = outputs[source]
-        remembered = previous.get(source) if not output.current.enabled or output.current.mirror else None
-        settings[source] = independent(output, remembered)
+        settings[source] = primary
     return settings
 
 
@@ -496,9 +550,19 @@ class Session:
         finally:
             self.menu.close()
 
-    def remember(self, outputs):
-        self.previous.update({output.name: (output.identity, output.current) for output in outputs.values()
-                              if output.current.enabled and not output.current.mirror})
+    def remember(self, outputs, duplicate_heads=()):
+        sources = mirror_sources(outputs)
+        for name, output in outputs.items():
+            if output.current.mirror or name in sources:
+                continue
+            known = self.previous.get(name)
+            if output.current.enabled or (name in duplicate_heads and output.current.mode
+                                          and (known is None or known[0] != output.identity)):
+                self.previous[name] = (output.identity, output.current)
+
+    def remembered(self, outputs):
+        return {name: setting for name, (identity, setting) in self.previous.items()
+                if name in outputs and outputs[name].identity == identity}
 
     def open(self):
         before = self.hypr.outputs()
@@ -531,10 +595,8 @@ class Session:
             raise DisplayError('Extend needs at least two connected displays.')
         # Remember the last independent positions and timings even while an
         # output is parked or mirroring a different resolution.
-        self.remember(fresh)
-        previous = {name: setting for name, (identity, setting) in self.previous.items()
-                    if name in fresh and fresh[name].identity == identity}
-        desired = projection(mode, fresh, source, target, previous)
+        self.remember(fresh, (source, target) if mode == 'duplicate' else ())
+        desired = projection(mode, fresh, source, target, self.remembered(fresh))
         if matches(desired, fresh):
             return
         if self.hypr.command('configerrors'):
@@ -561,11 +623,23 @@ class Session:
             self.finish_restore()
         if not self.committed:
             return
-        _, inventory, expected = self.committed
+        mode, inventory, expected = self.committed
         current = self.hypr.outputs()
         if topology(current) != inventory:
             recovered = self.recover()
             self.committed = None
+            if mode == 'duplicate':
+                # Reload clears the removed connector's rules. Restore the
+                # independent timings on surviving, independently active heads.
+                survivors = {name: replace(recovered[name].current, mode=old.mode, scale=old.scale,
+                                           transform=old.transform)
+                             for name, old in self.remembered(recovered).items()
+                             if name in expected and expected[name].enabled and recovered[name].usable}
+                if survivors:
+                    try:
+                        recovered = self.apply(survivors, recovered)
+                    except FAILURES:
+                        recovered = self.recover()
             notify('Displays changed. Hyprland display rules were restored.' if recovered
                    else 'Waiting for a connected display.')
         elif not matches(expected, current):
