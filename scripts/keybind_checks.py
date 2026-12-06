@@ -40,7 +40,7 @@ class Binding:
 def expected_bindings():
     """Independent contract for all shipped shortcuts, including physical keys."""
     result = [Binding('SUPER + ' + key) for key in
-              ('Return', 'Backspace', 'E', 'Space', 'Q', 'L', 'F', 'SHIFT + F', 'V', 'P', 'SHIFT + P', 'J',
+              ('Return', 'Backspace', 'E', 'Space', 'Q', 'L', 'F', 'SHIFT + F', 'V', 'P', 'N', 'SHIFT + P', 'J',
                'mouse:272', 'mouse:273')]
     for direction in ('left', 'right', 'up', 'down'):
         result += [Binding('SUPER + ' + direction), Binding('SUPER + SHIFT + ' + direction),
@@ -62,6 +62,7 @@ EXPECTED = expected_bindings()
 SCRIPTS = ('LaunchTerminal.sh', 'LaunchApp.sh', 'RofiLauncher.sh', 'LockScreen.sh',
            'WindowSwitcher.sh', 'ClipManager.sh', 'ScreenShot.sh')
 COMMANDS = ('hyprctl', 'jq', 'rofi', 'uwsm', 'kitty', 'dolphin', 'hyprlock', 'wlogout', 'hyprixe-session', 'hyprixe-display',
+            'hyprixe-network',
             'flock', 'pgrep', 'cliphist', 'wl-copy', 'grim', 'slurp', 'wpctl',
             'playerctl', 'brightnessctl', 'systemctl', 'xdg-user-dir', 'notify-send')
 
@@ -137,7 +138,7 @@ def handle_probe():
     expected = ','.join(f'[{json.dumps(spec.chord)}]={spec.mask}' for spec in EXPECTED)
     return '''assert(KOOLDOTS_DEFAULTS and KOOLDOTS_DEFAULTS.term == 'kitty', 'Terminal default is not Kitty; reinstall and log in again')
 assert(os.getenv('TERMINAL') == 'kitty', 'Compositor TERMINAL is not kitty; log in again')
-assert(HYPRIXE_KEYBINDS_REVISION == 3, 'Old/missing Hyprixe keybind audit metadata; reinstall and reload')
+assert(HYPRIXE_KEYBINDS_REVISION == 4, 'Old/missing Hyprixe keybind audit metadata; reinstall and reload')
 assert(type(KOOLDOTS_BINDS) == 'table', 'KOOLDOTS_BINDS is not loaded')
 for chord, mask in pairs({''' + expected + '''}) do
 local b = assert(KOOLDOTS_BINDS[chord], 'Missing ' .. chord)
@@ -159,6 +160,9 @@ if chord == 'SUPER + Backspace' or chord == 'SUPER + SHIFT + E' then
 end
 if chord == 'SUPER + P' then
  assert(b.description == identity .. ' | Display projection', 'Stale display binding; reinstall and reload')
+end
+if chord == 'SUPER + N' then
+ assert(b.description == identity .. ' | Network menu', 'Stale network binding; reinstall and reload')
 end
 end'''
 

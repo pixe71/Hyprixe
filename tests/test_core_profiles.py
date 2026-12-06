@@ -30,6 +30,8 @@ PROJECTION_CONFIGS = (
     *(f'hypr/rofi/display-icons/{mode}.svg' for mode in ('pc', 'duplicate', 'extend', 'second')),
 )
 PROJECTION_COMMAND = '.local/bin/hyprixe-display'
+NETWORK_COMMAND = '.local/bin/hyprixe-network'
+NETWORK_RESOURCES = ('backend.py', 'model.py', 'ui.py', 'ip_config.py', 'ip_editor.py', 'ip_transaction.py')
 
 
 class ShippingWallpaperSourceTests(unittest.TestCase):
@@ -258,10 +260,12 @@ class DebianEquivalenceTests(unittest.TestCase):
             self.assertIn(name, actual, 'Missing declared shipping wallpaper')
             self.assertEqual(actual[name], record, name)
         popup = {'.local/bin/hyprixe-brightness-popup'} if scope in ('full', 'runtime', 'waybar') else set()
+        network = {NETWORK_COMMAND, *(data_prefix + 'hyprixe/network/' + name for name in NETWORK_RESOURCES)} \
+            if scope in ('full', 'runtime', 'waybar') else set()
         projection = {PROJECTION_COMMAND, *(config_prefix + name for name in PROJECTION_CONFIGS)} \
             if scope in ('full', 'runtime') else set()
         for name in set(actual) - set(expected):
-            self.assertTrue(name in projection or name in popup or name in wallpapers or name.startswith(data_prefix + 'hyprixe/theme/') or
+            self.assertTrue(name in projection or name in popup or name in network or name in wallpapers or name.startswith(data_prefix + 'hyprixe/theme/') or
                             name in ('.local/bin/hyprixe-theme', '.local/bin/hyprixe-login-theme-sync',
                                      config_prefix + 'swaync/style.css', config_prefix + 'hypr/waybar/colors.css'),
                             'Unexpected runtime destination: ' + name)
@@ -289,6 +293,14 @@ class DebianEquivalenceTests(unittest.TestCase):
                         self.assertEqual(payload.get(home / popup), (source_path(ROOT, popup).read_bytes(), 0o755))
                     else:
                         self.assertNotIn(home / popup, payload)
+                    network = [(home / NETWORK_COMMAND, NETWORK_COMMAND, 0o755)]
+                    network += [(roots['data'] / 'hyprixe/network' / name, '.local/share/hyprixe/network/' + name, 0o644)
+                                for name in NETWORK_RESOURCES]
+                    for target, source, mode in network:
+                        if scope in ('full', 'runtime', 'waybar'):
+                            self.assertEqual(payload.get(target), (source_path(ROOT, source).read_bytes(), mode), target)
+                        else:
+                            self.assertNotIn(target, payload)
                     projection = [(home / PROJECTION_COMMAND, source_path(ROOT, PROJECTION_COMMAND), 0o755)]
                     projection += [(roots['config'] / name, source_path(ROOT, '.config/' + name), 0o644)
                                    for name in PROJECTION_CONFIGS]
@@ -306,21 +318,30 @@ class DebianEquivalenceTests(unittest.TestCase):
                         if target == roots['config'] / 'hypr/lua/keybinds.lua':
                             bindings = (b'bind("SUPER + P", d.exec_cmd("hyprixe-display"), { description = "Display projection" })\n'
                                         b'bind("SUPER + SHIFT + P", w.pseudo(), { description = "Toggle pseudotiling" })')
+                            network_binding = b'bind("SUPER + N", d.exec_cmd("hyprixe-network"), { description = "Network menu" })\n'
+                            self.assertEqual(data.count(network_binding), 1)
+                            data = data.replace(network_binding, b'')
                             self.assertEqual(data.count(bindings), 1)
-                            self.assertIn(b'HYPRIXE_KEYBINDS_REVISION = 3', data)
+                            self.assertIn(b'HYPRIXE_KEYBINDS_REVISION = 4', data)
                             data = data.replace(bindings, b'bind("SUPER + P", w.pseudo())')
-                            data = data.replace(b'HYPRIXE_KEYBINDS_REVISION = 3', b'HYPRIXE_KEYBINDS_REVISION = 2')
+                            data = data.replace(b'HYPRIXE_KEYBINDS_REVISION = 4', b'HYPRIXE_KEYBINDS_REVISION = 2')
                         if target == roots['config'] / 'hypr/waybar/configs/Frosted-Glass':
                             # Check the new module separately and compare all remaining
                             # config to the immutable pre-refactor Waybar fingerprint.
                             bar = json.loads(data)
                             validate_backlight(bar)
+                            self.assertEqual(bar['network']['on-click'], '"$HOME/.local/bin/hyprixe-network"')
+                            bar['network']['on-click'] = 'nm-connection-editor'
                             del bar['backlight']
                             bar['modules-right'].remove('backlight')
                             data = (json.dumps(bar, indent=2, ensure_ascii=False) + '\n').encode()
                         if target == roots['config'] / 'hypr/lua/rules.lua':
                             popup_rule = (b'hl.layer_rule({ name = "frosted-brightness-popup", match = { '
                                           b'namespace = "^hyprixe-brightness-popup$" }, blur = true, ignore_alpha = 0 })\n')
+                            network_rule = (b'hl.layer_rule({ name = "frosted-network", match = { '
+                                            b'namespace = "^hyprixe-network$" }, blur = true, ignore_alpha = 0 })\n')
+                            self.assertTrue(data.endswith(network_rule), 'Expected the scoped network blur rule')
+                            data = data.removesuffix(network_rule)
                             self.assertTrue(data.endswith(popup_rule), 'Expected the scoped popup blur rule')
                             data = data.removesuffix(popup_rule)
                         if data is not None:

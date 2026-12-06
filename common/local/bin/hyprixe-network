@@ -1,0 +1,70 @@
+#!/usr/bin/env python3
+"""Open the Hyprixe network panel in the graphical user session."""
+
+import argparse
+import os
+from pathlib import Path
+import sys
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.parse_args(argv)
+    if not hasattr(os, 'geteuid') or os.geteuid() == 0:
+        print('hyprixe-network doit être lancé par l’utilisateur de la session.', file=sys.stderr)
+        return 1
+    data = Path(os.environ.get('XDG_DATA_HOME') or Path.home() / '.local/share')
+    resources = Path(os.environ.get('HYPRIXE_NETWORK_RESOURCES') or data / 'hyprixe/network')
+    sys.dont_write_bytecode = True
+    sys.path.insert(0, str(resources))
+    try:
+        import gi
+        gi.require_version('Gtk', '3.0')
+        gi.require_version('Gdk', '3.0')
+        from gi.repository import Gio, GLib, Gtk
+        from backend import NMBackend
+        from model import application_id
+        from ui import Panel
+    except (ImportError, ValueError):
+        print('hyprixe-network : les composants GTK 3 ou les ressources Hyprixe sont indisponibles.',
+              file=sys.stderr)
+        return 1
+    if not Gtk.init_check()[0]:
+        print('hyprixe-network : ouvrez cette commande dans la session graphique.', file=sys.stderr)
+        return 1
+    try:
+        gi.require_version('GtkLayerShell', '0.1')
+        from gi.repository import GtkLayerShell
+        shell = GtkLayerShell if GtkLayerShell.is_supported() else None
+    except (ImportError, ValueError):
+        shell = None
+    try:
+        gi.require_version('NM', '1.0')
+        from gi.repository import NM
+    except (ImportError, ValueError):
+        NM = None
+
+    app = Gtk.Application(application_id=application_id(os.environ))
+    try:
+        Gio.bus_get_sync(Gio.BusType.SESSION, None)
+        app.register(None)
+    except GLib.Error:
+        print('hyprixe-network : le bus de la session utilisateur est indisponible.', file=sys.stderr)
+        return 1
+
+    def activate(application):
+        windows = application.get_windows()
+        if windows:
+            windows[0].network_panel.present()
+            return
+        backend = NMBackend(NM, Gio, GLib, lambda _state: None) if NM else None
+        panel = Panel(application, shell, backend)
+        panel.window.network_panel = panel
+        panel.present()
+
+    app.connect('activate', activate)
+    return app.run([sys.argv[0]])
+
+
+if __name__ == '__main__':
+    sys.exit(main())

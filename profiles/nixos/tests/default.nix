@@ -129,6 +129,10 @@ let
   hyprland = enabled.programs.hyprland.package;
   inherit (import ../packages { inherit pkgs; }) rofi wallust;
   gtkPython = import ../packages/gtk-python.nix { inherit pkgs; };
+  gtkNetworkPython = import ../packages/gtk-python.nix {
+    inherit pkgs;
+    extraBuildInputs = [ pkgs.networkmanager ];
+  };
   sessionNames = lib.concatMap (package: package.providedSessions)
     enabled.services.displayManager.sessionPackages;
 
@@ -181,6 +185,7 @@ let
     assert sessionNames == [ "hyprland" "hyprland-uwsm" ];
     assert enabled.services.displayManager.sddm.enable == baseline.services.displayManager.sddm.enable;
     assert enabled.services.displayManager.defaultSession == baseline.services.displayManager.defaultSession;
+    assert enabled.networking.networkmanager.enable == baseline.networking.networkmanager.enable;
     assert enabled.security.polkit.enable && enabled.xdg.portal.enable;
     assert enabled.security.pam.services ? hyprlock;
     assert !enabled.services.hypridle.enable && !enabled.programs.hyprlock.enable;
@@ -267,6 +272,7 @@ let
         and ."group/traygroup".drawer."click-to-reveal"
         and ."wlr/taskbar"."on-click" == "activate"
         and (.backlight."on-click" | endswith("/bin/hyprixe-brightness-popup\" --toggle"))
+        and (.network."on-click" | endswith("/bin/hyprixe-network\""))
       ' "$bar/configs/Frosted-Glass"
       ${lib.getExe pkgs.jq} -e --slurp '
         (.[0]."modules-right" | index("backlight") != null)
@@ -318,7 +324,7 @@ let
       touch "$out"
     '';
   themeEngine = pkgs.runCommand "hyprixe-theme-engine" {
-    nativeBuildInputs = [ gtkPython wallust rofi pkgs.kitty pkgs.lua5_4 ];
+    nativeBuildInputs = [ gtkNetworkPython wallust rofi pkgs.kitty pkgs.lua5_4 ];
     FONTCONFIG_FILE = pkgs.makeFontsConf { fontDirectories = [ pkgs.jetbrains-mono ]; };
   } ''
     export HOME="$TMPDIR/home"
@@ -334,11 +340,12 @@ let
     import gi
     gi.require_version("Gtk", "3.0")
     gi.require_version("GtkLayerShell", "0.1")
-    from gi.repository import Gio, Gtk, GtkLayerShell
+    gi.require_version("NM", "1.0")
+    from gi.repository import Gio, Gtk, GtkLayerShell, NM
 
-    assert Gtk.CssProvider and Gio.DBusConnection and GtkLayerShell.KeyboardMode.ON_DEMAND
+    assert Gtk.CssProvider and Gio.DBusConnection and GtkLayerShell.KeyboardMode.ON_DEMAND and NM.Client
     PY
-    for file in test_dynamic_theme.py test_palette_refinement.py test_brightness_popup.py test_display_projection.py; do
+    for file in test_dynamic_theme.py test_palette_refinement.py test_brightness_popup.py test_display_projection.py test_network.py; do
       hyprixe-gtk-python -m unittest discover -s tests -p "$file"
     done
     touch "$out"

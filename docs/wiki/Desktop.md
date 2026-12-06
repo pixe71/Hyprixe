@@ -11,6 +11,9 @@ changes colours; its stable wallpaper link supplies previews and the lockscreen.
 | Center | CPU temperature/root-storage fallback, memory, CPU, Debian logo, time/date, idle inhibitor |
 | Right | Network, Bluetooth, audio, screen brightness, battery, power menu |
 
+Click the Waybar network icon or press **SUPER + N** to open the
+[network panel](Network.md).
+
 Click **☰** to open the drawer; it contains tray, music, title and submap.
 The eye enables presentation mode through the idle inhibitor. Temperature is
 discovered from CPU sensors, with root-storage usage as fallback. Battery uses

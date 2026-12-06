@@ -5,3 +5,4 @@ for _, namespace in ipairs({ "rofi", "waybar", "swaync-control-center", "swaync-
   hl.layer_rule({ name = "frosted-" .. namespace, match = { namespace = namespace }, blur = true, ignore_alpha = 0 })
 end
 hl.layer_rule({ name = "frosted-brightness-popup", match = { namespace = "^hyprixe-brightness-popup$" }, blur = true, ignore_alpha = 0 })
+hl.layer_rule({ name = "frosted-network", match = { namespace = "^hyprixe-network$" }, blur = true, ignore_alpha = 0 })
