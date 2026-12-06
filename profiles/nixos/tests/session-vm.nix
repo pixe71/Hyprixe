@@ -32,6 +32,9 @@ let
     installPhase = ''install -Dm755 probe-cursor-qt "$out/bin/probe-cursor-qt"'';
   };
   xlibPython = pkgs.python3.withPackages (ps: [ ps.xlib ]);
+  projectionUpdate = pkgs.writeText "hyprixe-display-updated" (
+    builtins.readFile ../../../common/local/bin/hyprixe-display + "\n# Test a new store generation.\n"
+  );
   wallpapers = pkgs.runCommand "hyprixe-vm-wallpaper-fixtures" {
     nativeBuildInputs = [ (pkgs.python3.withPackages (ps: [ ps.pillow ])) ];
   } ''
@@ -119,6 +122,7 @@ in
 
   testScript = (builtins.readFile ../../../common/theme/hyprland_errors.py)
     + (builtins.readFile ./cursor-visual.py)
+    + lib.optionalString (!cursorOnly) (builtins.readFile ./rofi-preview.py)
     + lib.optionalString (!cursorOnly) ''
     from PIL import ImageChops
     ''
@@ -208,6 +212,11 @@ in
         machine.send_key("meta_l-spc")
         wait_session(layer("rofi"))
         sleep(2)
+
+    def open_projection():
+        machine.send_key("meta_l-p")
+        wait_session(layer("rofi"))
+        wait_session("hyprctl layers -j | jq -e '[.. | objects | select(.namespace? == \"rofi\") | .w] == [390]'")
 
     def screenshot(name):
         machine.screenshot(name)
@@ -987,6 +996,64 @@ in
     machine.send_key("esc")
     wait_session(layer("rofi", 0))
     themed_consumers("a", palette_a)
+    with subtest("Display projection rolls back a native mirror on timeout and worker update"):
+        in_session("command -v hyprixe-display")
+        open_projection()
+        machine.screenshot("hyprixe-display-dynamic")
+        machine.send_key("esc")
+        wait_session(layer("rofi", 0))
+        virtual = "hyprixe-projection-test"
+        assert in_session(f"hyprctl output create headless {virtual}").strip() == "ok"
+        try:
+            wait_session("hyprctl -j monitors all | jq -e 'length == 2 and all(.[]; .disabled == false)'")
+            mirror_query = "hyprctl -j monitors all | jq -e "
+            mirrored = mirror_query + quote('any(.[]; .disabled == false and .mirrorOf != "none")')
+            restored = mirror_query + quote('length == 2 and all(.[]; .disabled == false and .mirrorOf == "none")')
+            unit = in_session("systemctl --user list-units --plain --no-legend 'hyprixe-display-*.service' | awk '{print $1}'").strip()
+            assert unit.startswith("hyprixe-display-") and unit.endswith(".service") and "\n" not in unit
+            pid = "systemctl --user show -P MainPID " + quote(unit)
+            original_worker = in_session(pid).strip()
+            for upgrade in (False, True):
+                open_projection()
+                machine.send_key("up")
+                machine.send_key("ret")
+                sleep(0.7)
+                machine.send_key("ret")  # Select the first source on a desktop.
+                wait_session(mirrored)
+                wait_session(layer("rofi"))
+                if upgrade:
+                    in_session("${lib.getExe pkgs.python3} ${projectionUpdate}")
+                else:
+                    confirmation_pid = "pgrep -u 1000 -f '[r]ofi .* -hyprixe-display-countdown '"
+                    wait_session(confirmation_pid)
+                    dialog_process = in_session(confirmation_pid).strip()
+                    dialog_layer = "hyprctl layers -j | jq -c '[.. | objects | select(.namespace? == \"rofi\")][0]'"
+                    sleep(0.7)
+                    dialog = json.loads(in_session(dialog_layer))
+                    x, y = dialog["x"], dialog["y"]
+                    width, height = dialog["w"], dialog["h"]
+                    header = (x + 20, y + 13, x + width - 20, y + height // 2)
+                    choices = (x + 20, y + height - 42, x + width - 20, y + height - 18)
+                    first = screenshot("hyprixe-display-countdown-start")
+                    machine.send_key("down")
+                    sleep(0.2)
+                    selected = screenshot("hyprixe-display-countdown-selected")
+                    assert ImageChops.difference(first.crop(choices), selected.crop(choices)).getbbox()
+                    sleep(1.2)
+                    later = screenshot("hyprixe-display-countdown-tick")
+                    assert ImageChops.difference(selected.crop(header), later.crop(header)).getbbox()
+                    assert not ImageChops.difference(selected.crop(choices), later.crop(choices)).getbbox()
+                    assert in_session(confirmation_pid).strip() == dialog_process
+                    assert json.loads(in_session(dialog_layer)) == dialog
+                wait_session(restored)
+                if upgrade:
+                    assert in_session(pid).strip() not in ("0", "", original_worker)
+                    wait_session(layer("rofi"))
+                    machine.send_key("esc")
+                wait_session(layer("rofi", 0))
+            in_session("systemctl --user stop " + quote(unit))
+        finally:
+            in_session(f"hyprctl output remove {virtual}")
     palette_b = apply_wallpaper("photo-b.png")
     assert palette_b != palette_a and in_session(gradient) != gradient_a
     assert rofi_theme() != rofi_a
@@ -1146,6 +1213,10 @@ in
         desktop_ready("photo-b.png")
         assert machine.succeed(state_hash) == saved_state
         assert in_session("kreadconfig6 --file dolphinrc --group HyprixeFixture --key Saved").strip() == "preserve"
+        # This test changes the virtual output mode. Run it after the last
+        # screenshot that depends on the fixture's original resolution.
+        with subtest("Rofi centers and covers the wallpaper in both menus"):
+            check_rofi_previews()
         machine.succeed(user("uwsm stop"))
         logged_out()
         preserved = machine.succeed(f"readlink {current}")

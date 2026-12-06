@@ -118,6 +118,12 @@ uses the compositor's current search path.
 
 ## Desktop applications
 
+**Super + P** and `hyprixe-display` open the shared
+[display projection menu](../../docs/wiki/Display-Projection.md).
+Home Manager installs the command, and its user service follows the UWSM
+session. Projection changes apply live. The 15-second confirmation and
+automatic recovery use runtime rules and preserve the host's monitor files.
+
 - **Waybar 0.16.0** uses the stable Nixpkgs recipe and a fixed upstream source
   hash. Its native Lua IPC, taskbar and click drawer are enabled. The local
   patch preserves the Hyprixe backlight scroll floor and demotes the expected
@@ -148,6 +154,7 @@ uses the compositor's current search path.
 | Idle and logind events | Hypridle 0.1.7 uses the Core 600/720 second timers, logind and Hyprland DPMS. |
 | `swaync-client -t` | SwayNC 0.12.6 toggles the notification centre. Standard `notify-send` works over D-Bus. |
 | `Super+Backspace` or Waybar power button | Wlogout 1.2.2 uses the canonical `hyprixe-session` helper. Logout uses UWSM. Shutdown and reboot require confirmation and go through systemd authorization. |
+| `Super+P` or `hyprixe-display` | Rofi display projection with PC screen only, Duplicate, Extend and Second screen only. |
 | `Super+E` or Rofi folder button | Dolphin 26.04.3 uses Qt 6, Kvantum 1.1.7, Breeze icons, KIO workers and thumbnail plugins. Mounting removable storage depends on the host's UDisks configuration. |
 | `Super+Return` | Kitty starts Zsh with the canonical prompt, Powerlevel10k 1.20.15 and packaged gitstatusd. |
 | `Super+Ctrl+V` | A single `wl-paste` watcher feeds Cliphist 0.7.0. The canonical Rofi menu restores text and images. `Ctrl+Delete` deletes an entry and `Alt+Delete` clears the history. |

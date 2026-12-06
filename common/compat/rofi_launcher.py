@@ -1,9 +1,9 @@
-"""Launcher button and preview rendering support for the pinned Rofi 2.0.0 build.
+"""Hyprixe launcher and display confirmation support for the pinned Rofi 2.0.0 build.
 
 Stock drun interprets custom actions as mode switches. Reserve three otherwise
 unused actions only when our application launcher explicitly opts in. Other
 Rofi invocations keep upstream behaviour, including dmenu's return codes.
-The preview cover property changes only image sizing, not launcher actions.
+The preview cover property sizes and centers the image independently of launcher actions.
 """
 
 from pathlib import Path as _Path
@@ -16,7 +16,8 @@ from pathlib import Path
 import sys
 
 MARKER = '-hyprixe-launcher'
-COVER_MARKER = 'hyprixe-preview-cover'
+COVER_MARKER = 'hyprixe-preview-cover-centered'
+COUNTDOWN_MARKER = '-hyprixe-display-countdown'
 ORIGINAL = 'ModeMode retv = mode_result(sw, mretv, &input, selected_line);'
 REPLACEMENT = '''ModeMode retv;
     unsigned int hyprixe_action = mretv & MENU_LOWER_MASK;
@@ -82,18 +83,124 @@ LEAVE_REPLACEMENT = '''    wayland->cursor.frame_cb = NULL;
 static void wayland_pointer_motion'''
 COVER_ORIGINAL = '''cairo_surface_t *img = rofi_icon_fetcher_get(p->value.image.surface_id);
 
-      if (img != NULL) {'''
+      if (img != NULL) {
+        cairo_pattern_t *pat = cairo_pattern_create_for_surface(img);
+        cairo_surface_set_device_scale(img, scale, scale);
+        cairo_pattern_set_extend(pat, CAIRO_EXTEND_REPEAT);'''
 COVER_REPLACEMENT = '''cairo_surface_t *img = rofi_icon_fetcher_get(p->value.image.surface_id);
 
-      /* Keep height cropping, but cover wide launcher previews without tiling. */
-      if (img != NULL && rofi_theme_get_boolean(wid, "hyprixe-preview-cover", FALSE) &&
-          p->value.image.scaling == ROFI_SCALE_HEIGHT &&
-          cairo_image_surface_get_width(img) < wid->w * (int)scale) {
+      const gboolean cover = p->value.image.scaling == ROFI_SCALE_HEIGHT &&
+          wid->w > 0 && wid->h > 0 &&
+          rofi_theme_get_boolean(wid, "hyprixe-preview-cover", FALSE);
+      /* Decode at height first. Request width for a taller source image. */
+      if (img != NULL && cover && cairo_image_surface_get_width(img) < wid->w * (int)scale) {
         img = rofi_icon_fetcher_get(rofi_icon_fetcher_query_advanced(
             p->value.image.url, wid->w, -1));
       }
 
-      if (img != NULL) {'''
+      if (img != NULL) {
+        cairo_surface_set_device_scale(img, scale, scale);
+        cairo_pattern_t *pat = cairo_pattern_create_for_surface(img);
+        if (cover) {
+          const double width = cairo_image_surface_get_width(img) / (double)scale;
+          const double height = cairo_image_surface_get_height(img) / (double)scale;
+          const double inverse = MIN(width / wid->w, height / wid->h);
+          cairo_matrix_t matrix;
+          /* A pattern matrix maps widget coordinates back to the source. */
+          cairo_matrix_init(&matrix, inverse, 0, 0, inverse,
+              (width - wid->w * inverse) / 2.0,
+              (height - wid->h * inverse) / 2.0);
+          cairo_pattern_set_matrix(pat, &matrix);
+          cairo_pattern_set_extend(pat, CAIRO_EXTEND_PAD);
+          g_debug("hyprixe-preview-cover-centered: %dx%d", wid->w, wid->h);
+        } else {
+          cairo_pattern_set_extend(pat, CAIRO_EXTEND_REPEAT);
+        }'''
+COUNTDOWN_WIDGETS = '''typedef struct {
+  widget widget;
+  double remaining_fraction;
+} HyprixeCountdownBar;
+
+static void hyprixe_countdown_bar_draw(widget *wid, cairo_t *draw) {
+  HyprixeCountdownBar *bar = (HyprixeCountdownBar *)wid;
+  rofi_theme_get_color(wid, "foreground-color", draw);
+  const int left = widget_padding_get_left(wid);
+  const int top = widget_padding_get_top(wid);
+  cairo_rectangle(draw, left, top,
+                  (wid->w - widget_padding_get_padding_width(wid)) *
+                      bar->remaining_fraction,
+                  wid->h - widget_padding_get_padding_height(wid));
+  cairo_fill(draw);
+}
+
+static int hyprixe_countdown_bar_height(widget *wid,
+                                       G_GNUC_UNUSED const int width) {
+  return distance_get_pixel(rofi_theme_get_distance(wid, "height", 4),
+                            ROFI_ORIENTATION_VERTICAL) +
+         widget_padding_get_padding_height(wid);
+}
+
+static void hyprixe_countdown_bar_free(widget *wid) { g_free(wid); }
+
+static gboolean hyprixe_countdown_update(RofiViewState *state) {
+  const gint64 duration = state->hyprixe_countdown_deadline -
+                          state->hyprixe_countdown_start;
+  const gint64 remaining = CLAMP(state->hyprixe_countdown_deadline -
+                                     g_get_monotonic_time(), 0, duration);
+  const gint64 seconds = remaining / G_USEC_PER_SEC +
+                         (remaining % G_USEC_PER_SEC != 0);
+  if (seconds != state->hyprixe_countdown_seconds) {
+    char *message = mode_get_message(state->sw);
+    char *label = g_strdup_printf("%s  %2" G_GINT64_FORMAT " s",
+                                  message ? message : "", seconds);
+    textbox_text(state->mesg_tb, label);
+    g_free(label);
+    g_free(message);
+    state->hyprixe_countdown_seconds = seconds;
+  }
+  HyprixeCountdownBar *bar = (HyprixeCountdownBar *)state->hyprixe_countdown_bar;
+  bar->remaining_fraction = (double)remaining / duration;
+  widget_queue_redraw(WIDGET(bar));
+  return remaining > 0;
+}
+
+static gboolean hyprixe_countdown_tick(gpointer data) {
+  RofiViewState *state = data;
+  gboolean running = hyprixe_countdown_update(state);
+  rofi_view_queue_redraw();
+  if (!running)
+    state->hyprixe_countdown_timer = 0;
+  return running;
+}
+
+static void hyprixe_countdown_add(RofiViewState *state, widget *parent) {
+  char *argument = NULL;
+  char *end = NULL;
+  if (find_arg("-dmenu") < 0 ||
+      find_arg_str("-hyprixe-display-countdown", &argument) < 0 || !argument)
+    return;
+  const gint64 start = g_ascii_strtoll(argument, &end, 10);
+  if (start <= 0 || *end != ':')
+    return;
+  const gint64 deadline = g_ascii_strtoll(end + 1, &end, 10);
+  if (deadline <= start || *end != '\\0')
+    return;
+
+  HyprixeCountdownBar *bar = g_new0(HyprixeCountdownBar, 1);
+  widget_init(WIDGET(bar), parent, WIDGET_TYPE_UNKNOWN, "hyprixe-countdown-bar");
+  bar->widget.draw = hyprixe_countdown_bar_draw;
+  bar->widget.free = hyprixe_countdown_bar_free;
+  bar->widget.get_desired_height = hyprixe_countdown_bar_height;
+  box_add((box *)parent, WIDGET(bar), FALSE);
+  state->hyprixe_countdown_bar = WIDGET(bar);
+  state->hyprixe_countdown_start = start;
+  state->hyprixe_countdown_deadline = deadline;
+  state->hyprixe_countdown_seconds = -1;
+  if (hyprixe_countdown_update(state))
+    state->hyprixe_countdown_timer = g_timeout_add(40, hyprixe_countdown_tick, state);
+}
+
+'''
 PATCHES = (
     ('source/rofi.c', ORIGINAL, REPLACEMENT),
     ('include/view-internal.h', 'box *main_window;', 'box *main_window;\n  widget *hyprixe_hover;'),
@@ -102,6 +209,19 @@ PATCHES = (
     ('source/wayland/display.c', ENTER_ORIGINAL, ENTER_REPLACEMENT),
     ('source/wayland/display.c', LEAVE_ORIGINAL, LEAVE_REPLACEMENT),
     ('source/theme.c', COVER_ORIGINAL, COVER_REPLACEMENT),
+    ('include/view-internal.h', 'textbox *mesg_tb;', '''textbox *mesg_tb;
+  widget *hyprixe_countdown_bar;
+  gint64 hyprixe_countdown_start, hyprixe_countdown_deadline, hyprixe_countdown_seconds;
+  guint hyprixe_countdown_timer;'''),
+    ('source/view.c', 'void rofi_view_free(RofiViewState *state) {',
+     '''void rofi_view_free(RofiViewState *state) {
+  if (state->hyprixe_countdown_timer)
+    g_source_remove(state->hyprixe_countdown_timer);'''),
+    ('source/view.c', 'static void rofi_view_add_widget(RofiViewState *state,',
+     COUNTDOWN_WIDGETS + 'static void rofi_view_add_widget(RofiViewState *state,'),
+    ('source/view.c', 'box_add((box *)parent_widget, WIDGET(state->mesg_box), FALSE);',
+     '''box_add((box *)parent_widget, WIDGET(state->mesg_box), FALSE);
+    hyprixe_countdown_add(state, parent_widget);'''),
 )
 
 
@@ -131,11 +251,20 @@ def has_launcher_actions(executable):
 
 
 def has_launcher_cover(executable):
-    """Detect the visual-only preview fix without mistaking old actions for it."""
+    """Require centered cover, including when an older Hyprixe build is installed."""
     if not executable:
         return False
     try:
         return COVER_MARKER.encode() in Path(executable).read_bytes()
+    except OSError:
+        return False
+
+
+def has_display_countdown(executable):
+    if not executable:
+        return False
+    try:
+        return COUNTDOWN_MARKER.encode() in Path(executable).read_bytes()
     except OSError:
         return False
 

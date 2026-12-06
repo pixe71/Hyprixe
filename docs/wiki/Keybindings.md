@@ -10,6 +10,7 @@ Number-row shortcuts refer to physical key positions, not shifted symbols.
 | `SUPER + Return` | Kitty |
 | `SUPER + E` | Dolphin |
 | `SUPER + Space` | Rofi application launcher |
+| `SUPER + P` | [Display projection](Display-Projection.md) |
 | `SUPER + CTRL + V` | Clipboard history |
 | `ALT + F10` | Graphical window switcher across workspaces |
 | `SUPER + L` | Lock with Hyprlock |
@@ -28,7 +29,7 @@ an entry and `ALT + Delete` clears history.
 | `SUPER + F` | Toggle fullscreen |
 | `SUPER + SHIFT + F` | Toggle maximized fullscreen mode |
 | `SUPER + V` | Toggle floating |
-| `SUPER + P` | Toggle pseudotiling |
+| `SUPER + SHIFT + P` | Toggle pseudotiling |
 | `SUPER + J` | Toggle Dwindle split direction |
 | `SUPER + arrows` | Focus in that direction |
 | `SUPER + SHIFT + arrows` | Move window in that direction |

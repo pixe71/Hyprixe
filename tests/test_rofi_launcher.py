@@ -35,10 +35,10 @@ class RofiPreparationTests(unittest.TestCase):
             source = root / 'source/rofi.c'
             self.source_fixture(root)
             launcher.patch_source(root)
-            first = source.read_bytes()
+            first = {p: p.read_bytes() for p in root.rglob('*') if p.is_file()}
             launcher.patch_source(root)
-            self.assertEqual(source.read_bytes(), first)
-            text = first.decode()
+            self.assertEqual({p: p.read_bytes() for p in first}, first)
+            text = first[source].decode()
             self.assertIn('find_arg("-hyprixe-launcher") >= 0', text)
             self.assertIn('hyprixe_action >= 16 && hyprixe_action <= 18', text)
             self.assertIn('rofi_set_return_code(10 + hyprixe_action - 16)', text)
@@ -68,17 +68,30 @@ class RofiPreparationTests(unittest.TestCase):
             self.assertTrue(launcher.has_launcher_actions(binary))
             self.assertFalse(launcher.has_launcher_actions(None))
 
-    def test_actions_only_binary_is_not_mistaken_for_adaptive_wallpaper_support(self):
+    def test_old_launcher_build_is_not_mistaken_for_centered_wallpaper_support(self):
         with tempfile.TemporaryDirectory() as tmp:
             binary = Path(tmp) / 'rofi'
             self.assertFalse(launcher.has_launcher_cover(binary))
             binary.write_bytes(b'\x7fELF\0' + launcher.MARKER.encode() + b'\0')
             self.assertTrue(launcher.has_launcher_actions(binary))
             self.assertFalse(launcher.has_launcher_cover(binary))
+            binary.write_bytes(binary.read_bytes() + b'hyprixe-preview-cover\0')
+            self.assertFalse(launcher.has_launcher_cover(binary))
             binary.write_bytes(binary.read_bytes() + launcher.COVER_MARKER.encode() + b'\0')
             self.assertTrue(launcher.has_launcher_actions(binary))
             self.assertTrue(launcher.has_launcher_cover(binary))
             self.assertFalse(launcher.has_launcher_cover(None))
+
+    def test_existing_launcher_build_needs_the_countdown_marker(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            binary = Path(tmp) / 'rofi'
+            binary.write_bytes(launcher.MARKER.encode() + b'\0' + launcher.COVER_MARKER.encode())
+            self.assertTrue(launcher.has_launcher_actions(binary))
+            self.assertTrue(launcher.has_launcher_cover(binary))
+            self.assertFalse(launcher.has_display_countdown(binary))
+            with binary.open('ab') as stream:
+                stream.write(b'\0' + launcher.COUNTDOWN_MARKER.encode() + b'\0')
+            self.assertTrue(launcher.has_display_countdown(binary))
 
     def test_late_patch_mismatch_does_not_partially_modify_source(self):
         with tempfile.TemporaryDirectory() as tmp:

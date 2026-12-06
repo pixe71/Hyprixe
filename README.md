@@ -137,6 +137,7 @@ or the [NixOS activation and login steps](docs/nixos-installation.md#build-activ
 | --- | --- |
 | `SUPER + Return` | Kitty |
 | `SUPER + Space` | Rofi application launcher |
+| `SUPER + P` | Display projection (`hyprixe-display`) |
 | `SUPER + E` | Dolphin |
 | `SUPER + Q` | Close focused window |
 | `SUPER + L` | Hyprlock |
@@ -153,7 +154,7 @@ or the [NixOS activation and login steps](docs/nixos-installation.md#build-activ
 
 Workspace digits refer to physical number-row positions, including on the
 default French AZERTY layout. The [complete reference](docs/wiki/Keybindings.md)
-covers all 68 bindings, workspaces 1–10, media keys and the touchpad gesture.
+covers all 69 bindings, workspaces 1–10, media keys and the touchpad gesture.
 
 ## Verification
 

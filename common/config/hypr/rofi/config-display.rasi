@@ -1,0 +1,91 @@
+@import "0-shared-fonts.rasi"
+
+configuration {
+    hover-select: true;
+    me-select-entry: "MouseSecondary";
+    me-accept-entry: "MousePrimary";
+}
+
+* {
+    background-color: transparent;
+    text-color: @foreground;
+}
+
+window {
+    transparency: "real";
+    location: center;
+    anchor: center;
+    width: 390px;
+    border: 1px solid;
+    border-color: @launcher-edge;
+    border-radius: 16px;
+    background-color: @launcher-glass;
+}
+
+mainbox {
+    children: [ message, listview ];
+    padding: 14px;
+    spacing: 9px;
+}
+
+textbox {
+    padding: 5px 9px;
+    font: "JetBrains Mono SemiBold 12";
+    markup: true;
+}
+
+message, listview {
+    border: 0px;
+    padding: 0px;
+}
+
+hyprixe-countdown-bar {
+    height: 4px;
+    margin: 0px 9px;
+    border-radius: 2px;
+    background-color: @launcher-input;
+    foreground-color: @selected;
+}
+
+listview {
+    layout: vertical;
+    columns: 1;
+    fixed-height: false;
+    dynamic: true;
+    scrollbar: false;
+    spacing: 4px;
+    cycle: true;
+}
+
+element {
+    children: [ element-icon, element-text ];
+    padding: 10px 12px;
+    spacing: 12px;
+    border-radius: 9px;
+    cursor: pointer;
+    background-color: @launcher-input;
+}
+
+element normal.normal, element alternate.normal {
+    background-color: @launcher-input;
+    text-color: @foreground;
+}
+
+element selected.normal {
+    background-color: @launcher-selection;
+    text-color: @foreground;
+}
+
+element-icon {
+    size: 38px;
+    vertical-align: 0.5;
+    cursor: inherit;
+}
+
+element-text {
+    font: "JetBrains Mono 11";
+    background-color: transparent;
+    text-color: inherit;
+    vertical-align: 0.5;
+    cursor: inherit;
+}
