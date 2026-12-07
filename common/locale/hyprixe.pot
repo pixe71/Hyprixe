@@ -1,0 +1,2164 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Hyprixe\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: common/local/share/hyprixe/network/ip_editor.py:36
+msgid "/24 or 255.255.255.0"
+msgstr ""
+
+#: common/config/hypr/hyprlock.conf:52
+msgid "<i>Password…</i>"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ip_config.py:135
+msgid "A DNS server is not recognized by NetworkManager."
+msgstr ""
+
+#: common/local/bin/hyprixe-display:854
+msgid "A display projection worker is still listening outside its service."
+msgstr ""
+
+#: profiles/debian/install/sddm_theme.py:408
+msgid "A higher-priority SDDM setting prevents Hyprixe theme selection"
+msgstr ""
+
+#: profiles/debian/install/sddm_theme.py:410
+msgid "A higher-priority SDDM setting prevents InputMethod from being disabled"
+msgstr ""
+
+#: common/local/bin/hyprixe-brightness-popup:459
+msgid "A layer-shell Wayland session is required."
+msgstr ""
+
+#: common/local/bin/hyprixe-display:580
+msgid "A usable display layout was recovered after the change."
+msgstr ""
+
+#: common/sddm/themes/hyprixe-frosted/Main.qml:172
+msgid "ACCOUNT"
+msgstr ""
+
+#: common/theme/engine.py:262
+#, python-brace-format
+msgid "Accent outside restrained chroma/lightness range: {role}"
+msgstr ""
+
+#: common/local/bin/hyprixe-display:363
+msgid "Active"
+msgstr ""
+
+#: profiles/debian/install/install.sh:137
+#, python-brace-format
+msgid "Added official Debian backports: {path}"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ip_config.py:79 common/local/share/hyprixe/network/ip_editor.py:34
+msgid "Address"
+msgstr ""
+
+#: common/config/hypr/lua/keybinds.lua:102
+msgid "All windows (Rofi)"
+msgstr ""
+
+#: profiles/debian/install/deploy.py:392
+msgid "Already up to date; no additional backup created."
+msgstr ""
+
+#: profiles/debian/install/deploy.py:546
+msgid "Also deploy the system SDDM theme through sudo"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ip_editor.py:118
+msgid "Apply"
+msgstr ""
+
+#: common/local/bin/hyprixe-display:506
+msgid "At least one independent display must stay enabled."
+msgstr ""
+
+#: common/local/share/hyprixe/network/ip_editor.py:19 common/local/share/hyprixe/network/ui.py:630
+msgid "Automatic"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ip_editor.py:19
+msgid "Automatic (DHCP)"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:820
+#, python-brace-format
+msgid "Automatic rollback in {seconds} second"
+msgid_plural "Automatic rollback in {seconds} seconds"
+msgstr[0] ""
+msgstr[1] ""
+
+#: common/local/share/hyprixe/network/ui.py:317
+msgid "Available networks"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:252
+msgid "Back"
+msgstr ""
+
+#: common/local/bin/hyprixe-brightness-popup:266
+msgid "Backlight device unavailable."
+msgstr ""
+
+#: profiles/debian/install/deploy.py:554
+msgid "Backup ID (default: most recent unrestored transaction)"
+msgstr ""
+
+#: profiles/debian/install/deploy.py:245
+msgid "Backup belongs to a different HOME"
+msgstr ""
+
+#: profiles/debian/install/deploy.py:274
+#, python-brace-format
+msgid "Backup is missing or corrupt: {saved}"
+msgstr ""
+
+#: profiles/debian/install/deploy.py:455
+msgid "Backup:"
+msgstr ""
+
+#: common/config/hypr/waybar/configs/Frosted-Glass:205
+#, python-brace-format
+msgid "Battery: {capacity}% · {time}"
+msgstr ""
+
+#: common/config/hypr/waybar/configs/Frosted-Glass:112
+#, python-brace-format
+msgid "Bluetooth: Connections: {num_connections}\n{device_enumerate}"
+msgstr ""
+
+#: profiles/debian/install/dolphin_interface.py:106
+msgid "Bookmarks added since that backup are retained; other desktop files are not restored."
+msgstr ""
+
+#: common/local/bin/hyprixe-brightness-popup:416 common/local/bin/hyprixe-brightness-popup:422
+msgid "Brightness"
+msgstr ""
+
+#: common/config/hypr/waybar/configs/Frosted-Glass:183
+#, python-brace-format
+msgid "Brightness: {percent}%"
+msgstr ""
+
+#: profiles/debian/install/build-runtime.sh:58
+msgid "Building Rofi 2.0.0 with native Wayland and Hyprixe launcher and display confirmation support."
+msgstr ""
+
+#: profiles/debian/install/build-runtime.sh:32
+msgid "Building Wallust 3.5.1 (SHA-256 checked release, locked Cargo dependencies)."
+msgstr ""
+
+#: profiles/debian/install/build-runtime.sh:38
+msgid "Building awww v0.12.1 (pinned upstream commit)."
+msgstr ""
+
+#: common/theme/engine.py:611
+msgid "Bundled wallpaper link does not point to the active package"
+msgstr ""
+
+#: common/config/hypr/waybar/scripts/temperature.py:66
+msgid "CPU temperature and root storage unavailable"
+msgstr ""
+
+#: common/config/hypr/waybar/scripts/temperature.py:57
+#, python-brace-format
+msgid "CPU: {temperature:.1f}°C\n{source}"
+msgstr ""
+
+#: common/config/hypr/scripts/ClipManager.sh:22
+msgid "CTRL + Delete: remove entry · ALT + Delete: clear history"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:736
+msgid "Cable connected"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:736
+msgid "Cable disconnected"
+msgstr ""
+
+#: common/locale/surfaces.py:26
+msgid "Calculate"
+msgstr ""
+
+#: common/local/bin/hyprixe-session:52 common/local/share/hyprixe/network/ip_editor.py:117 common/local/share/hyprixe/network/ui.py:649
+msgid "Cancel"
+msgstr ""
+
+#: common/local/bin/hyprixe-display:838
+msgid "Cannot check the display projection service."
+msgstr ""
+
+#: common/local/bin/hyprixe-display:311
+msgid "Cannot contact Hyprland."
+msgstr ""
+
+#: common/theme/engine.py:393
+#, python-brace-format
+msgid "Cannot decode wallpaper: {error}"
+msgstr ""
+
+#: common/theme/engine.py:174
+msgid "Cannot fit a readable accent inside the Frosted Glass range"
+msgstr ""
+
+#: common/local/bin/hyprixe-display:891
+msgid "Cannot reach the active display projection worker."
+msgstr ""
+
+#: common/local/bin/hyprixe-display:323
+msgid "Cannot read the Hyprland monitor snapshot."
+msgstr ""
+
+#: common/local/bin/hyprixe-display:470
+msgid "Cannot read the display recovery state."
+msgstr ""
+
+#: common/local/bin/hyprixe-display:918
+msgid "Cannot start the display projection service."
+msgstr ""
+
+#: common/local/bin/hyprixe-display:902
+msgid "Cannot stop the previous display projection worker."
+msgstr ""
+
+#: profiles/debian/install/interactive_shell.py:102
+#, python-brace-format
+msgid "Changing login shell for {user_pw_name}: {user_pw_shell} -> {target}"
+msgstr ""
+
+#: common/config/hypr/waybar/configs/Frosted-Glass:206
+#, python-brace-format
+msgid "Charging: {capacity}% · {time}"
+msgstr ""
+
+#: common/local/share/hyprixe/network/backend.py:325
+msgid "Check the security type and the password format."
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:331
+msgid "Check the service"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:801
+msgid "Check your connection before you keep these settings."
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:773
+msgid "Choose a profile"
+msgstr ""
+
+#: common/local/bin/hyprixe-display:669
+msgid "Choose the display to mirror to"
+msgstr ""
+
+#: common/local/bin/hyprixe-display:664
+msgid "Choose the display to use"
+msgstr ""
+
+#: common/config/hypr/scripts/ClipManager.sh:25
+msgid "Clipboard"
+msgstr ""
+
+#: common/config/hypr/scripts/ClipboardWatcher.sh:33
+#, python-brace-format
+msgid "Clipboard history is disabled because {command} is missing."
+msgstr ""
+
+#: common/config/hypr/scripts/ClipManager.sh:66 common/config/hypr/scripts/ClipManager.sh:69
+msgid "Clipboard manager: failed to restore entry."
+msgstr ""
+
+#: common/config/hypr/scripts/ClipManager.sh:36
+#, python-brace-format
+msgid "Clipboard manager: required command {command} is not installed."
+msgstr ""
+
+#: common/config/hypr/scripts/ClipManager.sh:101
+#, python-brace-format
+msgid "Clipboard manager: rofi exited unexpectedly ({status})."
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:259
+msgid "Close (Esc)"
+msgstr ""
+
+#: profiles/debian/install/dolphin_config.py:63
+msgid "Close all Dolphin windows/processes before updating its theme or restoring its interface; otherwise Dolphin may overwrite preferences on exit."
+msgstr ""
+
+#: common/config/hypr/lua/keybinds.lua:35
+msgid "Close window"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ip_editor.py:41
+msgid "Comma-separated addresses"
+msgstr ""
+
+#: profiles/debian/install/deploy.py:560
+msgid "Component-only installation cannot deploy another component or SDDM"
+msgstr ""
+
+#: profiles/debian/install/deploy.py:562
+msgid "Component-only installation must not change the login shell"
+msgstr ""
+
+#: common/local/bin/hyprixe-session:47
+msgid "Confirm"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:814
+msgid "Confirm IP settings"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ip_transaction.py:162
+msgid "Confirmation timed out or the connection changed."
+msgstr ""
+
+#: common/local/share/hyprixe/network/ip_transaction.py:194 common/local/share/hyprixe/network/ip_transaction.py:204
+msgid "Confirmation timed out."
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:567 common/local/share/hyprixe/network/ui.py:634
+msgid "Connect"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ip_editor.py:109
+msgid "Connect automatically"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:29 common/local/share/hyprixe/network/ui.py:441 common/local/share/hyprixe/network/ui.py:461
+msgid "Connected"
+msgstr ""
+
+#: common/local/share/hyprixe/network/backend.py:370
+msgid "Connected. NetworkManager could not save the profile."
+msgstr ""
+
+#: common/local/share/hyprixe/network/backend.py:367
+msgid "Connected. The temporary profile could not be saved."
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:23
+msgid "Connecting to NetworkManager…"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:481 common/local/share/hyprixe/network/ui.py:693 common/local/share/hyprixe/network/ui.py:734
+msgid "Connecting…"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:30
+msgid "Connection failed"
+msgstr ""
+
+#: common/local/share/hyprixe/network/backend.py:378
+msgid "Connection timed out. Check the network or password."
+msgstr ""
+
+#: common/config/hypr/lua/keybinds.lua:105
+msgid "Copy screenshot of selected area"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:25
+msgid "Could not access the NetworkManager service."
+msgstr ""
+
+#: common/local/bin/hyprixe-brightness-popup:254
+#, python-brace-format
+msgid "Could not adjust brightness: {error}"
+msgstr ""
+
+#: common/local/share/hyprixe/network/backend.py:253
+msgid "Could not change the Wi-Fi state."
+msgstr ""
+
+#: common/local/share/hyprixe/network/backend.py:292
+msgid "Could not disconnect the interface."
+msgstr ""
+
+#: common/local/share/hyprixe/network/backend.py:330 common/local/share/hyprixe/network/backend.py:355
+msgid "Could not prepare the connection. Check the settings."
+msgstr ""
+
+#: common/local/share/hyprixe/network/ip_transaction.py:123
+msgid "Could not protect the active configuration against a concurrent change."
+msgstr ""
+
+#: common/local/share/hyprixe/network/ip_transaction.py:102
+msgid "Could not protect the change with a checkpoint."
+msgstr ""
+
+#: common/local/share/hyprixe/network/backend.py:300
+msgid "Could not remove this saved profile."
+msgstr ""
+
+#: common/local/share/hyprixe/network/ip_transaction.py:182
+msgid "Could not save the profile. Reload it before trying again."
+msgstr ""
+
+#: common/local/share/hyprixe/network/backend.py:348
+msgid "Could not start the connection. Try again."
+msgstr ""
+
+#: profiles/debian/install/deploy.py:315
+msgid "Current Dolphin files/metadata preserved in:"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ip_editor.py:41
+msgid "DNS servers"
+msgstr ""
+
+#: profiles/debian/install/interactive_shell.py:101
+msgid "Debian chsh is unavailable; login shell unchanged"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:327
+msgid "Details"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ip_editor.py:23
+msgid "Disabled"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:314
+msgid "Disconnect"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:29
+msgid "Disconnected"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:31
+msgid "Disconnecting…"
+msgstr ""
+
+#: common/config/hypr/lua/keybinds.lua:40 common/local/bin/hyprixe-display:347 common/local/bin/hyprixe-display:654
+msgid "Display projection"
+msgstr ""
+
+#: common/local/bin/hyprixe-display:728
+msgid "Displays changed. Hyprland display rules were restored."
+msgstr ""
+
+#: profiles/debian/install/install.sh:111
+msgid "Dolphin Kvantum paint installed. Interface, other Qt themes and desktop/session configuration were preserved."
+msgstr ""
+
+#: profiles/debian/install/install.sh:109
+msgid "Dolphin-only preview complete; no configuration changed."
+msgstr ""
+
+#: common/local/bin/hyprixe-display:34
+msgid "Duplicate"
+msgstr ""
+
+#: profiles/debian/install/deploy.py:623 profiles/debian/install/sddm_theme.py:623
+msgid "ERROR:"
+msgstr ""
+
+#: common/theme/engine.py:926
+msgid "ERROR: "
+msgstr ""
+
+#: profiles/debian/install/install.sh:32
+msgid "ERROR: --waybar-only cannot change or restore Dolphin."
+msgstr ""
+
+#: profiles/debian/install/install.sh:53
+msgid "ERROR: Close all Dolphin windows/processes before updating its theme or restoring its interface."
+msgstr ""
+
+#: profiles/debian/install/install.sh:63
+msgid "ERROR: Compatible Waybar with Lua IPC, taskbar, click drawer and the backlight patch required; run ./install.sh native to prepare it."
+msgstr ""
+
+#: profiles/debian/install/install.sh:39
+msgid "ERROR: Debian 13 Linux required."
+msgstr ""
+
+#: profiles/debian/install/install.sh:122
+msgid "ERROR: Debian SDDM with its Qt 6 greeter must already be installed; see INSTALL.md."
+msgstr ""
+
+#: common/local/bin/hyprixe-session:101
+msgid "ERROR: Hyprixe session menu: "
+msgstr ""
+
+#: profiles/debian/install/install.sh:43
+msgid "ERROR: Run as your desktop user, without sudo. APT and SDDM system files use sudo separately."
+msgstr ""
+
+#: profiles/debian/install/install.sh:67
+msgid "ERROR: The brightness popup requires python3-gi, gir1.2-gtk-3.0 and gir1.2-gtklayershell-0.1; run ./install.sh native to install them."
+msgstr ""
+
+#: profiles/debian/install/install.sh:71
+msgid "ERROR: The network panel requires gir1.2-nm-1.0; run ./install.sh native to install it."
+msgstr ""
+
+#: profiles/debian/install/install.sh:42
+msgid "ERROR: This installer targets Debian 13 only."
+msgstr ""
+
+#: profiles/debian/install/install.sh:74
+msgid "ERROR: fontconfig (fc-cache) is required."
+msgstr ""
+
+#: profiles/debian/install/install.sh:36
+msgid "ERROR: interface restoration requires --dolphin-only --restore-dolphin-interface."
+msgstr ""
+
+#: profiles/debian/install/install.sh:158 profiles/debian/install/install.sh:47 profiles/debian/install/install.sh:57 profiles/debian/install/install.sh:84 profiles/debian/install/uninstall.sh:7
+msgid "ERROR: python3 is required."
+msgstr ""
+
+#: profiles/debian/install/build-runtime.sh:11
+msgid "ERROR: staging directory must exist"
+msgstr ""
+
+#: profiles/debian/install/install.sh:125
+msgid "ERROR: sudo is required for SDDM system files (and APT); see INSTALL.md."
+msgstr ""
+
+#: profiles/debian/install/install.sh:91
+msgid "ERROR: sudo is required to install missing Dolphin dependencies."
+msgstr ""
+
+#: profiles/debian/install/install.sh:132
+#, python-brace-format
+msgid "ERROR: {path} exists but backports is not configured; inspect it first."
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:730
+msgid "Edit"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:781
+msgid "Edit profile"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:769
+msgid "Edit this profile"
+msgstr ""
+
+#: common/local/bin/hyprixe-display:317
+msgid "Empty Hyprland reply."
+msgstr ""
+
+#: common/theme/engine.py:320
+#, python-brace-format
+msgid "Empty/unresolved output: {name}"
+msgstr ""
+
+#: common/local/share/hyprixe/network/model.py:20
+msgid "Enterprise (802.1X)"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:443
+msgid "Ethernet connected"
+msgstr ""
+
+#: profiles/debian/install/sddm_theme.py:340
+msgid "Existing hyprixe-theme account is not the dedicated non-login receiver"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ip_editor.py:25
+#, python-brace-format
+msgid "Existing mode ({method})"
+msgstr ""
+
+#: profiles/debian/install/deploy.py:105
+#, python-brace-format
+msgid "Expected a file, found a directory: {path}"
+msgstr ""
+
+#: profiles/debian/install/sddm_theme.py:166
+msgid "Expected an absolute system path without traversal"
+msgstr ""
+
+#: common/local/bin/hyprixe-display:35
+msgid "Extend"
+msgstr ""
+
+#: common/local/bin/hyprixe-display:676
+msgid "Extend needs at least two connected displays."
+msgstr ""
+
+#: profiles/debian/install/sddm_theme.py:587
+msgid "FAIL:"
+msgstr ""
+
+#: common/config/hypr/hyprlock.conf:53
+msgid "Failed ($ATTEMPTS)"
+msgstr ""
+
+#: profiles/debian/install/deploy.py:293
+msgid "Files changed since installation; save your edits first. Nothing restored:\n"
+msgstr ""
+
+#: profiles/debian/install/deploy.py:286
+msgid "Filesystem no longer supports the saved Dolphin view metadata"
+msgstr ""
+
+#: common/local/bin/hyprixe-display:684
+msgid "Fix the existing Hyprland configuration errors before changing projection."
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:647 common/local/share/hyprixe/network/ui.py:651
+msgid "Forget network"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:638
+msgid "Forget this network…"
+msgstr ""
+
+#: profiles/debian/install/install.sh:118
+msgid "Full installation also prepares pinned Powerlevel10k/Nerd symbols, validates Zsh, then changes only your account login shell last."
+msgstr ""
+
+#: common/local/share/hyprixe/network/ip_config.py:81 common/local/share/hyprixe/network/ip_editor.py:39
+msgid "Gateway"
+msgstr ""
+
+#: profiles/debian/install/deploy.py:82
+msgid "HOME must be an absolute canonical path"
+msgstr ""
+
+#: common/local/share/hyprixe/network/model.py:97 common/local/share/hyprixe/network/ui.py:325 common/local/share/hyprixe/network/ui.py:571 common/local/share/hyprixe/network/ui.py:629
+msgid "Hidden network"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:593
+msgid "Hide password"
+msgstr ""
+
+#: common/local/bin/hyprixe-display:582
+msgid "Host display rules restored. Waiting for a connected display."
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:222
+msgid "Hyprixe Network"
+msgstr ""
+
+#: common/theme/engine.py:885
+msgid "Hyprixe dynamic Frosted Glass colours"
+msgstr ""
+
+#: common/theme/engine.py:232
+msgid "Hyprixe requires a dark background"
+msgstr ""
+
+#: common/theme/engine.py:697
+msgid "Hyprland configerrors query failed: "
+msgstr ""
+
+#: common/theme/engine.py:700
+msgid "Hyprland configerrors: "
+msgstr ""
+
+#: common/local/bin/hyprixe-display:500
+msgid "Hyprland did not apply the requested display state."
+msgstr ""
+
+#: common/theme/engine.py:344
+msgid "Hyprland output is not a colour-only fragment"
+msgstr ""
+
+#: common/theme/engine.py:694
+#, python-brace-format
+msgid "Hyprland reload failed: {error}"
+msgstr ""
+
+#: common/local/bin/hyprixe-display:116
+msgid "Hyprland returned an invalid display list."
+msgstr ""
+
+#: profiles/debian/install/deploy.py:445
+msgid "INSTALLED"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ip_config.py:60
+#, python-brace-format
+msgid "IPv{family} · Invalid netmask or prefix."
+msgstr ""
+
+#: common/local/share/hyprixe/network/ip_config.py:42
+#, python-brace-format
+msgid "IPv{family} · {field}: invalid address."
+msgstr ""
+
+#: common/local/share/hyprixe/network/ip_editor.py:27
+#, python-brace-format
+msgid "IPv{number} mode"
+msgstr ""
+
+#: common/config/hypr/waybar/configs/Frosted-Glass:79
+msgid "Idle enabled · automatic lock and sleep active"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ip_editor.py:42
+msgid "Ignore automatic DNS"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ip_transaction.py:202
+msgid "Immediate rollback is unavailable. The NetworkManager timer remains active."
+msgstr ""
+
+#: common/config/hypr/scripts/SessionStartup.sh:13
+msgid "Importing environment variables does not activate graphical-session.target."
+msgstr ""
+
+#: common/config/hypr/scripts/ScreenShot.sh:61
+msgid "Install optional package swappy."
+msgstr ""
+
+#: profiles/debian/config/hypr/scripts/Polkit.sh:11
+msgid "Install polkit-kde-agent-1."
+msgstr ""
+
+#: profiles/debian/install/install.sh:116
+msgid "Install python3 to preview the deployment."
+msgstr ""
+
+#: profiles/debian/install/sddm_theme.py:114
+msgid "Install qt6-l10n-tools to build the Hyprixe SDDM translations."
+msgstr ""
+
+#: profiles/debian/install/install.sh:170
+msgid "Installed. Reboot to load the SDDM theme, then select \"Hyprland (uwsm-managed)\" and log in."
+msgstr ""
+
+#: profiles/debian/install/install.sh:127
+msgid "Installing Debian packages; sudo may request your password."
+msgstr ""
+
+#: profiles/debian/install/install.sh:92
+msgid "Installing Dolphin Qt 6, preview and device dependencies from Debian stable."
+msgstr ""
+
+#: common/theme/engine.py:264
+#, python-brace-format
+msgid "Insufficient accent text contrast: {role}"
+msgstr ""
+
+#: common/theme/engine.py:236
+#, python-brace-format
+msgid "Insufficient contrast: {role}/{surface}"
+msgstr ""
+
+#: common/theme/engine.py:242
+#, python-brace-format
+msgid "Insufficient dark text on accent: {role}"
+msgstr ""
+
+#: common/theme/engine.py:267
+#, python-brace-format
+msgid "Insufficient status contrast: {role}"
+msgstr ""
+
+#: common/theme/engine.py:239
+#, python-brace-format
+msgid "Insufficient text contrast: {role}"
+msgstr ""
+
+#: profiles/debian/install/deploy.py:545
+msgid "Internal: directory containing staged runtime binaries"
+msgstr ""
+
+#: profiles/debian/install/deploy.py:547
+msgid "Internal: validate staged Zsh setup and migrate the invoking login shell last"
+msgstr ""
+
+#: common/theme/engine.py:324
+#, python-brace-format
+msgid "Invalid CSS colour declarations: {name}"
+msgstr ""
+
+#: profiles/debian/install/deploy.py:280
+msgid "Invalid Dolphin view-metadata record"
+msgstr ""
+
+#: common/local/bin/hyprixe-session:25
+msgid "Invalid Hyprland monitor response"
+msgstr ""
+
+#: common/theme/engine.py:335
+msgid "Invalid Hyprlock variables"
+msgstr ""
+
+#: common/theme/engine.py:328
+msgid "Invalid Kitty colours"
+msgstr ""
+
+#: common/theme/engine.py:69
+#, python-brace-format
+msgid "Invalid RGB colour: {colour}"
+msgstr ""
+
+#: common/theme/engine.py:331
+msgid "Invalid Rasi colours"
+msgstr ""
+
+#: profiles/debian/install/sddm_theme.py:431
+msgid "Invalid SDDM backup manifest"
+msgstr ""
+
+#: profiles/debian/install/sddm_theme.py:234
+msgid "Invalid SDDM backup/state object: "
+msgstr ""
+
+#: profiles/debian/install/sddm_theme.py:228
+msgid "Invalid SDDM state path"
+msgstr ""
+
+#: profiles/debian/install/sddm_theme.py:298
+msgid "Invalid SDDM sync authorization"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:612
+msgid "Invalid Wi-Fi password. Check its length."
+msgstr ""
+
+#: profiles/debian/install/deploy.py:238
+#, python-brace-format
+msgid "Invalid backup manifest: {path}"
+msgstr ""
+
+#: profiles/debian/install/deploy.py:341
+msgid "Invalid backup path"
+msgstr ""
+
+#: profiles/debian/install/dolphin_interface.py:77
+msgid "Invalid interface backup filename"
+msgstr ""
+
+#: common/local/bin/hyprixe-session:34
+msgid "Invalid output dimensions or scale"
+msgstr ""
+
+#: common/theme/engine.py:458
+msgid "Invalid persistent wallpaper hash"
+msgstr ""
+
+#: common/theme/engine.py:456
+msgid "Invalid persistent wallpaper path"
+msgstr ""
+
+#: profiles/debian/install/sddm_theme.py:526
+msgid "Invalid root-owned SDDM sync authorization"
+msgstr ""
+
+#: common/theme/engine.py:449
+msgid "Invalid state fields"
+msgstr ""
+
+#: common/theme/engine.py:451
+msgid "Invalid state format/preference"
+msgstr ""
+
+#: common/theme/engine.py:767
+#, python-brace-format
+msgid "Invalid wallpaper; previous theme preserved: {error}"
+msgstr ""
+
+#: common/theme/engine.py:245
+#, python-brace-format
+msgid "Invisible accent/border: {role}"
+msgstr ""
+
+#: common/local/bin/hyprixe-display:614 common/local/share/hyprixe/network/ui.py:809
+msgid "Keep changes"
+msgstr ""
+
+#: common/local/bin/hyprixe-display:615
+msgid "Keep this display layout?"
+msgstr ""
+
+#: profiles/debian/install/install.sh:166
+msgid "Kitty is the terminal default for SUPER + Return, Rofi and KDE. Existing Alacritty installations/configs were left untouched."
+msgstr ""
+
+#: profiles/debian/install/install.sh:165
+msgid "Kitty uses your system account shell: Zsh with Powerlevel10k. Reconnect the desktop session; all Hyprixe .sh scripts remain Bash."
+msgstr ""
+
+#: common/config/wlogout/layout:4
+msgid "Lock"
+msgstr ""
+
+#: common/local/bin/hyprixe-session:48
+msgid "Log out"
+msgstr ""
+
+#: profiles/debian/install/interactive_shell.py:86
+msgid "Login shell changed since installation; save that change before restore"
+msgstr ""
+
+#: profiles/debian/install/interactive_shell.py:84
+msgid "Login-shell backup belongs to a different account/HOME; nothing changed"
+msgstr ""
+
+#: profiles/debian/install/interactive_shell.py:64
+msgid "Login-shell migration requires the invoking non-root account and its real HOME"
+msgstr ""
+
+#: common/config/wlogout/layout:10
+msgid "Logout"
+msgstr ""
+
+#: common/local/bin/hyprixe-session:45
+msgid "Logout requires the Hyprland (uwsm-managed) session"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ip_editor.py:20 common/local/share/hyprixe/network/ui.py:630
+msgid "Manual"
+msgstr ""
+
+#: common/local/bin/hyprixe-display:365
+msgid "Mirror two displays and turn off the others"
+msgstr ""
+
+#: profiles/debian/install/sddm_theme.py:125
+msgid "Missing SDDM Qt 6 dependencies: "
+msgstr ""
+
+#: profiles/debian/install/sddm_theme.py:79
+#, python-brace-format
+msgid "Missing or symlinked SDDM theme source: {path}"
+msgstr ""
+
+#: common/config/hypr/UserScripts/RofiCalc.sh:20 common/config/hypr/UserScripts/RofiCalc.sh:22
+#, python-brace-format
+msgid "Missing required dependency: {command}"
+msgstr ""
+
+#: common/config/hypr/scripts/ScreenShot.sh:11 common/config/hypr/scripts/ScreenShot.sh:13 common/config/hypr/scripts/ScreenShot.sh:18
+#, python-brace-format
+msgid "Missing screenshot dependency: {command}"
+msgstr ""
+
+#: profiles/debian/install/sddm_theme.py:460
+#, python-brace-format
+msgid "Missing/corrupt SDDM backup file: {name}"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ip_editor.py:31
+msgid "Mode"
+msgstr ""
+
+#: common/config/hypr/waybar/configs/Frosted-Glass:116
+msgid "Muted"
+msgstr ""
+
+#: common/theme/engine.py:363
+#, python-brace-format
+msgid "Native parser rejected {name}: {detail}"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ip_editor.py:35
+msgid "Netmask / prefix"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:256 common/local/share/hyprixe/network/ui.py:278 common/local/share/hyprixe/network/ui.py:371 common/local/share/hyprixe/network/ui.py:670
+msgid "Network"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:711 common/local/share/hyprixe/network/ui.py:855
+msgid "Network information"
+msgstr ""
+
+#: common/config/hypr/lua/keybinds.lua:41
+msgid "Network menu"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:536 common/local/share/hyprixe/network/ui.py:538
+msgid "Network name"
+msgstr ""
+
+#: common/config/hypr/waybar/configs/Frosted-Glass:104
+msgid "Network offline"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:764
+msgid "Network profile"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ip_transaction.py:207
+msgid "NetworkManager could not restore the interface. Check its status in Details."
+msgstr ""
+
+#: common/local/share/hyprixe/network/ip_transaction.py:150
+msgid "NetworkManager couldn't extend the checkpoint."
+msgstr ""
+
+#: common/local/share/hyprixe/network/backend.py:232
+msgid "NetworkManager denied permission. Check your session permissions."
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:24
+msgid "NetworkManager is not active on this system."
+msgstr ""
+
+#: common/local/share/hyprixe/network/ip_transaction.py:85
+msgid "NetworkManager was unable to apply these settings to the interface."
+msgstr ""
+
+#: common/config/hypr/lua/keybinds.lua:100
+msgid "Next window on current workspace"
+msgstr ""
+
+#: common/config/hypr/scripts/ClipboardWatcher.sh:63
+#, python-brace-format
+msgid "No Wayland socket in {path}. Clipboard history is disabled."
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:474
+msgid "No Wi-Fi interface detected."
+msgstr ""
+
+#: common/local/bin/hyprixe-brightness-popup:446
+msgid "No backlight device found."
+msgstr ""
+
+#: common/local/bin/hyprixe-display:552
+msgid "No connected display could be re-enabled."
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:755
+msgid "No editable NetworkManager profile for this interface."
+msgstr ""
+
+#: common/local/bin/hyprixe-session:28
+msgid "No focused Hyprland output; launch from the active desktop"
+msgstr ""
+
+#: profiles/debian/install/dolphin_interface.py:69
+msgid "No intact pre-9259fa5 Dolphin interface backup found. No interface was guessed or changed. Use uninstall.sh --list and --interface-backup ID, or recover your original Dolphin state first."
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:322 common/local/share/hyprixe/network/ui.py:450
+msgid "No networks available."
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:339
+msgid "No saved Wi-Fi profiles."
+msgstr ""
+
+#: common/sddm/themes/hyprixe-frosted/Main.qml:234
+msgid "No sessions found. Check the SDDM session installation."
+msgstr ""
+
+#: profiles/debian/install/sddm_theme.py:615
+msgid "No unrestored SDDM backup found"
+msgstr ""
+
+#: profiles/debian/install/deploy.py:613
+msgid "No unrestored backup found"
+msgstr ""
+
+#: common/local/bin/hyprixe-display:651
+msgid "No usable display is available."
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:30
+msgid "Not managed by NetworkManager"
+msgstr ""
+
+#: profiles/debian/install/sddm_theme.py:596
+msgid "Only SDDM system installation/restoration requires sudo"
+msgstr ""
+
+#: profiles/debian/install/deploy.py:548
+msgid "Only deploy Dolphin-specific Kvantum paint, association and KDE color selection"
+msgstr ""
+
+#: profiles/debian/install/deploy.py:549
+msgid "Only deploy Waybar configuration, helper and Debian logo glyph"
+msgstr ""
+
+#: common/local/share/hyprixe/network/model.py:19
+msgid "Open"
+msgstr ""
+
+#: common/local/bin/hyprixe-display:932
+msgid "Open hyprixe-display inside a Hyprland session."
+msgstr ""
+
+#: common/local/bin/hyprixe-brightness-popup:441
+msgid "Open or close the Hyprixe brightness control."
+msgstr ""
+
+#: common/local/bin/hyprixe-network:19
+msgid "Open the Hyprixe network panel in the graphical user session."
+msgstr ""
+
+#: common/local/bin/hyprixe-session:94
+msgid "Open the Hyprixe session menu or run a confirmed session action."
+msgstr ""
+
+#: common/local/share/hyprixe/network/ip_transaction.py:50
+msgid "Open the editor on the interface where this profile is connected."
+msgstr ""
+
+#: profiles/debian/install/dolphin_interface.py:82
+msgid "Original Dolphin interface backup is corrupt: "
+msgstr ""
+
+#: profiles/debian/install/dolphin_interface.py:80
+msgid "Original interface uses a symlink; restore that saved link explicitly instead of guessing its contents"
+msgstr ""
+
+#: profiles/debian/install/interactive_shell.py:88
+msgid "Original login shell is no longer valid in /etc/shells"
+msgstr ""
+
+#: profiles/debian/install/sddm_theme.py:590
+msgid "PASS: installed SDDM theme, exact wallpaper, disabled InputMethod and UWSM session entry"
+msgstr ""
+
+#: common/local/bin/hyprixe-display:33
+msgid "PC screen only"
+msgstr ""
+
+#: profiles/debian/install/deploy.py:103
+#, python-brace-format
+msgid "Parent is a symlink or not a directory: {parent}"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:553 common/sddm/themes/hyprixe-frosted/Main.qml:214
+msgid "Password"
+msgstr ""
+
+#: profiles/debian/install/sddm_theme.py:172
+msgid "Path outside system root or containing traversal: "
+msgstr ""
+
+#: common/theme/engine.py:491
+#, python-brace-format
+msgid "Persistent theme state is invalid; preserve/repair {path}"
+msgstr ""
+
+#: profiles/debian/install/deploy.py:506
+#, python-brace-format
+msgid "Planned interactive shell for {account_username}: {account_before} -> {account_after}. Bash scripts remain Bash."
+msgstr ""
+
+#: common/sddm/themes/hyprixe-frosted/Main.qml:289
+msgid "Power"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ip_editor.py:35
+msgid "Prefix"
+msgstr ""
+
+#: profiles/debian/install/build-runtime.sh:47
+msgid "Preparing Waybar 0.12 with Lua workspace IPC, wlr/taskbar and safe backlight scrolling."
+msgstr ""
+
+#: common/config/hypr/waybar/configs/Frosted-Glass:78
+msgid "Presentation mode · automatic lock and sleep paused"
+msgstr ""
+
+#: profiles/debian/install/deploy.py:557
+msgid "Preserve changed Dolphin files/view metadata before restoring their originals"
+msgstr ""
+
+#: common/local/bin/hyprixe-display:578
+msgid "Previous display layout restored."
+msgstr ""
+
+#: common/config/hypr/lua/keybinds.lua:101
+msgid "Previous window on current workspace"
+msgstr ""
+
+#: profiles/debian/install/deploy.py:383
+#, python-brace-format
+msgid "Profile {profile}: {len_changes} files to change"
+msgstr ""
+
+#: profiles/debian/install/deploy.py:324
+msgid "RESTORE"
+msgstr ""
+
+#: profiles/debian/install/deploy.py:388
+msgid "RESTORE (backed up) Dolphin view metadata:"
+msgstr ""
+
+#: profiles/debian/install/deploy.py:319
+msgid "RESTORE login shell:"
+msgstr ""
+
+#: common/config/wlogout/layout:22
+msgid "Reboot"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:292
+msgid "Refresh networks"
+msgstr ""
+
+#: profiles/debian/install/sddm_theme.py:217
+#, python-brace-format
+msgid "Refusing SDDM target outside the allowed paths: {path}"
+msgstr ""
+
+#: common/theme/engine.py:650
+#, python-brace-format
+msgid "Refusing an unmanaged current-wallpaper: {path}"
+msgstr ""
+
+#: common/theme/engine.py:438
+#, python-brace-format
+msgid "Refusing an unowned theme cache: {path}"
+msgstr ""
+
+#: common/theme/engine.py:467 common/theme/engine.py:486 common/theme/engine.py:495
+#, python-brace-format
+msgid "Refusing to replace unowned state: {path}"
+msgstr ""
+
+#: common/theme/engine.py:440
+#, python-brace-format
+msgid "Refusing unowned theme cache entries: {path}"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:645
+msgid "Remove this profile from NetworkManager? This may interrupt an active connection."
+msgstr ""
+
+#: profiles/debian/install/interactive_shell.py:96
+msgid "Requested login shell is not valid in /etc/shells"
+msgstr ""
+
+#: profiles/debian/install/deploy.py:175
+msgid "Required Kitty configuration missing: .config/kitty/kitty.conf"
+msgstr ""
+
+#: profiles/debian/install/deploy.py:173
+#, python-brace-format
+msgid "Required Waybar file missing: {source}"
+msgstr ""
+
+#: common/local/bin/hyprixe-session:48 common/sddm/themes/hyprixe-frosted/Main.qml:305
+msgid "Restart"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:808
+msgid "Restore"
+msgstr ""
+
+#: profiles/debian/install/deploy.py:550
+msgid "Restore only interface changes introduced by 9259fa5 from an existing backup"
+msgstr ""
+
+#: common/local/bin/hyprixe-display:614
+msgid "Restore previous layout"
+msgstr ""
+
+#: profiles/debian/install/dolphin_interface.py:105
+msgid "Restoring only Dolphin interface files from:"
+msgstr ""
+
+#: common/config/hypr/scripts/RofiLauncher.sh:17
+#, python-brace-format
+msgid "Rofi launcher failed (exit {status})."
+msgstr ""
+
+#: common/config/hypr/waybar/scripts/temperature.py:62
+#, python-brace-format
+msgid "Root /: {percent}% used\n{used:.1f} / {total:.1f} GiB\nCPU temperature unavailable"
+msgstr ""
+
+#: common/theme/engine.py:421
+msgid "Runtime state cannot follow directory symlinks"
+msgstr ""
+
+#: common/theme/engine.py:418
+msgid "Runtime state must stay outside the Git checkout"
+msgstr ""
+
+#: common/theme/engine.py:416
+msgid "Runtime state must stay outside the Nix store"
+msgstr ""
+
+#: profiles/debian/install/deploy.py:303
+msgid "SAVE current Dolphin changes before restore:"
+msgstr ""
+
+#: profiles/debian/install/install.sh:168
+msgid "SDDM Frosted Glass installed with a separate system backup. SDDM was not restarted."
+msgstr ""
+
+#: profiles/debian/install/sddm_theme.py:358
+msgid "SDDM INSTALL (backed up)"
+msgstr ""
+
+#: profiles/debian/install/sddm_theme.py:468
+msgid "SDDM RESTORE"
+msgstr ""
+
+#: profiles/debian/install/sddm_theme.py:288
+msgid "SDDM [Wayland] SessionDir excludes the Debian UWSM session directory. Keep /usr/share/wayland-sessions available."
+msgstr ""
+
+#: profiles/debian/install/sddm_theme.py:455
+#, python-brace-format
+msgid "SDDM file changed since installation; save your edits first. Nothing restored: {path}"
+msgstr ""
+
+#: profiles/debian/install/sddm_theme.py:589
+msgid "SDDM installation validation failed"
+msgstr ""
+
+#: profiles/debian/install/deploy.py:494
+msgid "SDDM system backup linked to user transaction:"
+msgstr ""
+
+#: profiles/debian/install/sddm_theme.py:223
+#, python-brace-format
+msgid "SDDM target must be a regular file: {path}"
+msgstr ""
+
+#: profiles/debian/install/sddm_theme.py:322
+#, python-brace-format
+msgid "SDDM theme directory must be traversable by the greeter: {parent}"
+msgstr ""
+
+#: profiles/debian/install/sddm_theme.py:420
+#, python-brace-format
+msgid "SDDM theme installed. System backup: {backup}"
+msgstr ""
+
+#: profiles/debian/install/install.sh:169
+msgid "SDDM virtual keyboard disabled through [General] InputMethod=; the physical keyboard stays enabled."
+msgstr ""
+
+#: profiles/debian/install/sddm_theme.py:112
+msgid "SDDM with its Qt 6 greeter must already be installed. This installer does not replace your display manager."
+msgstr ""
+
+#: common/sddm/themes/hyprixe-frosted/Main.qml:251
+msgid "SESSION"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:561
+msgid "Save for future connections"
+msgstr ""
+
+#: common/config/hypr/lua/keybinds.lua:106
+msgid "Save full screenshot"
+msgstr ""
+
+#: common/config/hypr/lua/keybinds.lua:107
+msgid "Save screenshot of selected area"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:326
+msgid "Saved"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:326 common/local/share/hyprixe/network/ui.py:368
+msgid "Saved networks"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:844
+msgid "Saving profile…"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:450
+msgid "Scanning…"
+msgstr ""
+
+#: common/config/hypr/scripts/ScreenShot.sh:47
+msgid "Screenshot copied"
+msgstr ""
+
+#: common/config/hypr/scripts/ScreenShot.sh:43
+msgid "Screenshot failed: grim produced no image."
+msgstr ""
+
+#: common/config/hypr/scripts/ScreenShot.sh:37
+#, python-brace-format
+msgid "Screenshot in {seconds} second"
+msgid_plural "Screenshot in {seconds} seconds"
+msgstr[0] ""
+msgstr[1] ""
+
+#: common/config/hypr/scripts/ScreenShot.sh:69
+msgid "Screenshot saved"
+msgstr ""
+
+#: common/config/hypr/scripts/ScreenShot.sh:73
+msgid "Screenshot saved and copied"
+msgstr ""
+
+#: common/locale/surfaces.py:25
+msgid "Search clipboard"
+msgstr ""
+
+#: common/locale/surfaces.py:24
+msgid "Search windows…"
+msgstr ""
+
+#: common/locale/surfaces.py:23
+msgid "Search…"
+msgstr ""
+
+#: common/local/bin/hyprixe-display:36
+msgid "Second screen only"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ip_editor.py:44
+msgid "Secondary addresses are kept."
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:545
+msgid "Security type"
+msgstr ""
+
+#: common/config/hypr/scripts/SessionStartup.sh:12
+msgid "Select \"Hyprland (uwsm-managed)\" in SDDM, then log in again."
+msgstr ""
+
+#: common/theme/engine.py:258
+#, python-brace-format
+msgid "Semantic colours too close: {first}/{second}"
+msgstr ""
+
+#: common/theme/engine.py:228
+msgid "Semantic palette roles do not match Frosted Glass"
+msgstr ""
+
+#: common/config/hypr/waybar/configs/Frosted-Glass:122
+msgid "Session"
+msgstr ""
+
+#: common/local/bin/hyprixe-session:56
+msgid "Session confirmation failed: "
+msgstr ""
+
+#: common/config/hypr/waybar/configs/Frosted-Glass:143
+msgid "Show or hide the system tray"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:557 common/local/share/hyprixe/network/ui.py:586 common/local/share/hyprixe/network/ui.py:587 common/local/share/hyprixe/network/ui.py:593
+msgid "Show password"
+msgstr ""
+
+#: common/local/bin/hyprixe-display:34
+msgid "Show the same desktop on two displays"
+msgstr ""
+
+#: common/local/bin/hyprixe-session:48 common/sddm/themes/hyprixe-frosted/Main.qml:306
+msgid "Shut down"
+msgstr ""
+
+#: common/config/wlogout/layout:16
+msgid "Shutdown"
+msgstr ""
+
+#: common/sddm/themes/hyprixe-frosted/Main.qml:245
+msgid "Sign in"
+msgstr ""
+
+#: common/sddm/themes/hyprixe-frosted/Main.qml:38
+msgid "Sign-in failed. Check your password and try again."
+msgstr ""
+
+#: common/sddm/themes/hyprixe-frosted/Main.qml:245
+msgid "Signing in…"
+msgstr ""
+
+#: profiles/debian/install/wallust.py:31
+msgid "Staging directory required"
+msgstr ""
+
+#: common/theme/engine.py:254
+msgid "Surface hierarchy is not ordered"
+msgstr ""
+
+#: common/theme/engine.py:252
+#, python-brace-format
+msgid "Surface outside dark neutral range: {role}"
+msgstr ""
+
+#: common/theme/engine.py:719
+msgid "SwayNC: CSS reload failed"
+msgstr ""
+
+#: profiles/debian/install/sddm_theme.py:231
+#, python-brace-format
+msgid "Symlinked SDDM backup/state path: {parent}"
+msgstr ""
+
+#: profiles/debian/install/sddm_theme.py:157
+msgid "Symlinked system root: "
+msgstr ""
+
+#: profiles/debian/install/sddm_theme.py:194
+#, python-brace-format
+msgid "Symlinked/non-directory SDDM parent: {parent}"
+msgstr ""
+
+#: profiles/debian/install/sddm_theme.py:269
+msgid "Symlinked/non-regular SDDM configuration: "
+msgstr ""
+
+#: profiles/debian/install/sddm_theme.py:564
+msgid "System palette configuration mismatch"
+msgstr ""
+
+#: profiles/debian/install/sddm_theme.py:160
+msgid "System root must be a directory"
+msgstr ""
+
+#: profiles/debian/install/sddm_theme.py:155
+msgid "System root must be an absolute canonical path"
+msgstr ""
+
+#: profiles/debian/install/sddm_theme.py:561
+msgid "System snapshot checksum mismatch"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:565
+msgid "Temporary connection. The saved profile is preserved."
+msgstr ""
+
+#: common/local/bin/hyprixe-display:392
+msgid "The Hyprixe Rofi palette is missing."
+msgstr ""
+
+#: common/local/bin/hyprixe-display:935
+msgid "The Hyprland session socket is unavailable."
+msgstr ""
+
+#: common/local/share/hyprixe/network/model.py:105
+msgid "The SSID must contain between 1 and 32 bytes."
+msgstr ""
+
+#: common/local/share/hyprixe/network/backend.py:282
+msgid "The Wi-Fi scan failed. Try again."
+msgstr ""
+
+#: common/local/share/hyprixe/network/ip_transaction.py:130
+msgid "The active IP configuration does not match the preview."
+msgstr ""
+
+#: common/local/share/hyprixe/network/ip_transaction.py:154
+msgid "The active configuration has changed during the preview."
+msgstr ""
+
+#: common/local/share/hyprixe/network/ip_transaction.py:90
+msgid "The active connection changed. Reopen the editor."
+msgstr ""
+
+#: common/local/share/hyprixe/network/ip_transaction.py:174
+msgid "The checkpoint expired before confirmation."
+msgstr ""
+
+#: common/local/bin/hyprixe-display:493
+msgid "The connected displays changed."
+msgstr ""
+
+#: common/local/bin/hyprixe-display:593
+msgid "The connected displays changed. Open the menu again."
+msgstr ""
+
+#: common/local/share/hyprixe/network/ip_transaction.py:170
+msgid "The connection changed before the profile could be saved."
+msgstr ""
+
+#: common/local/bin/hyprixe-display:674
+msgid "The display layout changed. Open the menu again."
+msgstr ""
+
+#: common/local/bin/hyprixe-display:919
+msgid "The display projection service changed during startup."
+msgstr ""
+
+#: profiles/debian/install/interactive_shell.py:53
+msgid "The installed Nerd symbol font is not selected by fontconfig; check fc-cache/XDG_DATA_HOME"
+msgstr ""
+
+#: common/local/share/hyprixe/network/backend.py:289
+msgid "The interface is no longer available."
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:26
+msgid "The libnm library is unavailable."
+msgstr ""
+
+#: common/local/bin/hyprixe-display:508
+msgid "The mirror source is unavailable."
+msgstr ""
+
+#: common/local/share/hyprixe/network/backend.py:26
+msgid "The network did not provide an IP configuration. Check the router and try again."
+msgstr ""
+
+#: common/local/share/hyprixe/network/backend.py:28
+msgid "The network or Wi-Fi interface is no longer available."
+msgstr ""
+
+#: profiles/debian/install/interactive_shell.py:72
+msgid "The original shell must be valid and listed in /etc/shells to support restoration"
+msgstr ""
+
+#: profiles/debian/install/dolphin_interface.py:100
+msgid "The original view metadata belongs to different XDG paths"
+msgstr ""
+
+#: profiles/debian/install/install.sh:171
+msgid "The plain Hyprland entry does not provide the required UWSM session lifecycle. See INSTALL.md."
+msgstr ""
+
+#: profiles/debian/install/dolphin_interface.py:48
+msgid "The pre-9259fa5 Dolphin interface has already been restored; keeping the current interface."
+msgstr ""
+
+#: common/local/bin/hyprixe-display:906
+msgid "The previous display projection service is still registered."
+msgstr ""
+
+#: common/local/share/hyprixe/network/backend.py:297
+msgid "The profile has already been deleted."
+msgstr ""
+
+#: common/local/share/hyprixe/network/backend.py:318
+msgid "The profile no longer corresponds to that interface or network."
+msgstr ""
+
+#: common/local/share/hyprixe/network/ip_transaction.py:33
+msgid "The profile or interface changed. Reopen the editor."
+msgstr ""
+
+#: common/local/share/hyprixe/network/ip_transaction.py:108
+msgid "The profile, interface or checkpoint has changed."
+msgstr ""
+
+#: profiles/debian/install/interactive_shell.py:70
+msgid "The real Zsh executable must be executable and listed in /etc/shells"
+msgstr ""
+
+#: common/local/share/hyprixe/network/backend.py:271
+msgid "The scan was denied. Wait a few seconds and try again."
+msgstr ""
+
+#: common/local/share/hyprixe/network/backend.py:278
+msgid "The scan was interrupted."
+msgstr ""
+
+#: common/local/share/hyprixe/network/backend.py:333
+msgid "The type of security no longer corresponds to this access point."
+msgstr ""
+
+#: profiles/debian/install/sddm_theme.py:74
+msgid "Theme must not force a virtual keyboard: "
+msgstr ""
+
+#: common/local/share/hyprixe/network/ip_transaction.py:96
+msgid "These settings are incompatible with the active configuration."
+msgstr ""
+
+#: common/local/share/hyprixe/network/ip_transaction.py:42
+msgid "These settings are incompatible with the existing profile."
+msgstr ""
+
+#: profiles/debian/install/sddm_theme.py:433
+msgid "This SDDM backup belongs to another installing user"
+msgstr ""
+
+#: common/local/share/hyprixe/network/backend.py:306
+msgid "This Wi-Fi interface is no longer available."
+msgstr ""
+
+#: common/local/share/hyprixe/network/backend.py:258
+msgid "This Wi-Fi interface is not available."
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:476
+msgid "This Wi-Fi interface is not managed by NetworkManager."
+msgstr ""
+
+#: common/local/share/hyprixe/network/backend.py:310
+msgid "This access point is no longer available. Refresh the list."
+msgstr ""
+
+#: profiles/debian/install/deploy.py:247
+msgid "This backup has already been restored"
+msgstr ""
+
+#: common/local/bin/hyprixe-display:602
+msgid "This projection mode needs another connected display."
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:521
+msgid "This security type requires a profile configured in NetworkManager."
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:826
+msgid "Time expired. NetworkManager is restoring the previous settings."
+msgstr ""
+
+#: common/config/hypr/lua/keybinds.lua:42
+msgid "Toggle pseudotiling"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:274
+msgid "Try again"
+msgstr ""
+
+#: common/theme/engine.py:92
+msgid "Unable to preserve contrast"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:29
+msgid "Unavailable"
+msgstr ""
+
+#: profiles/debian/install/wallust.py:47
+msgid "Unexpected built Wallust version"
+msgstr ""
+
+#: profiles/debian/install/sddm_theme.py:547
+msgid "Unexpected system snapshot owner"
+msgstr ""
+
+#: profiles/debian/install/sddm_theme.py:543
+msgid "Unexpected system theme pointer"
+msgstr ""
+
+#: common/local/share/hyprixe/network/model.py:20
+msgid "Unknown security"
+msgstr ""
+
+#: common/theme/engine.py:282
+#, python-brace-format
+msgid "Unknown semantic template role: {role}"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:31
+msgid "Unknown state"
+msgstr ""
+
+#: common/theme/engine.py:284
+#, python-brace-format
+msgid "Unresolved template token: {name}"
+msgstr ""
+
+#: profiles/debian/install/sddm_theme.py:346
+msgid "Unsafe Hyprixe system state parent"
+msgstr ""
+
+#: profiles/debian/install/sddm_theme.py:238
+msgid "Unsafe SDDM backup/state owner: "
+msgstr ""
+
+#: profiles/debian/install/sddm_theme.py:551
+msgid "Unsafe system snapshot directory"
+msgstr ""
+
+#: profiles/debian/install/deploy.py:98
+#, python-brace-format
+msgid "Unsafe target: {path}"
+msgstr ""
+
+#: common/theme/engine.py:429
+msgid "Unsafe theme lock"
+msgstr ""
+
+#: profiles/debian/install/sddm_theme.py:557
+msgid "Unsafe/missing copied SDDM file: "
+msgstr ""
+
+#: profiles/debian/install/deploy.py:92
+#, python-brace-format
+msgid "Unsupported XDG path: {path}"
+msgstr ""
+
+#: common/local/bin/hyprixe-display:924
+msgid "Usage: hyprixe-display\nOpen the Hyprixe display projection menu."
+msgstr ""
+
+#: common/config/hypr/scripts/ScreenShot.sh:9 common/local/bin/hyprixe-display:928
+#, python-brace-format
+msgid "Usage: {command}"
+msgstr ""
+
+#: profiles/debian/install/install.sh:16
+#, python-brace-format
+msgid "Usage: {command}[native|vmware] [--no-packages] [--dry-run] [--waybar-only | --dolphin-only [--restore-dolphin-interface] [--interface-backup=ID]]"
+msgstr ""
+
+#: profiles/debian/install/deploy.py:608
+msgid "Use a backup ID from --list"
+msgstr ""
+
+#: profiles/debian/install/dolphin_interface.py:53
+msgid "Use a backup ID from uninstall.sh --list"
+msgstr ""
+
+#: common/local/bin/hyprixe-display:36
+msgid "Use a single external display"
+msgstr ""
+
+#: common/local/bin/hyprixe-display:35
+msgid "Use all displays as one desktop"
+msgstr ""
+
+#: profiles/debian/install/sddm_theme.py:425
+msgid "Use an SDDM backup ID from --list"
+msgstr ""
+
+#: common/local/bin/hyprixe-display:33
+msgid "Use the primary display only"
+msgstr ""
+
+#: common/sddm/themes/hyprixe-frosted/Main.qml:197
+msgid "User name"
+msgstr ""
+
+#: common/theme/engine.py:806 common/theme/engine.py:847
+msgid "WARNING: "
+msgstr ""
+
+#: common/theme/engine.py:731
+msgid "WARNING: Invalid theme state; restoring defaults without changing preferences."
+msgstr ""
+
+#: common/theme/engine.py:687
+msgid "WARNING: Login theme sync failed; session theme is active: "
+msgstr ""
+
+#: common/theme/engine.py:770
+msgid "WARNING: Selected wallpaper unavailable; using Frosted Glass wallpaper and preserving its saved path/preference."
+msgstr ""
+
+#: common/local/bin/hyprixe-display:729
+msgid "Waiting for a connected display."
+msgstr ""
+
+#: common/theme/engine.py:822
+msgid "Wallpaper changed during generation; retry"
+msgstr ""
+
+#: common/config/hypr/scripts/Wallpaper.sh:15
+msgid "Wallpaper deferred until UWSM graphical-session.target is active."
+msgstr ""
+
+#: common/theme/engine.py:387
+msgid "Wallpaper exceeds 100 megapixels"
+msgstr ""
+
+#: common/theme/engine.py:460
+msgid "Wallpaper hash has no associated path"
+msgstr ""
+
+#: common/theme/engine.py:383
+msgid "Wallpaper must be a regular image file"
+msgstr ""
+
+#: common/theme/engine.py:630
+#, python-brace-format
+msgid "Wallust extraction failed: {error}"
+msgstr ""
+
+#: common/theme/engine.py:180
+msgid "Wallust must return exactly 16 RGB colours"
+msgstr ""
+
+#: profiles/debian/install/wallust.py:39
+msgid "Wallust release SHA-256 mismatch"
+msgstr ""
+
+#: common/theme/engine.py:914
+msgid "Wallust version: "
+msgstr ""
+
+#: common/theme/engine.py:622
+#, python-brace-format
+msgid "Wallust {WALLUST_VERSION} required (found {version})"
+msgstr ""
+
+#: common/config/hypr/scripts/ClipboardWatcher.sh:68
+#, python-brace-format
+msgid "Watching the clipboard on display {display}."
+msgstr ""
+
+#: profiles/debian/install/install.sh:79
+msgid "Waybar files installed; restart waybar.service from the active UWSM session."
+msgstr ""
+
+#: common/config/hypr/scripts/WaybarStartup.sh:9
+msgid "Waybar requires an active UWSM graphical session. Select \"Hyprland (uwsm-managed)\" in SDDM."
+msgstr ""
+
+#: common/config/hypr/scripts/ClipboardWatcher.sh:74
+#, python-brace-format
+msgid "Wayland socket {display} is gone. Stopping."
+msgstr ""
+
+#: common/sddm/themes/hyprixe-frosted/Main.qml:166
+msgid "Welcome back"
+msgstr ""
+
+#: common/local/share/hyprixe/network/backend.py:24
+msgid "Wi-Fi authentication failed. Check the password and try again."
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:478
+msgid "Wi-Fi blocked by the hardware or system."
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:571
+msgid "Wi-Fi connection"
+msgstr ""
+
+#: common/local/share/hyprixe/network/backend.py:29
+msgid "Wi-Fi connection failed. Check the signal and try again."
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:300
+msgid "Wi-Fi interface"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:480
+msgid "Wi-Fi is off."
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:554
+msgid "Wi-Fi password"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:640
+msgid "Wi-Fi profile"
+msgstr ""
+
+#: common/config/hypr/scripts/WindowSwitcher.sh:41
+#, python-brace-format
+msgid "Window switcher: focus failed: {error}"
+msgstr ""
+
+#: common/config/hypr/scripts/WindowSwitcher.sh:13 common/config/hypr/scripts/WindowSwitcher.sh:9
+#, python-brace-format
+msgid "Window switcher: missing {item}"
+msgstr ""
+
+#: common/config/hypr/scripts/WindowSwitcher.sh:30
+#, python-brace-format
+msgid "Window switcher: rofi failed ({status})"
+msgstr ""
+
+#: common/config/hypr/scripts/WindowSwitcher.sh:18
+msgid "Windows"
+msgstr ""
+
+#: profiles/debian/install/install.sh:167
+msgid "Wlogout installed: SUPER + Backspace, SUPER + SHIFT + E and Waybar power share Lock | Logout | Shutdown | Reboot. Destructive actions require confirmation."
+msgstr ""
+
+#: common/config/hypr/lua/keybinds.lua:103 common/config/hypr/lua/keybinds.lua:32
+msgid "Wlogout session menu"
+msgstr ""
+
+#: common/theme/engine.py:414
+msgid "XDG paths must be absolute and canonical"
+msgstr ""
+
+#: profiles/debian/install/deploy.py:89
+#, python-brace-format
+msgid "XDG {name} must be an absolute subdirectory of HOME: {path}"
+msgstr ""
+
+#: common/local/bin/hyprixe-brightness-popup:128
+msgid "XDG_RUNTIME_DIR must be a private directory owned by that user."
+msgstr ""
+
+#: common/local/bin/hyprixe-brightness-popup:125
+msgid "XDG_RUNTIME_DIR must be an absolute directory."
+msgstr ""
+
+#: profiles/debian/install/deploy.py:531
+msgid "Zsh + Powerlevel10k validated. Reconnect your desktop session to refresh SHELL before opening Kitty."
+msgstr ""
+
+#: profiles/debian/install/interactive_shell.py:45
+msgid "Zsh startup failed; login shell unchanged. Check .zshenv/.zprofile/ZDOTDIR and plugins: "
+msgstr ""
+
+#: common/theme/engine.py:911
+#, python-brace-format
+msgid "active wallpaper: {path}"
+msgstr ""
+
+#: common/theme/engine.py:890
+msgid "apply requires exactly one image; other actions take no image"
+msgstr ""
+
+#: common/locale/surfaces.py:34
+msgid "apps"
+msgstr ""
+
+#: common/theme/engine.py:644
+#, python-brace-format
+msgid "awww could not apply wallpaper: {error}"
+msgstr ""
+
+#: common/config/hypr/scripts/Wallpaper.sh:47
+#, python-brace-format
+msgid "awww: outputs not ready after 5 seconds. Check {command}"
+msgstr ""
+
+#: common/config/hypr/scripts/Wallpaper.sh:50
+#, python-brace-format
+msgid "awww: outputs not ready after 5 seconds. See {log}"
+msgstr ""
+
+#: common/theme/engine.py:907
+#, python-brace-format
+msgid "cache reason: {reason}"
+msgstr ""
+
+#: common/theme/engine.py:901
+#, python-brace-format
+msgid "cache: {status}"
+msgstr ""
+
+#: profiles/debian/install/interactive_shell.py:105
+msgid "chsh did not set the requested login shell"
+msgstr ""
+
+#: common/theme/engine.py:899
+#, python-brace-format
+msgid "current wallpaper: {path}"
+msgstr ""
+
+#: common/theme/engine.py:908
+msgid "default"
+msgstr ""
+
+#: common/theme/engine.py:898
+msgid "disabled"
+msgstr ""
+
+#: common/theme/engine.py:908
+msgid "dynamic"
+msgstr ""
+
+#: common/theme/engine.py:898
+#, python-brace-format
+msgid "dynamic theming: {status}"
+msgstr ""
+
+#: common/theme/engine.py:898
+msgid "enabled"
+msgstr ""
+
+#: common/locale/surfaces.py:36
+msgid "files"
+msgstr ""
+
+#: common/theme/engine.py:552
+#, python-brace-format
+msgid "generation files, metadata or checksums are invalid; run {command}"
+msgstr ""
+
+#: common/theme/engine.py:548
+#, python-brace-format
+msgid "generation state fingerprint differs from persistent state; generation wallpaper: {path}; generation enabled: {generation}; persistent enabled: {persistent}; run {command}"
+msgstr ""
+
+#: common/local/bin/hyprixe-network:22
+msgid "hyprixe-network must be run by the session user."
+msgstr ""
+
+#: common/local/bin/hyprixe-network:37
+msgid "hyprixe-network: GTK 3 components or Hyprixe resources are unavailable."
+msgstr ""
+
+#: common/local/bin/hyprixe-network:41
+msgid "hyprixe-network: run this command inside the graphical session."
+msgstr ""
+
+#: common/local/bin/hyprixe-network:60
+msgid "hyprixe-network: the user session bus is unavailable."
+msgstr ""
+
+#: common/theme/engine.py:901 common/theme/engine.py:905
+msgid "invalid"
+msgstr ""
+
+#: common/theme/engine.py:913
+#, python-brace-format
+msgid "last generation: {date}"
+msgstr ""
+
+#: common/theme/engine.py:902 common/theme/engine.py:905
+msgid "missing"
+msgstr ""
+
+#: common/theme/engine.py:899 common/theme/engine.py:900
+msgid "none"
+msgstr ""
+
+#: common/local/bin/hyprixe-brightness-popup:442
+msgid "open or close the popup"
+msgstr ""
+
+#: common/theme/engine.py:912
+#, python-brace-format
+msgid "palette source: {source}"
+msgstr ""
+
+#: common/theme/engine.py:909
+#, python-brace-format
+msgid "palette: {palette}"
+msgstr ""
+
+#: common/locale/surfaces.py:35
+msgid "term"
+msgstr ""
+
+#: common/theme/engine.py:908
+msgid "unavailable"
+msgstr ""
+
+#: common/theme/engine.py:901 common/theme/engine.py:904
+msgid "valid"
+msgstr ""
+
+#: common/theme/engine.py:900
+#, python-brace-format
+msgid "wallpaper hash: {digest}"
+msgstr ""
+
+#: common/theme/engine.py:904
+#, python-brace-format
+msgid "wallpaper link: {status}"
+msgstr ""
+
+#: common/locale/surfaces.py:37
+msgid "windows"
+msgstr ""
+
+#: common/config/hypr/scripts/ClipboardWatcher.sh:77
+#, python-brace-format
+msgid "wl-paste exited ({status}). Restarting."
+msgstr ""
+
+#: common/local/bin/hyprixe-display:692
+#, python-brace-format
+msgid "{mode} is active."
+msgstr ""
+
+#: common/local/bin/hyprixe-display:407
+#, python-brace-format
+msgid "{seconds} second"
+msgid_plural "{seconds} seconds"
+msgstr[0] ""
+msgstr[1] ""

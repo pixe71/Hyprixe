@@ -42,6 +42,7 @@
           diffutils
           findutils
           gawk
+          gettext
           gitMinimal
           gnugrep
           gnused

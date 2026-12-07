@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
+# shellcheck source=/dev/null
+source "$(dirname "${BASH_SOURCE[0]}")/i18n.sh"
 : "${XDG_RUNTIME_DIR:?Run this script inside a Wayland session}"
 config="${XDG_CONFIG_HOME:-$HOME/.config}/hypr"
 # shellcheck source=/dev/null
@@ -10,7 +12,7 @@ if command -v uwsm >/dev/null && uwsm check is-active compositor-only; then
     # monitor.added can precede hyprland.start/finalization. The session unit
     # will apply the initial image after UWSM makes its graphical target ready.
     if ! systemctl --user is-active --quiet graphical-session.target; then
-        echo 'Wallpaper deferred until UWSM graphical-session.target is active.'
+        hx 'Wallpaper deferred until UWSM graphical-session.target is active.'
         exit 0
     fi
 fi
@@ -42,9 +44,10 @@ for ((attempt=0; attempt<50; attempt++)); do
 done
 if ! $ready; then
     if $managed; then
-        echo 'awww: outputs not ready after 5s; inspect journalctl --user -b -u hyprixe-awww.service -u hyprixe-wallpaper.service' >&2
+        hx 'awww: outputs not ready after 5 seconds. Check {command}' \
+            'command=journalctl --user -b -u hyprixe-awww.service -u hyprixe-wallpaper.service' >&2
     else
-        printf 'awww: outputs not ready after 5s; see %s/wallpaper.log\n' "$state" >&2
+        hx 'awww: outputs not ready after 5 seconds. See {log}' "log=$state/wallpaper.log" >&2
     fi
     exit 1
 fi

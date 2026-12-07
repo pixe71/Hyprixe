@@ -244,7 +244,9 @@ class DeploymentTests(unittest.TestCase):
         self.assertTrue(style.is_file())
         self.assertTrue((style.parent / 'style/Frosted-Glass.css').is_file())
         unit = (self.roots['config'] / 'systemd/user/waybar.service.d/hyprixe.conf').read_text()
-        self.assertIn(f'-c "{waybar}" -s "{style}"', unit)
+        helper = self.home / '.local/bin/hyprixe-i18n'
+        self.assertIn(f'ExecStart="{helper}" waybar "', unit)
+        self.assertIn(f'"{waybar}" "{style}"', unit)
         self.assertNotIn('@HYPR_CONFIG@', unit)
         for name, script in (('hyprixe-awww', 'WallpaperDaemon.sh'),
                              ('hyprixe-wallpaper', 'Wallpaper.sh'),

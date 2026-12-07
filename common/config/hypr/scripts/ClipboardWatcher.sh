@@ -18,6 +18,8 @@
 # never restarted for the rest of the session. This supervisor brings it back
 # and only gives up once the Wayland socket itself is gone (session ending).
 
+# shellcheck source=/dev/null
+source "$(dirname "${BASH_SOURCE[0]}")/i18n.sh"
 runtime="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
 exec 8>"$runtime/hyprixe-clipboard.lock"
 flock -n 8 || exit 0
@@ -28,7 +30,7 @@ log() {
 
 for dep in wl-paste cliphist; do
     if ! command -v "$dep" >/dev/null 2>&1; then
-        log "'$dep' is not installed; clipboard history is disabled."
+        log "$(hx 'Clipboard history is disabled because {command} is missing.' "command=$dep")"
         exit 1
     fi
 done
@@ -58,20 +60,20 @@ for _ in $(seq 1 200); do
     sleep 0.1
 done
 if [ -z "$wayland_display" ]; then
-    log "no Wayland socket in '$runtime'; clipboard history is disabled."
+    log "$(hx 'No Wayland socket in {path}. Clipboard history is disabled.' "path=$runtime")"
     exit 1
 fi
 export WAYLAND_DISPLAY="$wayland_display"
 
-log "watching the clipboard on display '$WAYLAND_DISPLAY'."
+log "$(hx 'Watching the clipboard on display {display}.' "display=$WAYLAND_DISPLAY")"
 
 while :; do
     wl-paste --watch cliphist store
     status=$?
     if ! resolve_wayland_socket >/dev/null; then
-        log "Wayland socket '$WAYLAND_DISPLAY' is gone; stopping."
+        log "$(hx 'Wayland socket {display} is gone. Stopping.' "display=$WAYLAND_DISPLAY")"
         exit 0
     fi
-    log "wl-paste exited ($status); restarting."
+    log "$(hx 'wl-paste exited ({status}). Restarting.' "status=$status")"
     sleep 1
 done

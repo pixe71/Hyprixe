@@ -10,5 +10,5 @@ button-windows {
     action: "";
 }
 entry {
-    placeholder: "Search windows...";
+    placeholder: "Search windows…";
 }

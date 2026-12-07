@@ -8,6 +8,7 @@ import sys as _sys
 _sys.path.insert(0, str(_Path(__file__).resolve().parents[3] / "scripts"))
 from source_layout import ROOT as REPOSITORY_ROOT, source_path, configure_imports, shell_bytes
 configure_imports()
+from hyprixe_i18n import _
 import argparse
 import configparser
 from datetime import datetime, timezone
@@ -24,6 +25,8 @@ import sys
 import uuid
 import pwd
 import subprocess
+import tempfile
+from catalogs import compile_greeter
 from deploy import atomic, digest, merge_ini
 
 REPO = REPOSITORY_ROOT
@@ -48,6 +51,11 @@ MANAGED_SETTINGS = {'Theme': {'Current': THEME, 'ThemeDir': '/usr/share/sddm/the
                     'General': {'InputMethod': ''}}
 
 
+def qt_lrelease():
+    system_tool = Path('/usr/lib/qt6/bin/lrelease')
+    return str(system_tool) if system_tool.is_file() else shutil.which('lrelease6')
+
+
 def virtual_keyboard_sources(theme):
     """Reject a theme-side panel or explicit request to show a virtual keyboard."""
     pattern = re.compile(r'QtQuick\.VirtualKeyboard|\b(?:InputPanel|VirtualKeyboard|InputPanelLoader)\b|Qt\.inputMethod\.show\s*\(')
@@ -63,13 +71,19 @@ def source_payload(repo=REPO):
     source = source_path(repo, 'sddm/themes') / THEME
     forced = virtual_keyboard_sources(source)
     if forced:
-        raise ValueError('Theme must not force a virtual keyboard: ' + ', '.join(forced))
+        raise ValueError(_('Theme must not force a virtual keyboard: ') + ', '.join(forced))
     result = {}
     for name in FILES:
         path = source / name
         if not path.is_file() or path.is_symlink():
-            raise ValueError(f'Missing or symlinked SDDM theme source: {path}')
+            raise ValueError(_('Missing or symlinked SDDM theme source: {path}').format(path=path))
         result[THEME_DIR + '/' + name] = path.read_bytes()
+    if tool := qt_lrelease():
+        with tempfile.TemporaryDirectory() as work:
+            output = Path(work)
+            compile_greeter(source / 'Main.qml', output, tool)
+            result.update({THEME_DIR + '/translations/' + path.name: path.read_bytes()
+                           for path in output.glob('*.qm')})
     result[THEME_DIR + '/theme.conf'] = result[THEME_DIR + '/theme.conf'].replace(b'dynamicPalette=', ('dynamicPalette=' + SYNC_PALETTE).encode())
     result[THEME_DIR + '/min_forest.jpg'] = (source_path(repo, 'wallpapers/min_forest.jpg')).read_bytes()
     result[SYNC_FILES[0]] = source_path(repo, 'sddm/sddm_sync.py').read_bytes()
@@ -95,7 +109,9 @@ def session_error(path):
 
 def prerequisites():
     if not shutil.which('sddm') or not shutil.which('sddm-greeter-qt6'):
-        raise ValueError('SDDM with its Qt 6 greeter must already be installed. This installer does not replace your display manager.')
+        raise ValueError(_('SDDM with its Qt 6 greeter must already be installed. This installer does not replace your display manager.'))
+    if not qt_lrelease():
+        raise ValueError(_('Install qt6-l10n-tools to build the Hyprixe SDDM translations.'))
     problem = session_error(Path(SESSION))
     if problem:
         raise ValueError(problem)
@@ -106,7 +122,7 @@ def prerequisites():
         if result.returncode or result.stdout.strip() != 'installed':
             missing.append(package)
     if missing:
-        raise ValueError('Missing SDDM Qt 6 dependencies: ' + ', '.join(missing))
+        raise ValueError(_('Missing SDDM Qt 6 dependencies: ') + ', '.join(missing))
 
 
 def neutralize_managed_keys(text):
@@ -136,24 +152,24 @@ class SystemRoot:
     def __init__(self, root):
         root = Path(root)
         if not root.is_absolute() or root.anchor != '/' or '..' in root.parts:
-            raise ValueError('System root must be an absolute canonical path')
+            raise ValueError(_('System root must be an absolute canonical path'))
         if root.is_symlink():
-            raise ValueError('Symlinked system root: ' + str(root))
+            raise ValueError(_('Symlinked system root: ') + str(root))
         self.root = root.resolve(strict=True)
         if not self.root.is_dir():
-            raise ValueError('System root must be a directory')
+            raise ValueError(_('System root must be a directory'))
         self.owner_uid = 0 if self.root == Path('/') else os.getuid()
 
     def path(self, absolute):
         virtual = Path(absolute)
         if not virtual.is_absolute() or virtual.anchor != '/' or '..' in virtual.parts:
-            raise ValueError('Expected an absolute system path without traversal')
+            raise ValueError(_('Expected an absolute system path without traversal'))
         return self.root.joinpath(*virtual.parts[1:])
 
     def relative(self, path):
         path = Path(path)
         if not path.is_absolute() or '..' in path.parts or not path.is_relative_to(self.root):
-            raise ValueError('Path outside system root or containing traversal: ' + str(path))
+            raise ValueError(_('Path outside system root or containing traversal: ') + str(path))
         return path.relative_to(self.root)
 
     def parents(self, path):
@@ -175,7 +191,7 @@ class SystemRoot:
         # Check from the anchor down, before following any child of a symlink.
         for parent in reversed(list(self.parents(path))):
             if parent.is_symlink() or (parent.exists() and not parent.is_dir()):
-                raise ValueError(f'Symlinked/non-directory SDDM parent: {parent}')
+                raise ValueError(_('Symlinked/non-directory SDDM parent: {parent}').format(parent=parent))
 
 
 class SystemTheme:
@@ -198,28 +214,28 @@ class SystemTheme:
             allowed = relative in ('etc/sddm.conf.d', THEME_DIR.lstrip('/'), 'usr/libexec',
                                   'usr/libexec/hyprixe', 'etc/hyprixe', 'etc/systemd', 'etc/systemd/system') or relative.startswith(THEME_DIR.lstrip('/') + '/')
         if not allowed:
-            raise ValueError(f'Refusing SDDM target outside the allowed paths: {path}')
+            raise ValueError(_('Refusing SDDM target outside the allowed paths: {path}').format(path=path))
         self.filesystem.guard_parents(path)
         for parent in self.filesystem.parents(path):
             if '/' + relative in (*SYNC_FILES, SYNC_USERS) and parent.exists():
                 self.filesystem.require_owner_and_mode(parent, 'Unsafe synchronization integration parent')
         if path.is_symlink() or (not directory and path.exists() and not path.is_file()):
-            raise ValueError(f'SDDM target must be a regular file: {path}')
+            raise ValueError(_('SDDM target must be a regular file: {path}').format(path=path))
 
     def guard_state(self, path):
         self.filesystem.relative(path)
         if not path.is_relative_to(self.path('/var/lib/hyprixe/sddm')):
-            raise ValueError('Invalid SDDM state path')
+            raise ValueError(_('Invalid SDDM state path'))
         for parent in (*reversed(list(self.filesystem.parents(path))), path):
             if parent.is_symlink():
-                raise ValueError(f'Symlinked SDDM backup/state path: {parent}')
+                raise ValueError(_('Symlinked SDDM backup/state path: {parent}').format(parent=parent))
             if parent.exists():
                 if not parent.is_dir() and (parent != path or not parent.is_file()):
-                    raise ValueError('Invalid SDDM backup/state object: ' + str(parent))
+                    raise ValueError(_('Invalid SDDM backup/state object: ') + str(parent))
                 if parent.is_dir():
                     self.filesystem.require_owner_and_mode(parent, 'Unsafe SDDM backup/state owner or permissions')
                 elif parent.stat().st_uid != self.filesystem.owner_uid:
-                    raise ValueError('Unsafe SDDM backup/state owner: ' + str(parent))
+                    raise ValueError(_('Unsafe SDDM backup/state owner: ') + str(parent))
                 # Saved files retain original modes for legacy backup support;
                 # their checked, private ancestors protect their contents.
 
@@ -250,7 +266,7 @@ class SystemTheme:
         for path in paths:
             self.filesystem.guard_parents(path)
             if path.is_symlink() or (path.exists() and not path.is_file()):
-                raise ValueError('Symlinked/non-regular SDDM configuration: ' + str(path))
+                raise ValueError(_('Symlinked/non-regular SDDM configuration: ') + str(path))
         return paths
 
     def configuration(self):
@@ -269,7 +285,7 @@ class SystemTheme:
     def payload(self):
         directories = self.configuration().get('Wayland', 'SessionDir', fallback='/usr/local/share/wayland-sessions,/usr/share/wayland-sessions')
         if '/usr/share/wayland-sessions' not in [item.strip().rstrip('/') for item in directories.split(',')]:
-            raise ValueError('SDDM [Wayland] SessionDir excludes the Debian UWSM session directory. Keep /usr/share/wayland-sessions available.')
+            raise ValueError(_('SDDM [Wayland] SessionDir excludes the Debian UWSM session directory. Keep /usr/share/wayland-sessions available.'))
         content = {self.path(name): data for name, data in source_payload(self.repo).items()}
         authorization = self.path(SYNC_USERS)
         self.guard(authorization)
@@ -279,7 +295,7 @@ class SystemTheme:
             users = json.loads(authorization.read_text())
             if (set(users) != {'format', 'uids'} or users['format'] != 1 or
                     not isinstance(users['uids'], list) or any(type(uid) is not int or uid <= 0 for uid in users['uids'])):
-                raise ValueError('Invalid SDDM sync authorization')
+                raise ValueError(_('Invalid SDDM sync authorization'))
         if self.actor_uid > 0:
             users['uids'] = sorted(set([*users['uids'], self.actor_uid]))
         content[authorization] = (json.dumps(users, indent=2) + '\n').encode()
@@ -303,7 +319,7 @@ class SystemTheme:
                     if parent == self.root:
                         continue
                     if parent.exists() and parent.stat().st_mode & 0o001 == 0:
-                        raise ValueError(f'SDDM theme directory must be traversable by the greeter: {parent}')
+                        raise ValueError(_('SDDM theme directory must be traversable by the greeter: {parent}').format(parent=parent))
         return content
 
     def socket_command(self, *arguments, check=True):
@@ -321,13 +337,13 @@ class SystemTheme:
                             '--home-dir', '/nonexistent', '--shell', '/usr/sbin/nologin', 'hyprixe-theme'], check=True)
             account = pwd.getpwnam('hyprixe-theme')
         if not 0 < account.pw_uid < 1000 or account.pw_dir != '/nonexistent' or account.pw_shell != '/usr/sbin/nologin':
-            raise ValueError('Existing hyprixe-theme account is not the dedicated non-login receiver')
+            raise ValueError(_('Existing hyprixe-theme account is not the dedicated non-login receiver'))
         # The public snapshot and private root backups have separate leaves.
         # An installer's restrictive umask must not hide both from the greeter.
         parent = self.path('/var/lib/hyprixe')
         self.guard_state(parent / 'sddm')
         if parent.exists() and (not parent.is_dir() or parent.stat().st_uid != 0 or parent.stat().st_mode & 0o022):
-            raise ValueError('Unsafe Hyprixe system state parent')
+            raise ValueError(_('Unsafe Hyprixe system state parent'))
         parent.mkdir(parents=True, exist_ok=True, mode=0o755)
         parent.chmod(0o755)
 
@@ -338,8 +354,8 @@ class SystemTheme:
                    ((path.is_relative_to(self.path(THEME_DIR)) or path in [self.path(p) for p in (*SYNC_FILES, SYNC_USERS)])
                     and stat.S_IMODE(path.stat().st_mode) != 0o644)]
         if dry:
-            for path, _ in changes:
-                print('SDDM INSTALL (backed up)', path)
+            for path, _content in changes:
+                print(_('SDDM INSTALL (backed up)'), path)
             return None
         if not changes:
             self.socket_command('daemon-reload')
@@ -389,9 +405,9 @@ class SystemTheme:
                 applied.append(entry)
                 save()
             if self.effective_theme() != (THEME, '/usr/share/sddm/themes'):
-                raise ValueError('A higher-priority SDDM setting prevents Hyprixe theme selection')
+                raise ValueError(_('A higher-priority SDDM setting prevents Hyprixe theme selection'))
             if self.configuration().get('General', 'InputMethod', fallback=None) != '':
-                raise ValueError('A higher-priority SDDM setting prevents InputMethod from being disabled')
+                raise ValueError(_('A higher-priority SDDM setting prevents InputMethod from being disabled'))
             self.socket_command('stop', 'hyprixe-sddm-sync.service', check=False)
             self.socket_command('daemon-reload')
             self.socket_command('enable', '--now', 'hyprixe-sddm-sync.socket')
@@ -401,20 +417,20 @@ class SystemTheme:
             self.restore(identifier)
             raise
         (backup / 'complete').touch()
-        print(f'SDDM theme installed. System backup: {backup}', file=sys.stderr)
+        print(_('SDDM theme installed. System backup: {backup}').format(backup=backup), file=sys.stderr)
         return identifier
 
     def read(self, identifier):
         if not re.fullmatch(r'\d{8}T\d{6}\.\d{6}Z-sddm-[0-9a-f]{8}', identifier):
-            raise ValueError('Use an SDDM backup ID from --list')
+            raise ValueError(_('Use an SDDM backup ID from --list'))
         backup = self.path(BACKUPS) / identifier
         self.guard_state(backup / 'manifest.json')
         manifest = json.loads((backup / 'manifest.json').read_text())
         if (manifest.get('format') != 1 or manifest.get('kind') != 'sddm' or
                 manifest.get('id') != identifier or manifest.get('root') != str(self.root)):
-            raise ValueError('Invalid SDDM backup manifest')
+            raise ValueError(_('Invalid SDDM backup manifest'))
         if self.actor_uid not in (0, manifest.get('actor_uid')):
-            raise ValueError('This SDDM backup belongs to another installing user')
+            raise ValueError(_('This SDDM backup belongs to another installing user'))
         return backup, manifest
 
     def list_backups(self):
@@ -422,7 +438,7 @@ class SystemTheme:
         for path in sorted(self.path(BACKUPS).glob('*'), reverse=True):
             if (path / 'manifest.json').is_file():
                 try:
-                    _, manifest = self.read(path.name)
+                    _backup, manifest = self.read(path.name)
                     result.append((path.name, manifest.get('restored', False)))
                 except ValueError:
                     continue
@@ -436,12 +452,12 @@ class SystemTheme:
             path = Path(entry['target'])
             self.guard(path)
             if digest(path) not in (entry['before'], entry['after']):
-                raise ValueError(f'SDDM file changed since installation; save your edits first. Nothing restored: {path}')
+                raise ValueError(_('SDDM file changed since installation; save your edits first. Nothing restored: {path}').format(path=path))
             if entry['backup'] is not None:
                 name = entry['backup']
                 self.guard_state(backup / 'files' / str(name))
                 if not str(name).isdigit() or digest(backup / 'files' / name) != entry['before']:
-                    raise ValueError(f'Missing/corrupt SDDM backup file: {name}')
+                    raise ValueError(_('Missing/corrupt SDDM backup file: {name}').format(name=name))
         for name in manifest['directories']:
             self.guard(Path(name), directory=True)
         if not dry and any(entry['target'] == str(self.path(SYNC_FILES[1])) for entry in manifest['files']):
@@ -449,7 +465,7 @@ class SystemTheme:
             self.socket_command('stop', 'hyprixe-sddm-sync.service', check=False)
         for entry in reversed(manifest['files']):
             path = Path(entry['target'])
-            print('SDDM RESTORE', path, file=sys.stderr)
+            print(_('SDDM RESTORE'), path, file=sys.stderr)
             if dry:
                 continue
             if entry['backup'] is None:
@@ -507,7 +523,7 @@ class SystemTheme:
             if (authorization.stat().st_uid != expected_uid or authorization.stat().st_mode & 0o022 or
                     set(users) != {'format', 'uids'} or users['format'] != 1 or
                     any(type(uid) is not int or uid <= 0 for uid in users['uids'])):
-                raise ValueError('Invalid root-owned SDDM sync authorization')
+                raise ValueError(_('Invalid root-owned SDDM sync authorization'))
         except (ValueError, OSError, KeyError, TypeError) as exc:
             failures.append('SDDM sync authorization: ' + str(exc))
         active = self.socket_command('is-active', 'hyprixe-sddm-sync.socket', check=False)
@@ -524,28 +540,28 @@ class SystemTheme:
             if not current.exists() and not current.is_symlink():
                 return []
             if not current.is_symlink() or not re.fullmatch('generations/[0-9a-f]{32}', os.readlink(current)):
-                raise ValueError('Unexpected system theme pointer')
+                raise ValueError(_('Unexpected system theme pointer'))
             generation = state / os.readlink(current)
             expected_uid = pwd.getpwnam('hyprixe-theme').pw_uid if self.root == Path('/') else state.stat().st_uid
             if current.lstat().st_uid != expected_uid:
-                raise ValueError('Unexpected system snapshot owner')
+                raise ValueError(_('Unexpected system snapshot owner'))
             for directory in (state, state / 'generations', generation):
                 if (directory.is_symlink() or stat.S_IMODE(directory.stat().st_mode) != 0o755 or
                         directory.stat().st_uid != expected_uid):
-                    raise ValueError('Unsafe system snapshot directory')
+                    raise ValueError(_('Unsafe system snapshot directory'))
             files = ('wallpaper.png', 'palette.json', 'Palette.qml', 'manifest.json')
             for name in files:
                 path = generation / name
                 if (path.is_symlink() or not path.is_file() or stat.S_IMODE(path.stat().st_mode) != 0o644 or
                         path.stat().st_uid != expected_uid):
-                    raise ValueError('Unsafe/missing copied SDDM file: ' + name)
+                    raise ValueError(_('Unsafe/missing copied SDDM file: ') + name)
             manifest = json.loads((generation / 'manifest.json').read_text())
             if (manifest['format'] != 1 or set(manifest['files']) != set(files) - {'manifest.json'} or
                     any(digest(generation / name) != expected for name, expected in manifest['files'].items())):
-                raise ValueError('System snapshot checksum mismatch')
+                raise ValueError(_('System snapshot checksum mismatch'))
             palette = palette_valid(json.loads((generation / 'palette.json').read_text()))
             if (generation / 'Palette.qml').read_bytes() != palette_qml(palette, (generation / 'wallpaper.png').as_uri()):
-                raise ValueError('System palette configuration mismatch')
+                raise ValueError(_('System palette configuration mismatch'))
             from PIL import Image
             with Image.open(generation / 'wallpaper.png') as image:
                 image.verify()
@@ -568,16 +584,16 @@ def main():
     if args.action == 'check':
         failures = theme.check_installed()
         for failure in failures:
-            print('FAIL:', failure)
+            print(_('FAIL:'), failure)
         if failures:
-            raise ValueError('SDDM installation validation failed')
-        print('PASS: installed SDDM theme, exact wallpaper, disabled InputMethod and UWSM session entry')
+            raise ValueError(_('SDDM installation validation failed'))
+        print(_('PASS: installed SDDM theme, exact wallpaper, disabled InputMethod and UWSM session entry'))
         return
     if args.action == 'install' and args.dry_run:
         theme.install(dry=True)
         return
     if os.geteuid() != 0:
-        raise ValueError('Only SDDM system installation/restoration requires sudo')
+        raise ValueError(_('Only SDDM system installation/restoration requires sudo'))
     state = theme.path('/var/lib/hyprixe/sddm')
     theme.guard_state(state / 'deployment.lock')
     theme.mkdir_state(state)
@@ -596,7 +612,7 @@ def main():
                 return
             identifier = args.backup or next((name for name, restored in available if not restored), None)
             if not identifier:
-                raise ValueError('No unrestored SDDM backup found')
+                raise ValueError(_('No unrestored SDDM backup found'))
             theme.restore(identifier, dry=args.dry_run)
 
 
@@ -604,5 +620,5 @@ if __name__ == '__main__':
     try:
         main()
     except (ValueError, OSError, KeyError, configparser.Error) as exc:
-        print('ERROR:', exc, file=sys.stderr)
+        print(_('ERROR:'), exc, file=sys.stderr)
         sys.exit(1)

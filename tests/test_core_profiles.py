@@ -6,6 +6,7 @@ import io
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -23,6 +24,7 @@ from run_tests import python_profile_groups, select
 from waybar_checks import validate_backlight
 import deploy
 import sddm_theme
+from catalogs import compiled
 
 FIXTURES = ROOT / 'tests/fixtures'
 PROJECTION_CONFIGS = (
@@ -32,6 +34,10 @@ PROJECTION_CONFIGS = (
 PROJECTION_COMMAND = '.local/bin/hyprixe-display'
 NETWORK_COMMAND = '.local/bin/hyprixe-network'
 NETWORK_RESOURCES = ('backend.py', 'model.py', 'ui.py', 'ip_config.py', 'ip_editor.py', 'ip_transaction.py')
+LOCALE_COMMAND = '.local/bin/hyprixe-i18n'
+LOCALE_MODULES = ('hyprixe_i18n.py', 'surfaces.py')
+LOCALE_SCRIPT = 'hypr/scripts/i18n.sh'
+WAYBAR_SERVICE = 'systemd/user/waybar.service.d/hyprixe.conf'
 
 
 class ShippingWallpaperSourceTests(unittest.TestCase):
@@ -244,9 +250,16 @@ class DebianEquivalenceTests(unittest.TestCase):
                    'hypr/rofi/themes/Frosted-Glass.rasi', 'hypr/rofi/wallust/colors-rofi.rasi',
                    'hypr/scripts/Wallpaper.sh', 'hypr/waybar/style/Frosted-Glass.css',
                    'kitty/kitty.conf', 'wlogout/style.css',
-                   'systemd/user/hyprixe-wallpaper.service')
+                   'systemd/user/hyprixe-wallpaper.service', WAYBAR_SERVICE,
+                   'hypr/scripts/RofiLauncher.sh', 'hypr/scripts/WindowSwitcher.sh',
+                   'hypr/scripts/WaybarStartup.sh', 'hypr/scripts/SessionStartup.sh',
+                   'hypr/scripts/ClipManager.sh', 'hypr/scripts/ClipboardWatcher.sh',
+                   'hypr/scripts/LockScreen.sh', 'hypr/scripts/ScreenShot.sh',
+                   'hypr/scripts/Polkit.sh', 'hypr/UserScripts/RofiCalc.sh',
+                   'hypr/rofi/config-windows.rasi', 'hypr/rofi/config-clipboard.rasi',
+                   'hypr/waybar/scripts/temperature.py')
         config_prefix = 'settings with spaces/' if custom else '.config/'
-        allowed = {config_prefix + name for name in changed}
+        allowed = {'.local/bin/hyprixe-session', *(config_prefix + name for name in changed)}
         self.assertFalse(set(expected) - set(actual), 'Missing historical destination')
         for name, record in expected.items():
             self.assertEqual(actual[name]['mode'], record['mode'], name)
@@ -264,8 +277,14 @@ class DebianEquivalenceTests(unittest.TestCase):
             if scope in ('full', 'runtime', 'waybar') else set()
         projection = {PROJECTION_COMMAND, *(config_prefix + name for name in PROJECTION_CONFIGS)} \
             if scope in ('full', 'runtime') else set()
+        localization = ({LOCALE_COMMAND, config_prefix + WAYBAR_SERVICE,
+                         *(data_prefix + 'hyprixe/locale/' + name for name in LOCALE_MODULES),
+                         *(data_prefix + 'hyprixe/locale/' + path.as_posix() for path, _data in compiled())}
+                        if scope in ('full', 'runtime', 'waybar') else set())
+        if scope in ('full', 'runtime'):
+            localization.add(config_prefix + LOCALE_SCRIPT)
         for name in set(actual) - set(expected):
-            self.assertTrue(name in projection or name in popup or name in network or name in wallpapers or name.startswith(data_prefix + 'hyprixe/theme/') or
+            self.assertTrue(name in localization or name in projection or name in popup or name in network or name in wallpapers or name.startswith(data_prefix + 'hyprixe/theme/') or
                             name in ('.local/bin/hyprixe-theme', '.local/bin/hyprixe-login-theme-sync',
                                      config_prefix + 'swaync/style.css', config_prefix + 'hypr/waybar/colors.css'),
                             'Unexpected runtime destination: ' + name)
@@ -309,6 +328,12 @@ class DebianEquivalenceTests(unittest.TestCase):
                             self.assertEqual(payload.get(target), (source.read_bytes(), mode), target)
                         else:
                             self.assertNotIn(target, payload)
+                    for relative, content in compiled():
+                        target = roots['data'] / 'hyprixe/locale' / relative
+                        if scope in ('full', 'runtime', 'waybar'):
+                            self.assertEqual(payload.get(target), (content, 0o644))
+                        else:
+                            self.assertNotIn(target, payload)
                     actual = {}
                     for target, (data, mode) in payload.items():
                         if target == roots['config'] / 'hypr/hyprland.lua':
@@ -316,6 +341,11 @@ class DebianEquivalenceTests(unittest.TestCase):
                             self.assertEqual(data.count(module), 1)
                             data = data.replace(module, b'')
                         if target == roots['config'] / 'hypr/lua/keybinds.lua':
+                            end = b'-- hyprctl\'s JSON'
+                            self.assertIn(b'local translations = {}\n', data)
+                            data = re.sub(rb'local translations = \{\}\n.*?(?=' + re.escape(end) + b')', b'',
+                                          data, count=1, flags=re.S)
+                            data = re.sub(rb'description = hx\(("[^"]+")\)', rb'description = \1', data)
                             bindings = (b'bind("SUPER + P", d.exec_cmd("hyprixe-display"), { description = "Display projection" })\n'
                                         b'bind("SUPER + SHIFT + P", w.pseudo(), { description = "Toggle pseudotiling" })')
                             network_binding = b'bind("SUPER + N", d.exec_cmd("hyprixe-network"), { description = "Network menu" })\n'
@@ -334,6 +364,14 @@ class DebianEquivalenceTests(unittest.TestCase):
                             bar['network']['on-click'] = 'nm-connection-editor'
                             del bar['backlight']
                             bar['modules-right'].remove('backlight')
+                            bar['idle_inhibitor']['tooltip-format-activated'] = 'Presentation mode — verrouillage / veille automatiques inhibés'
+                            bar['idle_inhibitor']['tooltip-format-deactivated'] = 'Idle enabled — verrouillage / veille automatiques actifs'
+                            bar['network']['tooltip-format-disconnected'] = 'Réseau hors ligne'
+                            bar['bluetooth']['tooltip-format-connected'] = 'Bluetooth: {num_connections} connecté(s)\n{device_enumerate}'
+                            bar['pulseaudio']['format-muted'] = ' Muet'
+                            bar['custom/traylauncher']['tooltip-format'] = 'Afficher / masquer le tray'
+                            bar['battery']['tooltip-format'] = 'Batterie: {capacity}% · {time}'
+                            bar['battery']['tooltip-format-charging'] = 'Charge: {capacity}% · {time}'
                             data = (json.dumps(bar, indent=2, ensure_ascii=False) + '\n').encode()
                         if target == roots['config'] / 'hypr/lua/rules.lua':
                             popup_rule = (b'hl.layer_rule({ name = "frosted-brightness-popup", match = { '
@@ -354,7 +392,7 @@ class DebianEquivalenceTests(unittest.TestCase):
                     self.assert_payload_contract(actual, expected, custom=xdg == 'custom', scope=scope)
         sddm = sddm_theme.source_payload()
         changed_sddm = {sddm_theme.THEME_DIR + '/' + name for name in
-                        ('Main.qml', 'theme.conf', 'components/GlassPane.qml',
+                        ('Main.qml', 'theme.conf', 'metadata.desktop', 'components/GlassPane.qml',
                          'components/GlassButton.qml', 'components/GlassComboBox.qml')}
         # Dynamic colours/image are intentional; all other v1.1 assets stay exact.
         self.assertEqual({name: hashlib.sha256(sddm[name]).hexdigest() for name in fixture['sddm'] if name not in changed_sddm},

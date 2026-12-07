@@ -5,6 +5,7 @@ import sys as _sys
 _sys.path.insert(0, str(_Path(__file__).resolve().parents[3] / "scripts"))
 from source_layout import ROOT as REPOSITORY_ROOT, source_path, configure_imports, shell_bytes
 configure_imports()
+from hyprixe_i18n import _
 import configparser
 import base64
 import errno
@@ -59,7 +60,7 @@ def restore_view_metadata(directory, value):
 def ensure_closed():
     if shutil.which('pgrep') and subprocess.run(['pgrep', '-u', str(os.getuid()), '-x', 'dolphin'],
                                                stdout=subprocess.DEVNULL, check=False).returncode == 0:
-        raise ValueError('Close all Dolphin windows/processes before updating its theme or restoring its interface; otherwise Dolphin may overwrite preferences on exit.')
+        raise ValueError(_('Close all Dolphin windows/processes before updating its theme or restoring its interface; otherwise Dolphin may overwrite preferences on exit.'))
 
 
 def remove_key(text, section, key):

@@ -5,6 +5,7 @@ import sys as _sys
 _sys.path.insert(0, str(_Path(__file__).resolve().parents[3] / "scripts"))
 from source_layout import ROOT as REPOSITORY_ROOT, source_path, configure_imports, shell_bytes, profile_metadata
 configure_imports()
+from hyprixe_i18n import _
 import os
 from pathlib import Path
 import pwd
@@ -41,7 +42,7 @@ def startup(home, roots):
     result = subprocess.run([shutil.which('zsh') or '/usr/bin/zsh', '-lic', PROBE], env=env,
                             cwd=home, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=30)
     if result.returncode or result.stdout.strip() != 'HYPRIXE_ZSH_OK' or result.stderr.strip():
-        raise ValueError('Zsh startup failed; login shell unchanged. Check .zshenv/.zprofile/ZDOTDIR and plugins: ' +
+        raise ValueError(_('Zsh startup failed; login shell unchanged. Check .zshenv/.zprofile/ZDOTDIR and plugins: ') +
                          (result.stderr or result.stdout or f'exit {result.returncode}').strip())
 
 
@@ -49,7 +50,7 @@ def font_ready():
     result = subprocess.run(['fc-match', '-f', '%{family}', 'Symbols Nerd Font Mono:charset=f306,f418,e73c'],
                             capture_output=True, text=True, timeout=15)
     if result.returncode or 'Symbols Nerd Font Mono' not in result.stdout.split(','):
-        raise ValueError('The installed Nerd symbol font is not selected by fontconfig; check fc-cache/XDG_DATA_HOME')
+        raise ValueError(_('The installed Nerd symbol font is not selected by fontconfig; check fc-cache/XDG_DATA_HOME'))
 
 
 def allowed_shell(path):
@@ -60,15 +61,15 @@ def allowed_shell(path):
 def plan(home):
     user = pwd.getpwuid(os.getuid())
     if user.pw_uid == 0 or Path(user.pw_dir).resolve() != home.resolve():
-        raise ValueError('Login-shell migration requires the invoking non-root account and its real HOME')
+        raise ValueError(_('Login-shell migration requires the invoking non-root account and its real HOME'))
     errors = dependencies()
     if errors:
         raise ValueError('; '.join(errors))
     binary = shutil.which('zsh')
     if not binary or not allowed_shell(str(Path(binary).resolve())):
-        raise ValueError('The real Zsh executable must be executable and listed in /etc/shells')
+        raise ValueError(_('The real Zsh executable must be executable and listed in /etc/shells'))
     if not allowed_shell(user.pw_shell):
-        raise ValueError('The original shell must be valid and listed in /etc/shells to support restoration')
+        raise ValueError(_('The original shell must be valid and listed in /etc/shells to support restoration'))
     new = str(Path(binary).resolve())
     if Path(user.pw_shell).resolve() == Path(new):
         new = user.pw_shell
@@ -80,11 +81,11 @@ def preflight(record, home):
     user = pwd.getpwuid(os.getuid())
     if (user.pw_uid == 0 or record['uid'] != user.pw_uid or record['username'] != user.pw_name
             or record['home'] != str(home) or Path(user.pw_dir).resolve() != home.resolve()):
-        raise ValueError('Login-shell backup belongs to a different account/HOME; nothing changed')
+        raise ValueError(_('Login-shell backup belongs to a different account/HOME; nothing changed'))
     if user.pw_shell not in (record['before'], record['after']):
-        raise ValueError('Login shell changed since installation; save that change before restore')
+        raise ValueError(_('Login shell changed since installation; save that change before restore'))
     if not allowed_shell(record['before']):
-        raise ValueError('Original login shell is no longer valid in /etc/shells')
+        raise ValueError(_('Original login shell is no longer valid in /etc/shells'))
     return user
 
 
@@ -92,13 +93,13 @@ def change(record, home, restore=False):
     user = preflight(record, home)
     target = record['before' if restore else 'after']
     if not allowed_shell(target):
-        raise ValueError('Requested login shell is not valid in /etc/shells')
+        raise ValueError(_('Requested login shell is not valid in /etc/shells'))
     if user.pw_shell == target:
         return
     binary = shutil.which('chsh', path='/usr/sbin:/usr/bin:/sbin:/bin')
     if not binary:
-        raise ValueError('Debian chsh is unavailable; login shell unchanged')
-    print(f'Changing login shell for {user.pw_name}: {user.pw_shell} -> {target}', flush=True)
+        raise ValueError(_('Debian chsh is unavailable; login shell unchanged'))
+    print(_('Changing login shell for {user_pw_name}: {user_pw_shell} -> {target}').format(user_pw_name=user.pw_name, user_pw_shell=user.pw_shell, target=target), flush=True)
     subprocess.run(['sudo', binary, '-s', target, user.pw_name], check=True)
     if pwd.getpwuid(user.pw_uid).pw_shell != target:
-        raise ValueError('chsh did not set the requested login shell')
+        raise ValueError(_('chsh did not set the requested login shell'))

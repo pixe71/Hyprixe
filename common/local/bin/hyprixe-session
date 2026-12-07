@@ -10,19 +10,28 @@ import subprocess
 import sys
 
 
+# Resolve shared catalogs in both profiles and in a source checkout.
+_locale_data = Path(os.environ.get('XDG_DATA_HOME') or Path.home() / '.local/share')
+sys.path.insert(0, os.environ.get('HYPRIXE_LOCALE_DIR') or str(_locale_data / 'hyprixe/locale'))
+sys.path.extend(str(parent / 'locale') for parent in Path(__file__).resolve().parents
+                if (parent / 'locale/hyprixe_i18n.py').is_file())
+from hyprixe_i18n import _
+from surfaces import stable_config, wlogout_layout
+
+
 def margins(monitors):
     """Wlogout uses logical pixels. Let layer-shell choose the focused output."""
     if not isinstance(monitors, list) or not all(isinstance(m, dict) for m in monitors):
-        raise ValueError('Invalid Hyprland monitor response')
+        raise ValueError(_('Invalid Hyprland monitor response'))
     monitor = next((m for m in monitors if m.get('focused')), None)
     if monitor is None:
-        raise ValueError('No focused Hyprland output; launch from the active desktop')
+        raise ValueError(_('No focused Hyprland output; launch from the active desktop'))
     scale = float(monitor['scale'])
     width, height = float(monitor['width']), float(monitor['height'])
     if int(monitor.get('transform', 0)) % 2:
         width, height = height, width
     if not all(math.isfinite(n) and n > 0 for n in (scale, width, height)):
-        raise ValueError('Invalid output dimensions or scale')
+        raise ValueError(_('Invalid output dimensions or scale'))
     # A 70% wide, 26% high panel. No resolution or connector names are stored.
     return round(width / scale * .15), round(height / scale * .37)
 
@@ -33,17 +42,19 @@ def action(name, config):
     if name == 'logout':
         active = subprocess.run(['uwsm', 'check', 'is-active', 'compositor-only'], check=False)
         if active.returncode:
-            raise ValueError('Logout requires the Hyprland (uwsm-managed) session')
+            raise ValueError(_('Logout requires the Hyprland (uwsm-managed) session'))
     # Rofi is already a Hyprixe dependency. Cancel is selected; no shell eval.
+    confirm = _('Confirm')
+    titles = {'logout': _('Log out'), 'shutdown': _('Shut down'), 'reboot': _('Restart')}
     confirmation = subprocess.run(
         ['rofi', '-config', str(config / 'hypr/rofi/config.rasi'), '-dmenu', '-i',
-         '-p', name.capitalize(), '-selected-row', '0'],
-        input='Cancel\nConfirm\n', capture_output=True, text=True, check=False)
+         '-no-custom', '-p', titles[name], '-selected-row', '0'],
+        input=_('Cancel') + '\n' + confirm + '\n', capture_output=True, text=True, check=False)
     if confirmation.returncode == 1:
         return 0
     if confirmation.returncode:
-        raise ValueError('Session confirmation failed: ' + confirmation.stderr.strip())
-    if confirmation.stdout.strip() != 'Confirm':
+        raise ValueError(_('Session confirmation failed: ') + confirmation.stderr.strip())
+    if confirmation.stdout.strip() != confirm:
         return 0
     commands = {'logout': ['uwsm', 'stop'], 'shutdown': ['systemctl', 'poweroff'],
                 'reboot': ['systemctl', 'reboot']}
@@ -64,6 +75,9 @@ def menu(config):
         subprocess.run(['uwsm', 'check', 'is-active', 'compositor-only'], check=True)
         result = subprocess.run(['hyprctl', '-j', 'monitors'], capture_output=True, text=True, check=True)
         horizontal, vertical = margins(json.loads(result.stdout))
+        layout = config / 'wlogout/layout'
+        if layout.is_file():
+            layout = stable_config('\n'.join(wlogout_layout(layout.read_text(encoding='utf-8'))))
         # UWSM's named transient application service is removed on exit and
         # belongs to app-graphical.slice, so logout stops this menu as well.
         return subprocess.run([
@@ -72,19 +86,19 @@ def menu(config):
             '--column-spacing', '0', '--row-spacing', '0',
             '--margin-left', str(horizontal), '--margin-right', str(horizontal),
             '--margin-top', str(vertical), '--margin-bottom', str(vertical),
-            '--layout', str(config / 'wlogout/layout'), '--css', str(config / 'wlogout/style.css'),
+            '--layout', str(layout), '--css', str(config / 'wlogout/style.css'),
         ], check=False).returncode
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=_('Open the Hyprixe session menu or run a confirmed session action.'))
     parser.add_argument('action', nargs='?', default='menu', choices=('menu', 'lock', 'logout', 'shutdown', 'reboot'))
     args = parser.parse_args()
     config = Path(os.environ.get('XDG_CONFIG_HOME', Path.home() / '.config'))
     try:
         return menu(config) if args.action == 'menu' else action(args.action, config)
     except (OSError, ValueError, KeyError, subprocess.SubprocessError) as exc:
-        print('ERROR: Hyprixe session menu: ' + str(exc), file=sys.stderr)
+        print(_('ERROR: Hyprixe session menu: ') + str(exc), file=sys.stderr)
         return 1
 
 

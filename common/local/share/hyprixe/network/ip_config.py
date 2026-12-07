@@ -1,5 +1,7 @@
 """Editable IP fields and their translation to existing libnm profiles."""
 
+from hyprixe_i18n import _
+
 from dataclasses import dataclass, replace
 import ipaddress
 import re
@@ -37,7 +39,7 @@ def parse_address(value, family, field):
         if address.version != family or getattr(address, 'scope_id', None):
             raise ValueError
     except ValueError:
-        raise ValueError(f'IPv{family} · {field} : adresse invalide.') from None
+        raise ValueError(_('IPv{family} · {field}: invalid address.').format(family=family, field=field)) from None
     return str(address)
 
 
@@ -55,7 +57,7 @@ def parse_prefix(value, family):
                 return prefix
     except ValueError:
         pass
-    raise ValueError(f'IPv{family} · Masque ou préfixe invalide.')
+    raise ValueError(_('IPv{family} · Invalid netmask or prefix.').format(family=family))
 
 
 def parse_dns(text, family):
@@ -74,9 +76,9 @@ def family_from_form(family, original, method, address, prefix, gateway, dns, ig
         base = original if original.method == 'auto' else Family('auto')
         return replace(base, dns=servers, ignore_auto_dns=ignore_auto_dns)
     address, separator, inline_prefix = address.strip().partition('/')
-    primary = (parse_address(address, family, 'Adresse'), parse_prefix(inline_prefix if separator else prefix, family))
+    primary = (parse_address(address, family, _('Address')), parse_prefix(inline_prefix if separator else prefix, family))
     addresses = (primary, *original.addresses[1:]) if original.method == 'manual' else (primary,)
-    gateway = parse_address(gateway, family, 'Passerelle') if gateway.strip() else ''
+    gateway = parse_address(gateway, family, _('Gateway')) if gateway.strip() else ''
     return Family(method, addresses, gateway, servers, original.ignore_auto_dns if original.method == method else False)
 
 
@@ -130,7 +132,7 @@ def patch_connection(nm, connection, original, requested, *, autoconnect):
             setting.clear_dns()
             for server in after.dns:
                 if not setting.add_dns(server):
-                    raise ValueError('Un serveur DNS n’est pas reconnu par NetworkManager.')
+                    raise ValueError(_('A DNS server is not recognized by NetworkManager.'))
         if change_mode or before.ignore_auto_dns != after.ignore_auto_dns:
             setting.props.ignore_auto_dns = after.ignore_auto_dns
     if autoconnect and original.autoconnect != requested.autoconnect:

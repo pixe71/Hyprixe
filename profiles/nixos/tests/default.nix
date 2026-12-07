@@ -115,6 +115,10 @@ let
         cmp "${../../../common/sddm/themes/hyprixe-frosted}/$file" "$static/$file"
         cmp "$static/$file" "$dynamic/$file"
       done
+      for language in fr es de; do
+        test -s "$static/translations/$language.qm"
+        cmp "$static/translations/$language.qm" "$dynamic/translations/$language.qm"
+      done
       cmp "${../../../common/wallpapers/min_forest.jpg}" "$static/min_forest.jpg"
       grep -Fx 'dynamicPalette=' "$static/theme.conf"
       grep -Fx 'dynamicPalette=file:///var/lib/hyprixe/theme/current/Palette.qml' "$dynamic/theme.conf"
@@ -350,6 +354,18 @@ let
     done
     touch "$out"
   '';
+  localePackage = import ../packages/locale.nix { inherit pkgs; };
+  localization = pkgs.runCommand "hyprixe-localization" {
+    nativeBuildInputs = [ pkgs.python3 pkgs.gettext ];
+  } ''
+    cd ${../../..}
+    python3 -B scripts/i18n.py check
+    python3 -B -m unittest discover -s tests -p test_i18n.py
+    test "$(env LANGUAGE=fr_CA LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 ${lib.getExe localePackage} text Network)" = "Réseau"
+    test "$(env LANGUAGE=es_MX LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 ${lib.getExe localePackage} text Network)" = "Red"
+    test "$(env LANGUAGE=de_DE LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 ${lib.getExe localePackage} text Network)" = "Netzwerk"
+    touch "$out"
+  '';
   sessionFixture = {
     inherit pkgs username homeDirectory configDirectory rofi gtkPython;
     host = {
@@ -363,6 +379,7 @@ let
 in
 {
   checks = {
+    inherit localization;
     profile-disabled = profileDisabled;
     profile-enabled = profileEnabled;
     theme-engine = themeEngine;

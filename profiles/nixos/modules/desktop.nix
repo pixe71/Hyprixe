@@ -7,6 +7,7 @@
   uwsm,
   systemd,
   theme,
+  locale,
 }:
 
 let
@@ -19,6 +20,7 @@ let
     runtimeInputs = [ hyprland rofi systemd pkgs.libnotify ];
     text = ''
       export HYPRIXE_DISPLAY_STATIC_PALETTE=${lib.escapeShellArg "${theme.fallback}/rofi.rasi"}
+      export HYPRIXE_LOCALE_DIR=${locale}/share/hyprixe/locale
       exec ${python} ${../../../common/local/bin/hyprixe-display} "$@"
     '';
   };
@@ -31,6 +33,7 @@ let
     runtimeInputs = [ hyprland ];
     text = ''
       export HYPRIXE_NETWORK_RESOURCES=${../../../common/local/share/hyprixe/network}
+      export HYPRIXE_LOCALE_DIR=${locale}/share/hyprixe/locale
       exec ${networkPython} ${../../../common/local/bin/hyprixe-network} "$@"
     '';
   };
@@ -93,10 +96,10 @@ let
     for device in /sys/class/backlight/*; do
       if [[ -r "$device/max_brightness" ]] && read -r max < "$device/max_brightness" &&
           [[ "$max" =~ ^[0-9]*[1-9][0-9]*$ ]]; then
-        exec ${lib.getExe waybar} -c "$settings" -s "$style"
+        exec ${lib.getExe locale} waybar ${lib.getExe waybar} "$settings" "$style"
       fi
     done
-    exec ${lib.getExe waybar} -c "$settings-no-backlight" -s "$style"
+    exec ${lib.getExe locale} waybar ${lib.getExe waybar} "$settings-no-backlight" "$style"
   '';
   rofiConfig = pkgs.runCommand "hyprixe-rofi-config" { } ''
     render_rofi() {
@@ -127,7 +130,7 @@ let
   scripts = pkgs.runCommand "hyprixe-desktop-scripts" {
     nativeBuildInputs = [ pkgs.makeWrapper ];
   } ''
-    for script in LaunchApp LaunchTerminal RofiLauncher WindowSwitcher Wallpaper WallpaperDaemon; do
+    for script in LaunchApp LaunchTerminal RofiLauncher WindowSwitcher Wallpaper WallpaperDaemon i18n; do
       install -Dm755 "${hypr}/scripts/$script.sh" "$out/$script.sh"
     done
     patchShebangs --host "$out"
@@ -208,7 +211,7 @@ in
     "waybar.service" = renderUnit (lib.replaceStrings [
       "[Unit]\n"
       "ExecStart=\n"
-      ''-c "@HYPR_CONFIG@/waybar/configs/Frosted-Glass" -s "@HYPR_CONFIG@/waybar/style.css"''
+      ''"@HYPRIXE_I18N_EXEC@" waybar "@WAYBAR_EXEC@" "@HYPR_CONFIG@/waybar/configs/Frosted-Glass" "@HYPR_CONFIG@/waybar/style.css"''
     ] [
       ''
         [Unit]
@@ -218,7 +221,7 @@ in
         PartOf=graphical-session.target
       ''
       ""
-      ''"@HYPR_CONFIG@/waybar"''
+      ''"@WAYBAR_EXEC@" "@HYPR_CONFIG@/waybar"''
     ] (builtins.readFile (unit + "/waybar.service.d/hyprixe.conf")));
   };
 }

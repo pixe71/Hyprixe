@@ -1,6 +1,8 @@
 """CPU temperature from discovered Linux sensors, or root filesystem usage."""
 import html
 import json
+import os
+import sys
 from pathlib import Path
 import re
 import shutil
@@ -41,19 +43,27 @@ def temperature(sysfs=Path('/sys')):
     return max(valid, default=None)
 
 
+_locale_data = Path(os.environ.get('XDG_DATA_HOME') or Path.home() / '.local/share')
+sys.path.insert(0, os.environ.get('HYPRIXE_LOCALE_DIR') or str(_locale_data / 'hyprixe/locale'))
+sys.path.extend(str(parent / 'locale') for parent in Path(__file__).resolve().parents
+                if (parent / 'locale/hyprixe_i18n.py').is_file())
+from hyprixe_i18n import _
+
+
 def status(sysfs=Path('/sys'), disk_usage=shutil.disk_usage):
     measured = temperature(sysfs)
     if measured is not None:
         value, source = measured
-        return {'text': f'\uf2c9 {value:.0f}°C', 'tooltip': f'CPU: {value:.1f}°C\n{html.escape(source)}',
+        return {'text': f'\uf2c9 {value:.0f}°C', 'tooltip': _('CPU: {temperature:.1f}°C\n{source}').format(temperature=value, source=html.escape(source)),
                 'class': 'temperature', 'percentage': round(value)}
     try:
         total, used, free = disk_usage('/')
         percent = round(100 * used / total)
-        return {'text': f'\uf0a0 {percent}%', 'tooltip': f'Root /: {percent}% used\n{used / 2**30:.1f} / {total / 2**30:.1f} GiB\nCPU temperature unavailable',
+        return {'text': f'\uf0a0 {percent}%', 'tooltip': _('Root /: {percent}% used\n{used:.1f} / {total:.1f} GiB\nCPU temperature unavailable').format(
+                    percent=percent, used=used / 2**30, total=total / 2**30),
                 'class': 'storage', 'percentage': percent}
     except (OSError, ZeroDivisionError):
-        return {'text': '—', 'tooltip': 'CPU temperature and root storage unavailable', 'class': 'unavailable'}
+        return {'text': '—', 'tooltip': _('CPU temperature and root storage unavailable'), 'class': 'unavailable'}
 
 
 if __name__ == '__main__':

@@ -6,6 +6,7 @@
   hyprland,
   wallust,
   loginThemeSync,
+  locale,
 }:
 
 let
@@ -17,7 +18,7 @@ let
   resources = pkgs.runCommand "hyprixe-theme-resources" { } ''
     mkdir -p "$out/fallback"
     cp -r ${core}/. "$out/"
-    ${lib.getExe pkgs.python3} -B - "$out" <<'PY'
+    HYPRIXE_LOCALE_DIR=${locale}/share/hyprixe/locale ${lib.getExe pkgs.python3} -B - "$out" <<'PY'
     from pathlib import Path
     import sys
 
@@ -36,6 +37,7 @@ let
       wallust pkgs.awww hyprland pkgs.procps rofi pkgs.kitty pkgs.lua5_4 pkgs.swaynotificationcenter
     ]}:${lib.optionalString loginThemeSync "${client}/bin:"}"$PATH"
     export HYPRIXE_BUNDLED_WALLPAPER=${wallpaper}
+    export HYPRIXE_LOCALE_DIR=${locale}/share/hyprixe/locale
     export HYPRIXE_LOGIN_THEME_SYNC=${if loginThemeSync then "1" else "0"}
     ${lib.optionalString loginThemeSync ''
       if [[ "${"$"}{1:-}" == init ]]; then
@@ -46,6 +48,7 @@ let
   '';
   brightness = pkgs.writeShellScriptBin "hyprixe-brightness-popup" ''
     export PATH=${lib.makeBinPath [ hyprland ]}:"$PATH"
+    export HYPRIXE_LOCALE_DIR=${locale}/share/hyprixe/locale
     exec ${python} ${../../../common/local/bin/hyprixe-brightness-popup} "$@"
   '';
 in

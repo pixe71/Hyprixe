@@ -12,14 +12,17 @@
 
 # Deliberately not `set -e`: rofi exits non-zero for cancel/delete/wipe.
 set -uo pipefail
+# shellcheck source=/dev/null
+source "$(dirname "${BASH_SOURCE[0]}")/i18n.sh"
+mapfile -d '' -t translated < <(hx_rofi clipboard)
 
 # Variables
 config_dir="${XDG_CONFIG_HOME:-$HOME/.config}"
 rofi_theme="$config_dir/hypr/rofi/config-clipboard.rasi"
-msg='👀 **note**  CTRL DEL = cliphist del (entry)   or   ALT DEL - cliphist wipe (all)'
+msg=$(hx 'CTRL + Delete: remove entry · ALT + Delete: clear history')
 
 notify() {
-    command -v notify-send >/dev/null 2>&1 && notify-send -a Clipboard "$*"
+    command -v notify-send >/dev/null 2>&1 && notify-send -a "$(hx 'Clipboard')" "$*"
 }
 
 die() {
@@ -30,7 +33,7 @@ die() {
 
 # Fail loudly instead of opening an empty menu (or spinning on an unknown exit code)
 for dep in cliphist rofi wl-copy; do
-    command -v "$dep" >/dev/null 2>&1 || die "Clipboard manager: required command '$dep' is not installed."
+    command -v "$dep" >/dev/null 2>&1 || die "$(hx 'Clipboard manager: required command {command} is not installed.' "command=$dep")"
 done
 
 # Close a previous instance of THIS menu only; never kill unrelated rofi windows
@@ -60,10 +63,10 @@ copy_entry() {
     mime="$(entry_mime "$entry")"
     if [ -n "$mime" ]; then
         printf '%s' "$entry" | cliphist decode | wl-copy --type "$mime" ||
-            notify "Clipboard manager: failed to restore entry."
+            notify "$(hx 'Clipboard manager: failed to restore entry.')"
     else
         printf '%s' "$entry" | cliphist decode | wl-copy ||
-            notify "Clipboard manager: failed to restore entry."
+            notify "$(hx 'Clipboard manager: failed to restore entry.')"
     fi
 }
 
@@ -73,7 +76,7 @@ while true; do
             -no-custom \
             -kb-custom-1 "Control-Delete" \
             -kb-custom-2 "Alt-Delete" \
-            -config "$rofi_theme" \
+            -config "$rofi_theme" "${translated[@]}" \
             -mesg "$msg" < <(cliphist list)
     )
     rofi_status=$?
@@ -95,7 +98,7 @@ while true; do
             wl-copy --clear 2>/dev/null || true
             ;;
         *)
-            die "Clipboard manager: rofi exited unexpectedly ($rofi_status)."
+            die "$(hx 'Clipboard manager: rofi exited unexpectedly ({status}).' "status=$rofi_status")"
             ;;
     esac
 done

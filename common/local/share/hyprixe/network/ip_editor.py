@@ -1,5 +1,7 @@
 """GTK controls for editing the IP properties of a NetworkManager profile."""
 
+from hyprixe_i18n import _
+
 import ipaddress
 
 from gi.repository import Gtk
@@ -14,32 +16,32 @@ class FamilyEditor:
         self.widget.get_style_context().add_class('card')
         self.widget.attach(label(f'IPv{number}', 'section'), 0, 0, 2, 1)
         options = {
-            'auto': 'Automatique (DHCP)' if number == 4 else 'Automatique',
-            'manual': 'Manuel',
+            'auto': _('Automatic (DHCP)') if number == 4 else _('Automatic'),
+            'manual': _('Manual'),
         }
         if number == 6:
-            options['disabled'] = 'Désactivé'
+            options['disabled'] = _('Disabled')
         if original.method not in options:
-            options[original.method] = f'Mode existant ({original.method})'
+            options[original.method] = _('Existing mode ({method})').format(method=original.method)
         self.mode = Gtk.ComboBoxText(hexpand=True)
-        self.mode.get_accessible().set_name(f'Mode IPv{number}')
+        self.mode.get_accessible().set_name(_('IPv{number} mode').format(number=number))
         for key, title in options.items():
             self.mode.append(key, title)
         self.mode.set_active_id(original.method)
-        self.widget.attach(label('Mode'), 0, 1, 1, 1)
+        self.widget.attach(label(_('Mode')), 0, 1, 1, 1)
         self.widget.attach(self.mode, 1, 1, 1, 1)
         address, prefix = original.addresses[0] if original.addresses else ('', '')
-        self.address = self.field(2, 'Adresse', address, '192.0.2.10' if number == 4 else '2001:db8::10', label)
-        self.prefix = self.field(3, 'Masque / préfixe' if number == 4 else 'Préfixe',
-                                 str(prefix), '/24 ou 255.255.255.0' if number == 4 else '/64', label)
+        self.address = self.field(2, _('Address'), address, '192.0.2.10' if number == 4 else '2001:db8::10', label)
+        self.prefix = self.field(3, _('Netmask / prefix') if number == 4 else _('Prefix'),
+                                 str(prefix), _('/24 or 255.255.255.0') if number == 4 else '/64', label)
         self.hint = label(style='muted')
         self.widget.attach(self.hint, 1, 4, 1, 1)
-        self.gateway = self.field(5, 'Passerelle', original.gateway,
+        self.gateway = self.field(5, _('Gateway'), original.gateway,
                                   '192.0.2.1' if number == 4 else 'fe80::1', label)
-        self.dns = self.field(6, 'Serveurs DNS', ', '.join(original.dns), 'Adresses séparées par une virgule', label)
-        self.ignore = Gtk.CheckButton(label='Ignorer les DNS automatiques', active=original.ignore_auto_dns)
+        self.dns = self.field(6, _('DNS servers'), ', '.join(original.dns), _('Comma-separated addresses'), label)
+        self.ignore = Gtk.CheckButton(label=_('Ignore automatic DNS'), active=original.ignore_auto_dns)
         self.widget.attach(self.ignore, 0, 7, 2, 1)
-        self.extra = label('Les adresses secondaires sont conservées.', 'muted', wrap=True)
+        self.extra = label(_('Secondary addresses are kept.'), 'muted', wrap=True)
         self.widget.attach(self.extra, 0, 8, 2, 1)
         self.mode.connect('changed', lambda *_: self.refresh())
         self.prefix[1].connect('changed', lambda *_: self.refresh())
@@ -104,7 +106,7 @@ class IPEditor:
         self.profile = profile
         self.ipv4 = FamilyEditor(4, profile.settings.ipv4, label)
         self.ipv6 = FamilyEditor(6, profile.settings.ipv6, label)
-        self.autoconnect = Gtk.CheckButton(label='Connexion automatique', active=profile.settings.autoconnect)
+        self.autoconnect = Gtk.CheckButton(label=_('Connect automatically'), active=profile.settings.autoconnect)
         fields = vertical()
         fields.pack_start(self.ipv4.widget, False, False, 0)
         fields.pack_start(self.ipv6.widget, False, False, 0)
@@ -112,8 +114,8 @@ class IPEditor:
         body.pack_start(scroll(fields, maximum=408), False, False, 0)
         body.pack_start(self.autoconnect, False, False, 0)
         footer = Gtk.Box(spacing=6)
-        footer.pack_start(button('Annuler', cancel), True, True, 0)
-        footer.pack_start(button('Appliquer', apply, style='primary'), True, True, 0)
+        footer.pack_start(button(_('Cancel'), cancel), True, True, 0)
+        footer.pack_start(button(_('Apply'), apply, style='primary'), True, True, 0)
         body.pack_start(footer, False, False, 0)
         body.show_all()
         self.ipv4.refresh()

@@ -1,5 +1,7 @@
 """Network and palette values shared by the GTK view and NetworkManager backend."""
 
+from hyprixe_i18n import _
+
 from dataclasses import dataclass
 import hashlib
 import json
@@ -14,8 +16,8 @@ OPEN, WPA2, WPA3, TRANSITION, OWE, ENTERPRISE, WEP, UNKNOWN = (
     'open', 'wpa-psk', 'sae', 'transition', 'owe', 'enterprise', 'wep', 'unknown',
 )
 SECURITY_LABELS = {
-    OPEN: 'Ouvert', WPA2: 'WPA / WPA2', WPA3: 'WPA3', TRANSITION: 'WPA2 / WPA3',
-    OWE: 'OWE', ENTERPRISE: 'Entreprise (802.1X)', WEP: 'WEP', UNKNOWN: 'Sécurité inconnue',
+    OPEN: _('Open'), WPA2: 'WPA / WPA2', WPA3: 'WPA3', TRANSITION: 'WPA2 / WPA3',
+    OWE: 'OWE', ENTERPRISE: _('Enterprise (802.1X)'), WEP: 'WEP', UNKNOWN: _('Unknown security'),
 }
 PERSONAL = (WPA2, WPA3, TRANSITION)
 SUPPORTED = (OPEN, OWE, *PERSONAL)
@@ -92,7 +94,7 @@ class State:
 
 def ssid_label(ssid):
     if not ssid:
-        return 'Réseau masqué'
+        return _('Hidden network')
     text = ssid.decode('utf-8', 'replace')
     return ''.join('�' if unicodedata.category(char) in ('Cc', 'Cf') else char for char in text)
 
@@ -100,7 +102,7 @@ def ssid_label(ssid):
 def ssid_bytes(text):
     ssid = text.encode('utf-8')
     if not 1 <= len(ssid) <= 32 or b'\0' in ssid:
-        raise ValueError('Le SSID doit contenir entre 1 et 32 octets.')
+        raise ValueError(_('The SSID must contain between 1 and 32 bytes.'))
     return ssid
 
 

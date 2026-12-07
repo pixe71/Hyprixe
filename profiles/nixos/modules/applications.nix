@@ -8,6 +8,7 @@
   systemd,
   uwsm,
   rofi,
+  locale,
 }:
 
 let
@@ -40,13 +41,12 @@ let
   lockFallback = pkgs.writeText "hyprixe-hyprlock-fallback.conf" (
     renderLock (fallbackPath "hyprlock.conf") theme.defaultWallpaper
   );
-  lockCommand = ''uwsm app -- hyprlock -c "${"$"}{XDG_CONFIG_HOME:-$HOME/.config}/hypr/hyprlock.conf"'';
-  lockCommandWithFallback = ''
-    lock_config="${"$"}{XDG_CONFIG_HOME:-$HOME/.config}/hypr/hyprlock.conf"
+  lockConfig = ''config="${"$"}{XDG_CONFIG_HOME:-$HOME/.config}/hypr/hyprlock.conf"'';
+  lockConfigWithFallback = ''
+    ${lockConfig}
     if [[ ! -r ${shellArg (themePath "hyprlock.conf")} || ! -r ${shellArg theme.currentWallpaper} ]]; then
-      lock_config=${lockFallback}
+      config=${lockFallback}
     fi
-    ${uwsm} app -- ${lib.getExe pkgs.hyprlock} -c "$lock_config"
   '';
   clipboardConfig = ''rofi_theme="$config_dir/hypr/rofi/config-clipboard.rasi"'';
   clipboardConfigWithFallback = ''
@@ -60,12 +60,14 @@ let
   scripts = pkgs.runCommand "hyprixe-session-app-scripts" {
     nativeBuildInputs = [ pkgs.makeWrapper ];
   } ''
-    for script in LockScreen PowerMenu ClipboardWatcher ClipManager ScreenShot; do
+    for script in LockScreen PowerMenu ClipboardWatcher ClipManager ScreenShot i18n; do
       install -Dm755 "${hypr}/scripts/$script.sh" "$out/$script.sh"
     done
     patchShebangs --host "$out"
     substituteInPlace "$out/LockScreen.sh" \
-      --replace-fail ${shellArg lockCommand} ${shellArg lockCommandWithFallback}
+      --replace-fail ${shellArg lockConfig} ${shellArg lockConfigWithFallback} \
+      --replace-fail 'uwsm app -- hyprlock' '${uwsm} app -- ${lib.getExe pkgs.hyprlock}' \
+      --replace-fail 'hyprixe-i18n lock' '${lib.getExe locale} lock'
     wrapProgram "$out/LockScreen.sh" --prefix PATH : ${lib.makeBinPath [
       pkgs.util-linux pkgs.procps pkgs.coreutils
     ]}
@@ -129,7 +131,7 @@ let
     path = Path(sys.argv[1])
     compile(path.read_text(), str(path), "exec")
     PY
-      wrapProgram "$out/bin/hyprixe-session" --prefix PATH : ${lib.makeBinPath [
+    wrapProgram "$out/bin/hyprixe-session" --set HYPRIXE_LOCALE_DIR "${locale}/share/hyprixe/locale" --prefix PATH : ${lib.makeBinPath [
         systemd hyprland rofi wlogout
       ]} --prefix PATH : ${dirOf uwsm}
     '';
