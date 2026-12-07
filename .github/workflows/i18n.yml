@@ -1,0 +1,16 @@
+name: Translations
+on:
+  push:
+  pull_request:
+
+jobs:
+  catalogs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install GNU gettext
+        run: sudo apt-get update && sudo apt-get install -y gettext
+      - name: Check catalogs and locale fallback
+        run: |
+          python3 -B scripts/i18n.py check
+          python3 -B -m unittest discover -s tests -p test_i18n.py

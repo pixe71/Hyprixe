@@ -2,6 +2,20 @@
 local d, w = hl.dsp, hl.dsp.window
 local scripts = '"${XDG_CONFIG_HOME:-$HOME/.config}/hypr/scripts/'
 KOOLDOTS_BINDS = {}
+local translations = {}
+if io and io.popen then
+  local ok, pipe = pcall(io.popen, "hyprixe-i18n keybinds 2>/dev/null")
+  if ok and pipe then
+    for line in pipe:lines() do
+      local source, value = line:match("^([^\t]+)\t(.+)$")
+      if source then translations[source] = value end
+    end
+    pipe:close()
+  end
+end
+local function hx(message)
+  return translations[message] or message
+end
 -- hyprctl's JSON omits display_key/enabled for Lua binds (and code:N keys).
 -- Stable descriptions + the retained handles allow a real session audit.
 HYPRIXE_KEYBINDS_REVISION = 4
@@ -15,17 +29,17 @@ local function script(name, args)
   return d.exec_cmd(scripts .. name .. '"' .. (args and (" " .. args) or ""))
 end
 bind("SUPER + Return", script("LaunchTerminal.sh"), { description = "Kitty" })
-bind("SUPER + Backspace", d.exec_cmd("hyprixe-session"), { description = "Wlogout session menu" })
+bind("SUPER + Backspace", d.exec_cmd("hyprixe-session"), { description = hx("Wlogout session menu") })
 bind("SUPER + E", script("LaunchApp.sh", KOOLDOTS_DEFAULTS.files), { description = "Dolphin" })
 bind("SUPER + Space", script("RofiLauncher.sh"), { description = "Rofi" })
-bind("SUPER + Q", w.close(), { description = "Close window" })
+bind("SUPER + Q", w.close(), { description = hx("Close window") })
 bind("SUPER + L", script("LockScreen.sh"), { description = "Hyprlock" })
 bind("SUPER + F", w.fullscreen({ mode = "fullscreen" }))
 bind("SUPER + SHIFT + F", w.fullscreen({ mode = "maximized" }))
 bind("SUPER + V", w.float({ action = "toggle" }))
-bind("SUPER + P", d.exec_cmd("hyprixe-display"), { description = "Display projection" })
-bind("SUPER + N", d.exec_cmd("hyprixe-network"), { description = "Network menu" })
-bind("SUPER + SHIFT + P", w.pseudo(), { description = "Toggle pseudotiling" })
+bind("SUPER + P", d.exec_cmd("hyprixe-display"), { description = hx("Display projection") })
+bind("SUPER + N", d.exec_cmd("hyprixe-network"), { description = hx("Network menu") })
+bind("SUPER + SHIFT + P", w.pseudo(), { description = hx("Toggle pseudotiling") })
 bind("SUPER + J", d.layout("togglesplit"))
 -- Lua uses the drag/resize dispatchers; opts.mouse is a legacy flag that
 -- hl.bind does not read in 0.55.2/0.56.2. mouse=false in IPC is expected here.
@@ -83,14 +97,14 @@ local function cycle(next_window)
     hl.dispatch(d.focus({ window = selector }))
   end
 end
-bind("ALT + Tab", cycle(true), { description = "Next window on current workspace" })
-bind("ALT + SHIFT + Tab", cycle(false), { description = "Previous window on current workspace" })
-bind("ALT + F10", script("WindowSwitcher.sh"), { description = "All windows (Rofi)" })
-bind("SUPER + SHIFT + E", d.exec_cmd("hyprixe-session"), { description = "Wlogout session menu" })
+bind("ALT + Tab", cycle(true), { description = hx("Next window on current workspace") })
+bind("ALT + SHIFT + Tab", cycle(false), { description = hx("Previous window on current workspace") })
+bind("ALT + F10", script("WindowSwitcher.sh"), { description = hx("All windows (Rofi)") })
+bind("SUPER + SHIFT + E", d.exec_cmd("hyprixe-session"), { description = hx("Wlogout session menu") })
 bind("SUPER + CTRL + V", script("ClipManager.sh"))
-bind("SUPER + SHIFT + S", script("ScreenShot.sh", "--copy-area"), { description = "Copy screenshot of selected area" })
-bind("Print", script("ScreenShot.sh", "--save"), { description = "Save full screenshot" })
-bind("SHIFT + Print", script("ScreenShot.sh", "--save-area"), { description = "Save screenshot of selected area" })
+bind("SUPER + SHIFT + S", script("ScreenShot.sh", "--copy-area"), { description = hx("Copy screenshot of selected area") })
+bind("Print", script("ScreenShot.sh", "--save"), { description = hx("Save full screenshot") })
+bind("SHIFT + Print", script("ScreenShot.sh", "--save-area"), { description = hx("Save screenshot of selected area") })
 bind("SUPER + Print", script("ScreenShot.sh", "--now"))
 bind("SUPER + SHIFT + Print", script("ScreenShot.sh", "--area"))
 bind("XF86AudioRaiseVolume", d.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })

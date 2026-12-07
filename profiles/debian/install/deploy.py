@@ -10,6 +10,7 @@ import sys as _sys
 _sys.path.insert(0, str(_Path(__file__).resolve().parents[3] / "scripts"))
 from source_layout import ROOT as REPOSITORY_ROOT, source_path, configure_imports, shell_bytes, mapped_files
 configure_imports()
+from hyprixe_i18n import _
 import argparse
 import base64
 import configparser
@@ -28,8 +29,30 @@ import dolphin_config
 from wlogout_checks import validate as validate_wlogout
 import interactive_shell
 import shell_assets
+from catalogs import compiled
 
 REPO = REPOSITORY_ROOT
+
+
+def locale_payload(data):
+    root = data / 'hyprixe/locale'
+    files = {root / name: ((REPO / 'common/locale' / name).read_bytes(), 0o644)
+             for name in ('hyprixe_i18n.py', 'surfaces.py')}
+    files.update({root / relative: (content, 0o644) for relative, content in compiled()})
+    return files
+
+
+def waybar_service(home, hypr, runtime=None):
+    local = home / '.local/bin/waybar'
+    staged = runtime and (Path(runtime) / 'waybar').is_file()
+    waybar = local if staged or local.is_file() else shutil.which('waybar') or '/usr/bin/waybar'
+    relative = Path('systemd/user/waybar.service.d/hyprixe.conf')
+    text = (REPO / 'common/config' / relative).read_text(encoding='utf-8')
+    paths = {'@HYPR_CONFIG@': hypr, '@WAYBAR_EXEC@': waybar,
+             '@HYPRIXE_I18N_EXEC@': home / '.local/bin/hyprixe-i18n'}
+    for token, path in paths.items():
+        text = text.replace(token, str(path).replace('%', '%%').replace('\\', '\\\\').replace('"', '\\"'))
+    return relative, (text.encode(), 0o644)
 
 
 def digest(path):
@@ -56,30 +79,30 @@ def atomic(path, data, mode=0o600):
 def locations():
     home = Path(os.environ['HOME']).absolute()
     if home.is_symlink() or home.resolve() != home:
-        raise ValueError('HOME must be an absolute canonical path')
+        raise ValueError(_('HOME must be an absolute canonical path'))
     roots = {'config': Path(os.environ.get('XDG_CONFIG_HOME', home / '.config')),
              'cache': Path(os.environ.get('XDG_CACHE_HOME', home / '.cache')),
              'data': Path(os.environ.get('XDG_DATA_HOME', home / '.local/share')),
              'state': Path(os.environ.get('XDG_STATE_HOME', home / '.local/state'))}
     for name, path in roots.items():
         if not path.is_absolute() or (name != 'cache' and not path.is_relative_to(home)) or path == home:
-            raise ValueError(f'XDG {name} must be an absolute subdirectory of HOME: {path}')
+            raise ValueError(_('XDG {name} must be an absolute subdirectory of HOME: {path}').format(name=name, path=path))
         # Reject traversal in XDG overrides before normalisation.
         if '..' in path.parts or any(c in str(path) for c in '\n\r\0'):
-            raise ValueError(f'Unsupported XDG path: {path}')
+            raise ValueError(_('Unsupported XDG path: {path}').format(path=path))
     return home, roots
 
 
 def guard(path, home, parents_only=False):
     if not path.is_absolute() or not path.is_relative_to(home) or path == home or '..' in path.parts:
-        raise ValueError(f'Unsafe target: {path}')
+        raise ValueError(_('Unsafe target: {path}').format(path=path))
     for parent in path.parents:
         if parent == home:
             break
         if parent.is_symlink() or (parent.exists() and not parent.is_dir()):
-            raise ValueError(f'Parent is a symlink or not a directory: {parent}')
+            raise ValueError(_('Parent is a symlink or not a directory: {parent}').format(parent=parent))
     if not parents_only and path.exists() and path.is_dir():
-        raise ValueError(f'Expected a file, found a directory: {path}')
+        raise ValueError(_('Expected a file, found a directory: {path}').format(path=path))
 
 
 def merge_ini(old, updates):
@@ -131,24 +154,27 @@ def payload(roots, profile, runtime=None, dolphin_only=False, waybar_only=False,
         for name in ('HyprixeDebian.ttf', 'LICENSE.txt', 'README.md'):
             source = source_path(REPO, '.local/share/fonts/hyprixe') / name
             result[roots['data'] / 'fonts/hyprixe' / name] = (source.read_bytes(), 0o644)
-        for name in ('hyprixe-brightness-popup', 'hyprixe-network'):
+        for name in ('hyprixe-brightness-popup', 'hyprixe-network', 'hyprixe-i18n'):
             helper = '.local/bin/' + name
             result[home / helper] = (source_path(REPO, helper).read_bytes(), 0o755)
         for name in ('backend.py', 'model.py', 'ui.py', 'ip_config.py', 'ip_editor.py', 'ip_transaction.py'):
             resource = Path('hyprixe/network') / name
             source = source_path(REPO, '.local/share/' + resource.as_posix())
             result[roots['data'] / resource] = (source.read_bytes(), 0o644)
+        result.update(locale_payload(roots['data']))
+        relative, unit = waybar_service(home, roots['config'] / 'hypr')
+        result[roots['config'] / relative] = unit
         return result
     if dolphin_only:
         return dolphin_config.payload(REPO, roots, merge_ini)
     for relative in ('configs/Frosted-Glass', 'style.css', 'style/Frosted-Glass.css'):
         source = source_path(REPO, '.config/hypr/waybar') / relative
         if not source.is_file():
-            raise FileNotFoundError(f'Required Waybar file missing: {source}')
+            raise FileNotFoundError(_('Required Waybar file missing: {source}').format(source=source))
     if not (source_path(REPO, '.config/kitty/kitty.conf')).is_file():
-        raise FileNotFoundError('Required Kitty configuration missing: .config/kitty/kitty.conf')
+        raise FileNotFoundError(_('Required Kitty configuration missing: .config/kitty/kitty.conf'))
     validate_wlogout(source_path(REPO, '.config'))
-    result = {}
+    result = locale_payload(roots['data'])
     destinations = dict(roots, home=home)
     for source, namespace, relative in mapped_files(REPO):
         target = destinations[namespace] / relative
@@ -161,9 +187,6 @@ def payload(roots, profile, runtime=None, dolphin_only=False, waybar_only=False,
         result[target] = (data, mode)
     result.update(shell_assets.payload(home, roots['data'], runtime))
     hypr = roots['config'] / 'hypr'
-    local_waybar = home / '.local/bin/waybar'
-    staged_waybar = runtime and (Path(runtime) / 'waybar').is_file()
-    waybar = str(local_waybar if staged_waybar or local_waybar.is_file() else shutil.which('waybar') or '/usr/bin/waybar')
     for name in ('profile.lua', 'profile.env'):
         result[hypr / name] = (source_path(REPO, 'profiles/' + profile + '/' + name).read_bytes(), 0o644)
     # Render application paths once; session scripts themselves honour XDG variables.
@@ -176,8 +199,9 @@ def payload(roots, profile, runtime=None, dolphin_only=False, waybar_only=False,
             unit_path = str(hypr).replace('%', '%%').replace('\\', '\\\\').replace('"', '\\"')
             text = text.replace('@HYPR_CONFIG@', unit_path)
             text = text.replace('@HYPRIXE_THEME@', str(cache))
-            text = text.replace('@WAYBAR_EXEC@', waybar.replace('%', '%%').replace('\\', '\\\\').replace('"', '\\"'))
             result[target] = (text.encode(), mode)
+    relative, unit = waybar_service(home, hypr, runtime)
+    result[roots['config'] / relative] = unit
     # Set directory MIME default while preserving all other associations.
     result[roots['config'] / 'mimeapps.list'] = (b'', 0o644)
     merged = {
@@ -211,16 +235,16 @@ def payload(roots, profile, runtime=None, dolphin_only=False, waybar_only=False,
 def read_manifest(path):
     data = json.loads((path / 'manifest.json').read_text())
     if data.get('format') != 1 or data.get('id') != path.name:
-        raise ValueError(f'Invalid backup manifest: {path}')
+        raise ValueError(_('Invalid backup manifest: {path}').format(path=path))
     return data
 
 
 def restore(backup, home, dry=False, rollback=False, save_dolphin_changes=False):
     manifest = read_manifest(backup)
     if manifest.get('home') != str(home):
-        raise ValueError('Backup belongs to a different HOME')
+        raise ValueError(_('Backup belongs to a different HOME'))
     if manifest.get('restored'):
-        raise ValueError('This backup has already been restored')
+        raise ValueError(_('This backup has already been restored'))
     entries = manifest['files']
     conflicts, preserve, selective = [], [], {}
     color = manifest.get('dolphin_color_scheme')
@@ -247,26 +271,26 @@ def restore(backup, home, dry=False, rollback=False, save_dolphin_changes=False)
         if saved is not None:
             source = backup / 'files' / saved
             if Path(saved).name != saved or saved in ('.', '..') or digest(source) != entry['before']:
-                raise ValueError(f'Backup is missing or corrupt: {saved}')
+                raise ValueError(_('Backup is missing or corrupt: {saved}').format(saved=saved))
     view = manifest.get('dolphin_view_xattr')
     changed_view = None
     if view:
         directory = Path(view['path'])
         if str(directory / '.directory') not in dolphin_targets or view['name'] != dolphin_config.VIEW_XATTR:
-            raise ValueError('Invalid Dolphin view-metadata record')
+            raise ValueError(_('Invalid Dolphin view-metadata record'))
         guard(directory / '.metadata-path-check', home)
         if view['before'] is not None:
             base64.b64decode(view['before'], validate=True)
         current_view = dolphin_config.view_metadata(directory)
         if not current_view['supported'] and view['before'] is not None:
-            raise ValueError('Filesystem no longer supports the saved Dolphin view metadata')
+            raise ValueError(_('Filesystem no longer supports the saved Dolphin view metadata'))
         if current_view['value'] not in (view['before'], view.get('after', view['before'])):
             if save_dolphin_changes:
                 changed_view = {'path': str(directory), 'name': view['name'], 'value': current_view['value']}
             else:
                 conflicts.append(str(directory) + ' (' + view['name'] + ')')
     if conflicts:
-        raise ValueError('Files changed since installation; save your edits first. Nothing restored:\n' + '\n'.join(conflicts))
+        raise ValueError(_('Files changed since installation; save your edits first. Nothing restored:\n') + '\n'.join(conflicts))
     account = manifest.get('login_shell')
     if account:
         interactive_shell.preflight(account, home)
@@ -276,7 +300,7 @@ def restore(backup, home, dry=False, rollback=False, save_dolphin_changes=False)
         # resumable if a later user write fails or power is interrupted.
         system_theme('restore', '--backup', system_backup, '--dry-run')
     if preserve or changed_view:
-        print('SAVE current Dolphin changes before restore:', ', '.join(map(str, preserve)))
+        print(_('SAVE current Dolphin changes before restore:'), ', '.join(map(str, preserve)))
         if not dry:
             saved = backup / ('preserved-dolphin-' + uuid.uuid4().hex)
             saved.mkdir(mode=0o700)
@@ -288,16 +312,16 @@ def restore(backup, home, dry=False, rollback=False, save_dolphin_changes=False)
                     record['saved'] = str(i)
                 records.append(record)
             atomic(saved / 'manifest.json', (json.dumps({'files': records, 'view_xattr': changed_view}, indent=2) + '\n').encode())
-            print('Current Dolphin files/metadata preserved in:', saved)
+            print(_('Current Dolphin files/metadata preserved in:'), saved)
     if system_backup and not dry:
         system_theme('restore', '--backup', system_backup)
     if account:
-        print('RESTORE login shell:', account['before'])
+        print(_('RESTORE login shell:'), account['before'])
         if not dry:
             interactive_shell.change(account, home, restore=True)
     for entry in reversed(entries):
         target = Path(entry['target'])
-        print('RESTORE', target)
+        print(_('RESTORE'), target)
         if dry:
             continue
         if target in selective:
@@ -314,7 +338,7 @@ def restore(backup, home, dry=False, rollback=False, save_dolphin_changes=False)
         else:
             source = backup / 'files' / saved
             if not source.is_relative_to(backup / 'files') or '..' in Path(saved).parts:
-                raise ValueError('Invalid backup path')
+                raise ValueError(_('Invalid backup path'))
             if source.is_symlink():
                 target.unlink(missing_ok=True)
                 target.symlink_to(os.readlink(source))
@@ -356,16 +380,16 @@ def install(home, roots, profile, dry=False, runtime=None, dolphin_only=False,
         if before == after and (data is None or stat.S_IMODE(path.stat().st_mode) == mode):
             continue
         changes.append((path, data, mode))
-    print(f'Profile {profile}: {len(changes)} files to change')
+    print(_('Profile {profile}: {len_changes} files to change').format(profile=profile, len_changes=len(changes)))
     if dry:
-        for p, data, _ in changes:
+        for p, data, _mode in changes:
             print('REMOVE (backed up)' if data is None else 'INSTALL (backed up)', p)
         if view_xattr_after is not None and view_xattr_after['value'] != view_before:
-            print('RESTORE (backed up) Dolphin view metadata:', view_directory)
+            print(_('RESTORE (backed up) Dolphin view metadata:'), view_directory)
         return
     attribute_changed = view_xattr_after is not None and view_xattr_after['value'] != view_before
     if not changes and not attribute_changed:
-        print('Already up to date; no additional backup created.')
+        print(_('Already up to date; no additional backup created.'))
         return
     identifier = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ') + '-' + profile + ('-' + scope if scope else '-dolphin' if dolphin_only else '-waybar' if waybar_only else '')
     backup = roots['state'] / 'hyprixe/backups' / identifier
@@ -418,7 +442,7 @@ def install(home, roots, profile, dry=False, runtime=None, dolphin_only=False,
                 atomic(target, data, mode)
             applied.append(entry)
             save()
-            print('INSTALLED', target)
+            print(_('INSTALLED'), target)
         if view_xattr_after is not None:
             dolphin_config.restore_view_metadata(view_directory, view_xattr_after['value'])
     except BaseException:
@@ -428,7 +452,7 @@ def install(home, roots, profile, dry=False, runtime=None, dolphin_only=False,
         restore(backup, home, rollback=True)
         raise
     (backup / 'complete').touch()
-    print('Backup:', backup)
+    print(_('Backup:'), backup)
     return backup
 
 
@@ -467,7 +491,7 @@ def install_with_sddm(home, roots, profile, dry=False, runtime=None):
         manifest['sddm_backup'] = system_backup
         atomic(backup / 'manifest.json', (json.dumps(manifest, indent=2) + '\n').encode())
         (backup / 'complete').touch()
-        print('SDDM system backup linked to user transaction:', backup)
+        print(_('SDDM system backup linked to user transaction:'), backup)
         return backup
     except BaseException:
         if system_backup:
@@ -479,7 +503,7 @@ def install_with_sddm(home, roots, profile, dry=False, runtime=None):
 
 def install_with_shell(home, roots, profile, runtime=None, sddm=True):
     account = interactive_shell.plan(home)
-    print(f'Planned interactive shell for {account["username"]}: {account["before"]} -> {account["after"]}. Bash scripts remain Bash.')
+    print(_('Planned interactive shell for {account_username}: {account_before} -> {account_after}. Bash scripts remain Bash.').format(account_username=account["username"], account_before=account["before"], account_after=account["after"]))
     # All desktop/system installation and startup validation precede chsh.
     backup = (install_with_sddm if sddm else install)(home, roots, profile, runtime=runtime)
     try:
@@ -504,7 +528,7 @@ def install_with_shell(home, roots, profile, runtime=None, sddm=True):
             atomic(backup / 'manifest.json', (json.dumps(manifest, indent=2) + '\n').encode())
             interactive_shell.change(account, home)
             (backup / 'complete').touch()
-        print('Zsh + Powerlevel10k validated. Reconnect your desktop session to refresh SHELL before opening Kitty.')
+        print(_('Zsh + Powerlevel10k validated. Reconnect your desktop session to refresh SHELL before opening Kitty.'))
         return backup
     except BaseException:
         if backup:
@@ -518,24 +542,24 @@ def main():
     ins = sub.add_parser('install')
     ins.add_argument('--profile', choices=['native', 'vmware'], default='native')
     ins.add_argument('--dry-run', action='store_true')
-    ins.add_argument('--runtime', help='Internal: directory containing staged runtime binaries')
-    ins.add_argument('--sddm', action='store_true', help='Also deploy the system SDDM theme through sudo')
-    ins.add_argument('--interactive-shell', action='store_true', help='Internal: validate staged Zsh setup and migrate the invoking login shell last')
-    ins.add_argument('--dolphin-only', action='store_true', help='Only deploy Dolphin-specific Kvantum paint, association and KDE color selection')
-    ins.add_argument('--waybar-only', action='store_true', help='Only deploy Waybar configuration, helper and Debian logo glyph')
-    interface = sub.add_parser('restore-dolphin-interface', help='Restore only interface changes introduced by 9259fa5 from an existing backup')
+    ins.add_argument('--runtime', help=_('Internal: directory containing staged runtime binaries'))
+    ins.add_argument('--sddm', action='store_true', help=_('Also deploy the system SDDM theme through sudo'))
+    ins.add_argument('--interactive-shell', action='store_true', help=_('Internal: validate staged Zsh setup and migrate the invoking login shell last'))
+    ins.add_argument('--dolphin-only', action='store_true', help=_('Only deploy Dolphin-specific Kvantum paint, association and KDE color selection'))
+    ins.add_argument('--waybar-only', action='store_true', help=_('Only deploy Waybar configuration, helper and Debian logo glyph'))
+    interface = sub.add_parser('restore-dolphin-interface', help=_('Restore only interface changes introduced by 9259fa5 from an existing backup'))
     interface.add_argument('--backup')
     interface.add_argument('--dry-run', action='store_true')
     res = sub.add_parser('restore')
-    res.add_argument('--backup', help='Backup ID (default: most recent unrestored transaction)')
+    res.add_argument('--backup', help=_('Backup ID (default: most recent unrestored transaction)'))
     res.add_argument('--list', action='store_true')
     res.add_argument('--dry-run', action='store_true')
-    res.add_argument('--save-dolphin-changes', action='store_true', help='Preserve changed Dolphin files/view metadata before restoring their originals')
+    res.add_argument('--save-dolphin-changes', action='store_true', help=_('Preserve changed Dolphin files/view metadata before restoring their originals'))
     args = parser.parse_args()
     if args.action == 'install' and sum((args.dolphin_only, args.waybar_only, args.sddm)) > 1:
-        raise ValueError('Component-only installation cannot deploy another component or SDDM')
+        raise ValueError(_('Component-only installation cannot deploy another component or SDDM'))
     if args.action == 'install' and args.interactive_shell and (args.dolphin_only or args.waybar_only):
-        raise ValueError('Component-only installation must not change the login shell')
+        raise ValueError(_('Component-only installation must not change the login shell'))
     home, roots = locations()
     state = roots['state'] / 'hyprixe'
     guard(state / 'deployment.lock', home)
@@ -581,12 +605,12 @@ def main():
             available = [p for p in backups if not read_manifest(p).get('restored')]
             if args.backup:
                 if Path(args.backup).name != args.backup or args.backup in ('.', '..'):
-                    raise ValueError('Use a backup ID from --list')
+                    raise ValueError(_('Use a backup ID from --list'))
                 backup = state / 'backups' / args.backup
             elif available:
                 backup = available[0]
             else:
-                raise ValueError('No unrestored backup found')
+                raise ValueError(_('No unrestored backup found'))
             if not args.dry_run and any(Path(e['target']).name in ('dolphinrc', 'dolphinstaterc') for e in read_manifest(backup)['files']):
                 dolphin_config.ensure_closed()
             restore(backup, home, dry=args.dry_run, save_dolphin_changes=args.save_dolphin_changes)
@@ -596,5 +620,5 @@ if __name__ == '__main__':
     try:
         main()
     except (ValueError, OSError, KeyError, configparser.Error, subprocess.CalledProcessError) as exc:
-        print('ERROR:', exc, file=sys.stderr)
+        print(_('ERROR:'), exc, file=sys.stderr)
         sys.exit(1)

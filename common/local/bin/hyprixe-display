@@ -3,7 +3,7 @@
 
 from dataclasses import asdict, dataclass, replace
 from hashlib import sha256
-from html import escape
+from html import escape, unescape
 import json
 import math
 import os
@@ -17,15 +17,23 @@ import tempfile
 import time
 
 
+# Resolve shared catalogs in both profiles and in a source checkout.
+_locale_data = Path(os.environ.get('XDG_DATA_HOME') or Path.home() / '.local/share')
+sys.path.insert(0, os.environ.get('HYPRIXE_LOCALE_DIR') or str(_locale_data / 'hyprixe/locale'))
+sys.path.extend(str(parent / 'locale') for parent in Path(__file__).resolve().parents
+                if (parent / 'locale/hyprixe_i18n.py').is_file())
+from hyprixe_i18n import _, LOCALE_VARIABLES, ngettext
+
+
 CONFIRM_SECONDS = 15
 SCALE_ROUNDING_TOLERANCE = 0.0051
 # EDID physical dimensions can be rounded, especially on smaller panels.
 PANEL_ASPECT_TOLERANCE = 0.03
 MODES = {
-    'pc': ('PC screen only', 'Use the primary display only'),
-    'duplicate': ('Duplicate', 'Show the same desktop on two displays'),
-    'extend': ('Extend', 'Use all displays as one desktop'),
-    'second': ('Second screen only', 'Use a single external display'),
+    'pc': (_('PC screen only'), _('Use the primary display only')),
+    'duplicate': (_('Duplicate'), _('Show the same desktop on two displays')),
+    'extend': (_('Extend'), _('Use all displays as one desktop')),
+    'second': (_('Second screen only'), _('Use a single external display')),
 }
 PANEL = re.compile(r'^(eDP|LVDS|DSI|DPI)(?:-|$)', re.IGNORECASE)
 MODE = re.compile(r'(\d+)x(\d+)@(\d+(?:\.\d+)?)Hz')
@@ -105,7 +113,7 @@ class Output:
 
 def decode_outputs(raw):
     if not isinstance(raw, list):
-        raise DisplayError('Hyprland returned an invalid display list.')
+        raise DisplayError(_('Hyprland returned an invalid display list.'))
     names = {str(row['id']): row['name'] for row in raw}
     outputs = {}
     for row in raw:
@@ -300,19 +308,19 @@ class Hyprland:
     def command(self, *args):
         result = subprocess.run(['hyprctl', *args], capture_output=True, text=True, timeout=2)
         if result.returncode:
-            raise DisplayError((result.stderr or result.stdout).strip() or 'Cannot contact Hyprland.')
+            raise DisplayError((result.stderr or result.stdout).strip() or _('Cannot contact Hyprland.'))
         return result.stdout.strip()
 
     def ok(self, *args):
         reply = self.command(*args)
         if reply != 'ok':
-            raise DisplayError(reply or 'Empty Hyprland reply.')
+            raise DisplayError(reply or _('Empty Hyprland reply.'))
 
     def outputs(self):
         try:
             return decode_outputs(json.loads(self.command('-j', 'monitors', 'all')))
         except (ValueError, KeyError, TypeError) as error:
-            raise DisplayError('Cannot read the Hyprland monitor snapshot.') from error
+            raise DisplayError(_('Cannot read the Hyprland monitor snapshot.')) from error
 
     def apply(self, changes, outputs):
         rules = []
@@ -336,7 +344,7 @@ def notify(message, *, error=False):
         print(message, file=sys.stderr)
     try:
         subprocess.run(['notify-send', '-a', 'Hyprixe', '-i', 'video-display',
-                        'Display projection', message], timeout=2, check=False)
+                        _('Display projection'), message], timeout=2, check=False)
     except (OSError, subprocess.TimeoutExpired):
         pass
 
@@ -352,11 +360,22 @@ def mode_rows(outputs, active, icon_root):
     rows = []
     for key, (title, description) in MODES.items():
         if active == key:
-            title += '  ·  Active'
+            title += '  ·  ' + _('Active')
         if key == 'duplicate' and len(outputs) > 2:
-            description = 'Mirror two displays and turn off the others'
+            description = _('Mirror two displays and turn off the others')
         rows.append(row(title, description, icon_root / (key + '.svg')))
     return rows
+
+
+def menu_width(rows):
+    """Reserve enough space for translated titles and smaller descriptions."""
+    width = 390
+    for entry in rows:
+        title, _, detail = entry.split('\0', 1)[0].partition('&#10;')
+        title = unescape(title.removeprefix('<b>').removesuffix('</b>'))
+        detail = unescape(detail.removeprefix('<small>').removesuffix('</small>'))
+        width = max(width, 124 + (10 * len(title)), 124 + math.ceil(8.5 * len(detail)))
+    return min(width, 580)
 
 
 class Menu:
@@ -370,11 +389,13 @@ class Menu:
             data = xdg('XDG_DATA_HOME', '.local/share') / 'hyprixe/theme/fallback/rofi.rasi'
             palette = Path(os.environ.get('HYPRIXE_DISPLAY_STATIC_PALETTE', data))
         if not palette.is_file():
-            raise DisplayError('The Hyprixe Rofi palette is missing.')
+            raise DisplayError(_('The Hyprixe Rofi palette is missing.'))
         args = ['rofi', '-config', str(self.root / 'config-display.rasi'),
                 '-theme-str', '@import ' + json.dumps(str(palette), ensure_ascii=False),
                 '-dmenu', '-markup-rows', '-no-custom', '-format', 'i',
                 '-mesg', message, '-selected-row', str(selected), '-l', str(lines)]
+        if (width := menu_width(rows)) > 390:
+            args += ['-theme-str', f'window {{ width: calc(94% min {width}px); }}']
         if monitor is not None:
             args += ['-m', monitor]
         if icons:
@@ -383,7 +404,10 @@ class Menu:
             start, deadline = countdown
             # GLib and Python use the same monotonic clock on Linux.
             timing = f'{int(start * 1_000_000)}:{int(deadline * 1_000_000)}'
-            args += ['-sync', '-hyprixe-display-countdown', timing]
+            countdown_labels = [ngettext('{seconds} second', '{seconds} seconds', value).format(seconds=value)
+                                for value in range(CONFIRM_SECONDS + 1)]
+            args += ['-sync', '-hyprixe-display-countdown', timing,
+                     '-hyprixe-display-labels', '\x1f'.join(map(escape, countdown_labels))]
         self.process = subprocess.Popen(args, stdin=subprocess.PIPE, stdout=subprocess.PIPE)
         self.process.stdin.write(('\n'.join(rows) + '\n').encode())
         self.process.stdin.close()
@@ -443,7 +467,7 @@ class Session:
         except FileNotFoundError:
             pass
         except (ValueError, KeyError, TypeError, AttributeError) as error:
-            raise DisplayError('Cannot read the display recovery state.') from error
+            raise DisplayError(_('Cannot read the display recovery state.')) from error
 
     def record(self, pending, committed):
         # Write the rollback state before touching outputs. The next worker
@@ -466,22 +490,22 @@ class Session:
         while not self.stopped():
             outputs = self.hypr.outputs()
             if topology(outputs) != inventory:
-                raise DisplayError('The connected displays changed.')
+                raise DisplayError(_('The connected displays changed.'))
             if matches(settings, outputs) and (usable is None or any(
                     outputs[name].usable for name in usable)):
                 return outputs
             if time.monotonic() >= deadline:
                 break
             time.sleep(0.08)
-        raise DisplayError('Hyprland did not apply the requested display state.')
+        raise DisplayError(_('Hyprland did not apply the requested display state.'))
 
     def apply(self, desired, before):
         inventory = topology(before)
         sources = {name: setting for name, setting in desired.items() if setting.enabled and not setting.mirror}
         if not sources:
-            raise DisplayError('At least one independent display must stay enabled.')
+            raise DisplayError(_('At least one independent display must stay enabled.'))
         if any(s.mirror and s.mirror not in sources for s in desired.values()):
-            raise DisplayError('The mirror source is unavailable.')
+            raise DisplayError(_('The mirror source is unavailable.'))
 
         def stage(settings, outputs, require_usable=False):
             changes = {name: setting for name, setting in settings.items()
@@ -511,7 +535,7 @@ class Session:
     def recover(self):
         # Reload removes stale in-memory selectors for disconnected outputs.
         self.hypr.ok('reload')
-        for _ in range(8):
+        for _attempt in range(8):
             current = self.hypr.outputs()
             if any(o.usable for o in current.values()):
                 return current
@@ -525,7 +549,7 @@ class Session:
                 current = self.hypr.outputs()
         if not current:
             return current
-        raise DisplayError('No connected display could be re-enabled.')
+        raise DisplayError(_('No connected display could be re-enabled.'))
 
     def restore(self, snapshot):
         inventory, settings = snapshot
@@ -551,11 +575,11 @@ class Session:
             committed = None
         self.record(None, committed)
         if matches(snapshot[1], restored):
-            notify('Previous display layout restored.')
+            notify(_('Previous display layout restored.'))
         elif restored:
-            notify('A usable display layout was recovered after the change.')
+            notify(_('A usable display layout was recovered after the change.'))
         else:
-            notify('Host display rules restored. Waiting for a connected display.')
+            notify(_('Host display rules restored. Waiting for a connected display.'))
 
     def choose(self, rows, message, before, **kwargs):
         try:
@@ -566,7 +590,7 @@ class Session:
                     return answer if 0 <= answer < len(rows) else None
                 time.sleep(0.20)
                 if topology(self.hypr.outputs()) != topology(before):
-                    raise DisplayError('The connected displays changed. Open the menu again.')
+                    raise DisplayError(_('The connected displays changed. Open the menu again.'))
             return None
         finally:
             self.menu.close()
@@ -575,7 +599,7 @@ class Session:
         if len(names) == 1:
             return names[0]
         if not names:
-            raise DisplayError('This projection mode needs another connected display.')
+            raise DisplayError(_('This projection mode needs another connected display.'))
         choices = [row(name, ' '.join(outputs[name].description.split())) for name in names]
         answer = self.choose(choices, title, outputs, lines=min(5, len(choices)))
         return names[answer] if answer is not None else None
@@ -587,8 +611,8 @@ class Session:
         monitor = next((output.name for output in usable if output.focused), usable[0].name)
         expired = False
         try:
-            self.menu.start([row('Restore previous layout'), row('Keep changes')],
-                            'Keep this display layout?', lines=2, monitor=monitor,
+            self.menu.start([row(_('Restore previous layout')), row(_('Keep changes'))],
+                            _('Keep this display layout?'), lines=2, monitor=monitor,
                             countdown=(start, deadline))
             while not self.stopped():
                 if time.monotonic() >= deadline:
@@ -624,10 +648,10 @@ class Session:
     def open(self):
         before = self.hypr.outputs()
         if not before or not any(o.usable for o in before.values()):
-            raise DisplayError('No usable display is available.')
+            raise DisplayError(_('No usable display is available.'))
         active = current_mode(before, self.committed[0] if self.committed else None)
         answer = self.choose(mode_rows(before, active, self.menu.root / 'display-icons'),
-                             'Display projection', before, icons=True,
+                             _('Display projection'), before, icons=True,
                              selected=list(MODES).index(active) if active else 0)
         if answer is None:
             return
@@ -637,19 +661,19 @@ class Session:
         source = target = None
         if mode != 'extend':
             pool = external if mode == 'second' else panels or external
-            source = self.choose_output(pool, 'Choose the display to use', before)
+            source = self.choose_output(pool, _('Choose the display to use'), before)
             if source is None:
                 return
         if mode == 'duplicate':
             target = self.choose_output([name for name in external if name != source],
-                                        'Choose the display to mirror to', before)
+                                        _('Choose the display to mirror to'), before)
             if target is None:
                 return
         fresh = self.hypr.outputs()
         if topology(fresh) != topology(before) or not matches(layout(before), fresh):
-            raise DisplayError('The display layout changed. Open the menu again.')
+            raise DisplayError(_('The display layout changed. Open the menu again.'))
         if mode == 'extend' and len(fresh) < 2:
-            raise DisplayError('Extend needs at least two connected displays.')
+            raise DisplayError(_('Extend needs at least two connected displays.'))
         # Remember the last independent positions and timings even while an
         # output is parked or mirroring a different resolution.
         self.remember(fresh, (source, target) if mode == 'duplicate' else ())
@@ -657,7 +681,7 @@ class Session:
         if matches(desired, fresh):
             return
         if self.hypr.command('configerrors'):
-            raise DisplayError('Fix the existing Hyprland configuration errors before changing projection.')
+            raise DisplayError(_('Fix the existing Hyprland configuration errors before changing projection.'))
         self.record((topology(fresh), layout(fresh)), self.committed)
         confirmed = False
         try:
@@ -665,7 +689,7 @@ class Session:
             confirmed = self.confirm(desired, applied)
             if confirmed and not self.stopped():
                 self.record(None, (mode, topology(applied), layout(applied)))
-                notify(MODES[mode][0] + ' is active.')
+                notify(_('{mode} is active.').format(mode=MODES[mode][0]))
         finally:
             if self.pending_restore is not None:
                 # SIGTERM from the user manager may close Rofi first. Keep
@@ -701,8 +725,8 @@ class Session:
                     except FAILURES:
                         recovered = self.recover()
             self.record(None, None)
-            notify('Displays changed. Hyprland display rules were restored.' if recovered
-                   else 'Waiting for a connected display.')
+            notify(_('Displays changed. Hyprland display rules were restored.') if recovered
+                   else _('Waiting for a connected display.'))
         elif not matches(expected, current):
             if not any(o.usable for o in current.values()):
                 self.recover()
@@ -811,7 +835,7 @@ def worker_status(unit):
     if properties.get('LoadState') == 'not-found':
         return None
     if result.returncode or not {'LoadState', 'ActiveState', 'Description'} <= properties.keys():
-        raise DisplayError(result.stderr.strip() or 'Cannot check the display projection service.')
+        raise DisplayError(result.stderr.strip() or _('Cannot check the display projection service.'))
     return properties
 
 
@@ -827,7 +851,7 @@ def remove_orphan(endpoint):
         except (FileNotFoundError, ConnectionRefusedError):
             endpoint.unlink(missing_ok=True)
         else:
-            raise DisplayError('A display projection worker is still listening outside its service.')
+            raise DisplayError(_('A display projection worker is still listening outside its service.'))
 
 
 def start_worker(unit, script, digest, description):
@@ -838,7 +862,7 @@ def start_worker(unit, script, digest, description):
     for key in ('PATH', 'XDG_CONFIG_HOME', 'XDG_DATA_HOME', 'XDG_CACHE_HOME', 'XDG_RUNTIME_DIR',
                 'WAYLAND_DISPLAY', 'DISPLAY', 'HYPRLAND_INSTANCE_SIGNATURE',
                 'HYPRIXE_DISPLAY_STATIC_PALETTE', 'FONTCONFIG_FILE', 'FONTCONFIG_PATH',
-                'XDG_DATA_DIRS', 'XDG_CONFIG_DIRS', 'LANG', 'LC_ALL'):
+                'XDG_DATA_DIRS', 'XDG_CONFIG_DIRS', 'HYPRIXE_LOCALE_DIR', *LOCALE_VARIABLES):
         if key in os.environ:
             command.append(f'--setenv={key}={os.environ[key]}')
     return subprocess.run([*command, sys.executable, '-c', LOAD_WORKER, str(script), digest],
@@ -853,7 +877,7 @@ def request(endpoint, unit):
     # upgrade, so it cannot serialize the stop/collect/start sequence.
     with endpoint.with_suffix('.lock').open('ab') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        for _ in range(3):
+        for _attempt in range(3):
             digest = sha256(script.read_bytes()).hexdigest()
             description = 'Hyprixe display worker ' + digest
             status = worker_status(unit)
@@ -864,7 +888,7 @@ def request(endpoint, unit):
                         if send_open(endpoint):
                             return
                         if time.monotonic() >= deadline:
-                            raise DisplayError('Cannot reach the active display projection worker.')
+                            raise DisplayError(_('Cannot reach the active display projection worker.'))
                         time.sleep(0.05)
                         status = worker_status(unit)
                         if status and status['Description'] != description:
@@ -875,11 +899,11 @@ def request(endpoint, unit):
                                          capture_output=True, text=True, timeout=50)
                 status = worker_status(unit)
                 if stopped.returncode and status is not None:
-                    raise DisplayError(stopped.stderr.strip() or 'Cannot stop the previous display projection worker.')
+                    raise DisplayError(stopped.stderr.strip() or _('Cannot stop the previous display projection worker.'))
                 deadline = time.monotonic() + 3
                 while status is not None and status['ActiveState'] in ('inactive', 'failed'):
                     if time.monotonic() >= deadline:
-                        raise DisplayError('The previous display projection service is still registered.')
+                        raise DisplayError(_('The previous display projection service is still registered.'))
                     time.sleep(0.05)
                     status = worker_status(unit)
                 if status is not None:
@@ -891,24 +915,24 @@ def request(endpoint, unit):
             # A legacy launcher does not acquire our lock. If its start
             # raced ours, inspect that unit instead of using its socket.
             if worker_status(unit) is None and sha256(script.read_bytes()).hexdigest() == digest:
-                raise DisplayError(started.stderr.strip() or 'Cannot start the display projection service.')
-        raise DisplayError('The display projection service changed during startup.')
+                raise DisplayError(started.stderr.strip() or _('Cannot start the display projection service.'))
+        raise DisplayError(_('The display projection service changed during startup.'))
 
 
 def main():
     if sys.argv[1:] in (['--help'], ['-h']):
-        print('Usage: hyprixe-display\nOpen the Hyprixe display projection menu.')
+        print(_('Usage: hyprixe-display\nOpen the Hyprixe display projection menu.'))
         return 0
     try:
         if sys.argv[1:] not in ([], ['--worker']):
-            raise DisplayError('Usage: hyprixe-display')
+            raise DisplayError(_('Usage: {command}').format(command='hyprixe-display'))
         runtime = Path(os.environ.get('XDG_RUNTIME_DIR', ''))
         signature = os.environ.get('HYPRLAND_INSTANCE_SIGNATURE', '')
         if not runtime.is_absolute() or not re.fullmatch(r'[A-Za-z0-9_-]+', signature):
-            raise DisplayError('Open hyprixe-display inside a Hyprland session.')
+            raise DisplayError(_('Open hyprixe-display inside a Hyprland session.'))
         ipc = runtime / 'hypr' / signature / '.socket.sock'
         if not ipc.is_socket():
-            raise DisplayError('The Hyprland session socket is unavailable.')
+            raise DisplayError(_('The Hyprland session socket is unavailable.'))
         unit = 'hyprixe-display-' + sha256(signature.encode()).hexdigest()[:16]
         endpoint = runtime / (unit + '.sock')
         if sys.argv[1:]:

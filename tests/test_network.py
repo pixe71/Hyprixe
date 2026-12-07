@@ -14,10 +14,12 @@ from dataclasses import replace
 ROOT = Path(__file__).resolve().parents[1]
 RESOURCES = ROOT / 'common/local/share/hyprixe/network'
 sys.path.insert(0, str(RESOURCES))
+sys.path.insert(0, str(ROOT / 'common/locale'))
 from backend import NMBackend, describe_failure, new_connection
 from ip_config import (EditableProfile, Family, IPProfile, family_from_form, parse_dns,
                        parse_prefix, patch_connection, read_profile)
 from ip_transaction import IPTransaction
+from hyprixe_i18n import _
 from model import (AccessPoint, DEFAULT_COLOURS, OPEN, WPA2, WPA3, TRANSITION, OWE, ENTERPRISE, WEP,
                    State, application_id, group_networks, palette, placement, security_kind, ssid_bytes,
                    ssid_label, valid_password)
@@ -173,7 +175,7 @@ class BackendTests(unittest.TestCase):
         device.get_state_reason.return_value.value_nick = 'supplicant-disconnect'
         backend.watch_activation(active, device, True, done)
         self.assertTrue(done.call_args.args[1])
-        self.assertIn('authentification', done.call_args.args[0])
+        self.assertEqual(_('Wi-Fi authentication failed. Check the password and try again.'), done.call_args.args[0])
         active.get_connection.assert_not_called()
         self.assertFalse(describe_failure('ip-config-invalid', '')[1])
 

@@ -1,5 +1,7 @@
 """NetworkManager through libnm. All IPC and mutations use asynchronous APIs."""
 
+from hyprixe_i18n import _
+
 import time
 import uuid
 
@@ -19,12 +21,12 @@ AUTH_FAILURES = {'no-secrets', 'login-failed', 'supplicant-disconnect', 'supplic
 def describe_failure(active_reason, device_reason):
     reasons = {active_reason, device_reason}
     if reasons & AUTH_FAILURES:
-        return 'L’authentification Wi-Fi a échoué. Vérifiez le mot de passe puis réessayez.', True
+        return _('Wi-Fi authentication failed. Check the password and try again.'), True
     if reasons & {'ip-config-invalid', 'ip-config-unavailable', 'dhcp-error', 'dhcp-failed', 'dhcp-start-failed'}:
-        return 'Le réseau n’a pas fourni de configuration IP. Vérifiez le routeur et réessayez.', False
+        return _('The network did not provide an IP configuration. Check the router and try again.'), False
     if reasons & {'ssid-not-found', 'device-removed', 'device-disconnected'}:
-        return 'Le réseau ou l’interface Wi-Fi n’est plus disponible.', False
-    return 'La connexion Wi-Fi a échoué. Vérifiez le signal puis réessayez.', False
+        return _('The network or Wi-Fi interface is no longer available.'), False
+    return _('Wi-Fi connection failed. Check the signal and try again.'), False
 
 
 def profile_security(profile):
@@ -227,7 +229,7 @@ class NMBackend:
                       or error.matches(self.nm.SettingsError.quark(), self.nm.SettingsError.PERMISSIONDENIED)
                       or error.matches(self.gio.DBusError.quark(), self.gio.DBusError.ACCESS_DENIED))
             if denied or remote.endswith(('PermissionDenied', 'AccessDenied', 'NotAuthorized')):
-                return 'Autorisation refusée par NetworkManager. Vérifiez les permissions de la session.'
+                return _('NetworkManager denied permission. Check your session permissions.')
         # Do not expose raw D-Bus errors, which can contain connection settings.
         return fallback
 
@@ -248,12 +250,12 @@ class NMBackend:
     def set_wifi(self, enabled, done):
         self.call(self.client.dbus_set_property, self.client.dbus_set_property_finish,
                   (NM_PATH, NM_INTERFACE, 'WirelessEnabled', self.glib.Variant('b', enabled), 15000),
-                  'Impossible de modifier l’état du Wi-Fi.', done)
+                  _('Could not change the Wi-Fi state.'), done)
 
     def scan(self, path, done):
         device = self.device(path)
         if not device or not device.get_managed() or not self.client.wireless_get_enabled():
-            done('Cette interface Wi-Fi n’est pas disponible.')
+            done(_('This Wi-Fi interface is not available.'))
             return
         if self.scan_request is not None:
             return
@@ -266,46 +268,46 @@ class NMBackend:
                 done(error)
 
         self.call(device.request_scan_async, device.request_scan_finish, (),
-                  'La recherche a été refusée. Attendez quelques secondes puis réessayez.', finished)
+                  _('The scan was denied. Wait a few seconds and try again.'), finished)
         self.refresh()
 
     def check_scan(self):
         device, previous, deadline, done = self.scan_request
         error = None
         if self.device(self.nm.Object.get_path(device)) is None or not self.client.wireless_get_enabled():
-            error = 'La recherche a été interrompue.'
+            error = _('The scan was interrupted.')
         elif device.get_last_scan() == previous:
             if time.monotonic() < deadline:
                 return
-            error = 'La recherche Wi-Fi n’a pas abouti. Réessayez.'
+            error = _('The Wi-Fi scan failed. Try again.')
         self.scan_request = None
         done(error)
 
     def disconnect(self, path, done):
         device = self.device(path)
         if device is None:
-            done('L’interface n’est plus disponible.')
+            done(_('The interface is no longer available.'))
             return
         self.call(device.disconnect_async, device.disconnect_finish, (),
-                  'Impossible de déconnecter l’interface.', done)
+                  _('Could not disconnect the interface.'), done)
 
     def delete(self, uuid, done):
         connection = self.connection(uuid)
         if connection is None:
-            done('Le profil a déjà été supprimé.')
+            done(_('The profile has already been deleted.'))
             return
         self.call(connection.delete_async, connection.delete_finish, (),
-                  'Impossible de supprimer ce profil enregistré.', done)
+                  _('Could not remove this saved profile.'), done)
 
     def connect(self, path, ssid, security, *, ap_path='', profile='', hidden=False,
                 password='', remember=False, done):
         device = self.device(path)
         if not device or not device.get_managed() or not self.client.wireless_get_enabled():
-            done('Cette interface Wi-Fi n’est plus disponible.', False)
+            done(_('This Wi-Fi interface is no longer available.'), False)
             return
         ap = device.get_access_point_by_path(ap_path) if ap_path else None
         if ap_path and (ap is None or self.access_point(ap).ssid != ssid):
-            done('Ce point d’accès n’est plus disponible. Actualisez la liste.', False)
+            done(_('This access point is no longer available. Refresh the list.'), False)
             return
         if profile:
             connection = self.connection(profile)
@@ -313,22 +315,22 @@ class NMBackend:
             known_ssid = wireless.get_ssid() if wireless else None
             if (not known_ssid or bytes(known_ssid.get_data()) != ssid
                     or not device.connection_valid(connection) or (ap and not ap.connection_valid(connection))):
-                done('Le profil ne correspond plus à cette interface ou à ce réseau.', False)
+                done(_('The profile no longer corresponds to that interface or network.'), False)
                 return
             action = self.client.activate_connection_async
             finish = self.client.activate_connection_finish
             arguments = (connection, device, ap_path or None)
         else:
             if security not in (OPEN, OWE, WPA2, WPA3) or not valid_password(security, password):
-                done('Vérifiez le type de sécurité et le format du mot de passe.', True)
+                done(_('Check the security type and the password format.'), True)
                 return
             try:
                 connection = new_connection(self.nm, self.glib, ssid, security, password, hidden, remember)
             except (ValueError, TypeError, self.glib.Error):
-                done('Impossible de préparer la connexion. Vérifiez les paramètres.', False)
+                done(_('Could not prepare the connection. Check the settings.'), False)
                 return
             if ap and not ap.connection_valid(connection):
-                done('Le type de sécurité ne correspond plus à ce point d’accès.', False)
+                done(_('The type of security no longer corresponds to this access point.'), False)
                 return
             action = self.client.add_and_activate_connection2
             finish = self.client.add_and_activate_connection2_finish
@@ -343,14 +345,14 @@ class NMBackend:
                 if not profile:
                     active, _details = active
             except self.glib.Error as error:
-                done(self.error_message(error, 'Impossible de lancer la connexion. Réessayez.'), False)
+                done(self.error_message(error, _('Could not start the connection. Try again.')), False)
             else:
                 self.watch_activation(active, device, remember and not profile, done)
 
         try:
             action(*arguments, self.cancel, activated)
         except (ValueError, TypeError, self.glib.Error):
-            done('Impossible de préparer la connexion. Vérifiez les paramètres.', False)
+            done(_('Could not prepare the connection. Check the settings.'), False)
 
     def watch_activation(self, active, device, remember, done):
         deadline = time.monotonic() + 35
@@ -362,10 +364,10 @@ class NMBackend:
             if state == self.nm.ActiveConnectionState.ACTIVATED:
                 profile = active.get_connection()
                 if remember and profile is None:
-                    done('Connecté. Le profil temporaire n’a pas pu être enregistré.', False)
+                    done(_('Connected. The temporary profile could not be saved.'), False)
                 elif remember:
                     self.call(profile.save_async, profile.save_finish, (),
-                              'Connecté. NetworkManager n’a pas pu enregistrer le profil.',
+                              _('Connected. NetworkManager could not save the profile.'),
                               lambda error: done(error, False))
                 else:
                     done(None, False)
@@ -373,7 +375,7 @@ class NMBackend:
                 done(*describe_failure(active.get_state_reason().value_nick, device.get_state_reason().value_nick))
             elif time.monotonic() >= deadline:
                 self.client.deactivate_connection_async(active, self.cancel, None)
-                done('Délai de connexion dépassé. Vérifiez le réseau ou le mot de passe.', True)
+                done(_('Connection timed out. Check the network or password.'), True)
             else:
                 return True
             self.refresh()

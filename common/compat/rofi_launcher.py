@@ -18,6 +18,7 @@ import sys
 MARKER = '-hyprixe-launcher'
 COVER_MARKER = 'hyprixe-preview-cover-centered'
 COUNTDOWN_MARKER = '-hyprixe-display-countdown'
+COUNTDOWN_LOCALE_MARKER = '-hyprixe-display-labels'
 ORIGINAL = 'ModeMode retv = mode_result(sw, mretv, &input, selected_line);'
 REPLACEMENT = '''ModeMode retv;
     unsigned int hyprixe_action = mretv & MENU_LOWER_MASK;
@@ -151,11 +152,19 @@ static gboolean hyprixe_countdown_update(RofiViewState *state) {
                          (remaining % G_USEC_PER_SEC != 0);
   if (seconds != state->hyprixe_countdown_seconds) {
     char *message = mode_get_message(state->sw);
-    char *label = g_strdup_printf("%s  %2" G_GINT64_FORMAT " s",
-                                  message ? message : "", seconds);
+    char *argument = NULL;
+    char **labels = NULL;
+    if (find_arg_str("-hyprixe-display-labels", &argument) >= 0 && argument)
+      labels = g_strsplit(argument, "\\037", -1);
+    char *label;
+    if (labels && seconds < g_strv_length(labels))
+      label = g_strdup_printf("%s\\n%s", message ? message : "", labels[seconds]);
+    else
+      label = g_strdup_printf("%s  %2" G_GINT64_FORMAT " s", message ? message : "", seconds);
     textbox_text(state->mesg_tb, label);
     g_free(label);
     g_free(message);
+    g_strfreev(labels);
     state->hyprixe_countdown_seconds = seconds;
   }
   HyprixeCountdownBar *bar = (HyprixeCountdownBar *)state->hyprixe_countdown_bar;
@@ -264,7 +273,8 @@ def has_display_countdown(executable):
     if not executable:
         return False
     try:
-        return COUNTDOWN_MARKER.encode() in Path(executable).read_bytes()
+        binary = Path(executable).read_bytes()
+        return all(marker.encode() in binary for marker in (COUNTDOWN_MARKER, COUNTDOWN_LOCALE_MARKER))
     except OSError:
         return False
 

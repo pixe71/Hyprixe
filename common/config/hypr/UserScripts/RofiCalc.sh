@@ -8,15 +8,18 @@
 # /* Calculator (using qalculate) and rofi */
 # /* Submitted by: https://github.com/JosephArmas */
 
+# shellcheck source=/dev/null
+source "$(dirname "${BASH_SOURCE[0]}")/../scripts/i18n.sh"
 rofi_theme="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/rofi/config-calc.rasi"
+mapfile -d '' -t translated < <(hx_rofi calc)
 
 # Dependency checks
 for cmd in rofi qalc wl-copy; do
     if ! command -v "$cmd" >/dev/null 2>&1; then
         if command -v notify-send >/dev/null 2>&1; then
-            notify-send -u critical "RofiCalc" "Missing required dependency: $cmd"
+            notify-send -u critical "RofiCalc" "$(hx 'Missing required dependency: {command}' "command=$cmd")"
         else
-            echo "Error: Missing required dependency: $cmd" >&2
+            hx 'Missing required dependency: {command}' "command=$cmd" >&2
         fi
         exit 1
     fi
@@ -38,7 +41,7 @@ while true; do
 
     result=$(
         rofi -i -dmenu \
-            -config "$rofi_theme" \
+            -config "$rofi_theme" "${translated[@]}" \
             "${mesg_args[@]}"
     )
 

@@ -1,5 +1,7 @@
 """Apply a single profile through libnm with a daemon-owned rollback."""
 
+from hyprixe_i18n import _
+
 import time
 
 from ip_config import patch_connection
@@ -28,7 +30,7 @@ class IPTransaction:
         self.profile = self.backend.connection(self.draft.uuid)
         if (not self.device or not self.profile or not self.device.get_managed()
                 or not self.device.connection_valid(self.profile) or not self.profile_unchanged()):
-            self.complete('Le profil ou l’interface a changé. Rouvrez l’éditeur.')
+            self.complete(_('The profile or interface changed. Reopen the editor.'))
             return
         if self.requested == self.draft.settings:
             self.complete()
@@ -37,7 +39,7 @@ class IPTransaction:
             self.saved = patch_connection(self.nm, self.profile, self.draft.settings, self.requested, autoconnect=True)
             self.saved.verify()
         except (ValueError, self.glib.Error):
-            self.complete('Ces paramètres sont incompatibles avec les réglages existants du profil.')
+            self.complete(_('These settings are incompatible with the existing profile.'))
             return
         active = [conn for conn in self.client.get_active_connections() if conn.get_uuid() == self.draft.uuid]
         ip_changed = (self.requested.ipv4, self.requested.ipv6) != (self.draft.settings.ipv4, self.draft.settings.ipv6)
@@ -45,7 +47,7 @@ class IPTransaction:
             self.save(self.complete)
         elif (len(active) != 1 or active[0].get_devices() != [self.device]
               or self.device.get_state() != self.nm.DeviceState.ACTIVATED):
-            self.complete('Ouvrez l’éditeur sur l’interface où ce profil est connecté.')
+            self.complete(_('Open the editor on the interface where this profile is connected.'))
         else:
             self.active_path = active[0].get_path()
             self.applied(self.prepare)
@@ -80,30 +82,30 @@ class IPTransaction:
     def reapply(self, connection, version, received):
         self.call(self.device.reapply_async, self.device.reapply_finish,
                   (connection, version, int(self.nm.DeviceReapplyFlags.PRESERVE_EXTERNAL_IP)),
-                  received, 'NetworkManager n’a pas pu appliquer ces réglages à l’interface.')
+                  received, _('NetworkManager was unable to apply these settings to the interface.'))
 
     def prepare(self, applied):
         previous, version = applied
         if not version or previous.get_uuid() != self.draft.uuid or not self.active_unchanged():
-            self.complete('La connexion active a changé. Rouvrez l’éditeur.')
+            self.complete(_('The active connection changed. Reopen the editor.'))
             return
         try:
             self.live = patch_connection(self.nm, previous, self.draft.settings, self.requested, autoconnect=False)
             self.live.verify()
         except (ValueError, self.glib.Error):
-            self.complete('Ces paramètres sont incompatibles avec la configuration active.')
+            self.complete(_('These settings are incompatible with the active configuration.'))
             return
         self.previous = previous
         self.original_version = version
         self.call(self.client.checkpoint_create, self.client.checkpoint_create_finish,
                   ([self.device], CONFIRM_SECONDS, self.nm.CheckpointCreateFlags.NONE),
-                  self.checkpoint_ready, 'Impossible de sécuriser la modification avec un checkpoint.')
+                  self.checkpoint_ready, _('Could not protect the change with a checkpoint.'))
 
     def checkpoint_ready(self, checkpoint):
         self.checkpoint = checkpoint
         self.deadline = checkpoint.get_created() / 1000 + checkpoint.get_rollback_timeout()
         if not self.preview_valid():
-            self.abort('Le profil, l’interface ou le checkpoint a changé.')
+            self.abort(_('The profile, interface or checkpoint has changed.'))
             return
         # NM increments the applied version for an autoconnect difference, then
         # restores that property itself. This changes neither the IP nor the
@@ -118,14 +120,14 @@ class IPTransaction:
         connection, version = applied
         if (not self.preview_valid() or not version or version == self.original_version
                 or not connection.compare(self.previous, self.nm.SettingCompareFlags.IGNORE_SECRETS)):
-            self.abort('Impossible de protéger la configuration active contre une modification concurrente.')
+            self.abort(_('Could not protect the active configuration against a concurrent change.'))
             return
         self.reapply(self.live, version, lambda _result: self.applied(self.preview_applied))
 
     def preview_applied(self, applied):
         connection, self.preview_version = applied
         if not self.preview_valid() or not connection.compare(self.live, self.nm.SettingCompareFlags.IGNORE_SECRETS):
-            self.abort('La configuration IP active ne correspond pas à l’aperçu.')
+            self.abort(_('The active IP configuration does not match the preview.'))
             return
         self.extend(self.show_confirmation)
 
@@ -145,11 +147,11 @@ class IPTransaction:
 
         self.call(self.client.checkpoint_adjust_rollback_timeout, self.client.checkpoint_adjust_rollback_timeout_finish,
                   (self.checkpoint.get_path(), CONFIRM_SECONDS), extended,
-                  'NetworkManager n’a pas pu prolonger le checkpoint.')
+                  _("NetworkManager couldn't extend the checkpoint."))
 
     def show_confirmation(self):
         if not self.preview_valid():
-            self.abort('La configuration active a changé pendant l’aperçu.')
+            self.abort(_('The active configuration has changed during the preview.'))
             return
         self.ready(self.deadline)
 
@@ -157,7 +159,7 @@ class IPTransaction:
         if self.closed or self.rolling_back or self.confirming:
             return
         if not self.preview_valid():
-            self.abort('Le délai de confirmation a expiré ou la connexion a changé.')
+            self.abort(_('Confirmation timed out or the connection changed.'))
             return
         self.confirming = True
         self.extend(lambda: self.applied(self.commit))
@@ -165,11 +167,11 @@ class IPTransaction:
     def commit(self, applied):
         _connection, version = applied
         if version != self.preview_version or not self.preview_valid():
-            self.abort('La connexion a changé avant l’enregistrement.')
+            self.abort(_('The connection changed before the profile could be saved.'))
             return
         self.save(lambda: self.call(self.client.checkpoint_destroy, self.client.checkpoint_destroy_finish,
                                    (self.checkpoint.get_path(),), lambda _result: self.complete(),
-                                   'Le checkpoint a expiré avant la confirmation.'))
+                                   _('The checkpoint expired before confirmation.')))
 
     def save(self, received):
         flags = self.nm.SettingsUpdate2Flags
@@ -177,7 +179,7 @@ class IPTransaction:
         options = self.glib.Variant('a{sv}', {'version-id': self.glib.Variant('t', self.draft.version)})
         self.call(self.profile.update2, self.profile.update2_finish,
                   (settings, flags.TO_DISK | flags.NO_REAPPLY, options),
-                  lambda _result: received(), 'Impossible d’enregistrer le profil. Rechargez-le avant de réessayer.')
+                  lambda _result: received(), _('Could not save the profile. Reload it before trying again.'))
 
     def abort(self, message=None):
         if self.closed or self.rolling_back:
@@ -189,7 +191,7 @@ class IPTransaction:
         client = self.client
         path = self.checkpoint.get_path()
         if self.checkpoint not in client.get_checkpoints():
-            self.complete(message or 'Le délai de confirmation a expiré.')
+            self.complete(message or _('Confirmation timed out.'))
             return
 
         def restored(_source, reply):
@@ -197,12 +199,12 @@ class IPTransaction:
                 result = client.checkpoint_rollback_finish(reply)
             except self.glib.Error:
                 if self.checkpoint in client.get_checkpoints():
-                    self.complete('Restauration immédiate indisponible. Le délai de NetworkManager reste actif.')
+                    self.complete(_('Immediate rollback is unavailable. The NetworkManager timer remains active.'))
                 else:
-                    self.complete(message or 'Le délai de confirmation a expiré.')
+                    self.complete(message or _('Confirmation timed out.'))
                 return
             if result.get(self.draft.path) != 0:
-                self.complete('NetworkManager n’a pas pu restaurer l’interface. Vérifiez son état dans Détails.')
+                self.complete(_('NetworkManager could not restore the interface. Check its status in Details.'))
             else:
                 self.complete(message)
 

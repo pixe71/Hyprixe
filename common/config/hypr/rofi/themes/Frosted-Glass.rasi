@@ -9,7 +9,7 @@ configuration {
     display-drun:               "  apps";
     display-run:                "  term";
     display-filebrowser:        "  files";
-    display-window:             "  window";
+    display-window:             "  windows";
     drun-display-format:        "{name}";
     window-format:              "{w} · {c} · {t}";
     hover-select:               true;
@@ -129,7 +129,7 @@ entry {
     background-color:            @alternate-background;
     text-color:                  @foreground;
     cursor:                      text;
-    placeholder:                 "Search...";
+    placeholder:                 "Search…";
     placeholder-color:           inherit;
 }
 num-filtered-rows {

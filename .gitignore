@@ -35,6 +35,7 @@ backups/
 core
 core.*
 *.core
+/common/locale/*/LC_MESSAGES/
 
 # Source-tree runtime state must never enter the shared Core.
 common/local/share/hyprixe/powerlevel10k/

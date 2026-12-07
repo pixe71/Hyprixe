@@ -11,6 +11,14 @@ import re
 import stat
 import subprocess
 import sys
+
+
+# Resolve shared catalogs in both profiles and in a source checkout.
+_locale_data = Path(os.environ.get('XDG_DATA_HOME') or Path.home() / '.local/share')
+sys.path.insert(0, os.environ.get('HYPRIXE_LOCALE_DIR') or str(_locale_data / 'hyprixe/locale'))
+sys.path.extend(str(parent / 'locale') for parent in Path(__file__).resolve().parents
+                if (parent / 'locale/hyprixe_i18n.py').is_file())
+from hyprixe_i18n import _
 from time import monotonic
 
 
@@ -114,10 +122,10 @@ class Logind:
 def runtime_directory(environ):
     path = Path(environ.get('XDG_RUNTIME_DIR', ''))
     if not path.is_absolute():
-        raise ValueError('XDG_RUNTIME_DIR doit être un répertoire absolu.')
+        raise ValueError(_('XDG_RUNTIME_DIR must be an absolute directory.'))
     info = path.lstat()
     if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077:
-        raise ValueError('XDG_RUNTIME_DIR doit être un répertoire privé appartenant à cet utilisateur.')
+        raise ValueError(_('XDG_RUNTIME_DIR must be a private directory owned by that user.'))
     return path
 
 
@@ -243,7 +251,7 @@ class BrightnessSlider:
         self.in_flight = False
         self.last_write = monotonic()
         if error and str(error) != self.last_error:
-            message(f'Impossible de régler la luminosité : {error}')
+            message(_('Could not adjust brightness: {error}').format(error=error))
         self.last_error = str(error) if error else None
         self.schedule_write()
         if self.closing and self.pending is None:
@@ -255,7 +263,7 @@ class BrightnessSlider:
         try:
             level = self.device.level()
         except (OSError, ValueError):
-            message('Périphérique de rétroéclairage indisponible.')
+            message(_('Backlight device unavailable.'))
             self.close()
             return False
         self.scale.handler_block(self.handler)
@@ -405,13 +413,13 @@ def create_popup(app, device, logind, Gdk, GLib, Gtk, LayerShell):
     label = Gtk.Label()
     label.set_name('brightness-percent')
     header.pack_start(icon, False, False, 0)
-    header.pack_start(Gtk.Label(label='Luminosité'), False, False, 0)
+    header.pack_start(Gtk.Label(label=_('Brightness')), False, False, 0)
     header.pack_end(label, False, False, 0)
     panel.pack_start(header, False, False, 0)
     scale = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, MIN_PERCENT, 100, 1)
     scale.set_draw_value(False)
     scale.set_round_digits(0)
-    scale.get_accessible().set_name('Luminosité')
+    scale.get_accessible().set_name(_('Brightness'))
     panel.pack_start(scale, True, True, 0)
     window.add(panel)
     try:
@@ -430,12 +438,12 @@ def message(text):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description='Ouvrir ou fermer le réglage de luminosité Hyprixe.')
-    parser.add_argument('--toggle', action='store_true', help='ouvrir ou fermer le popup')
+    parser = argparse.ArgumentParser(description=_('Open or close the Hyprixe brightness control.'))
+    parser.add_argument('--toggle', action='store_true', help=_('open or close the popup'))
     parser.parse_args(argv)
     device = select_backlight()
     if device is None:
-        message('Aucun périphérique de rétroéclairage.')
+        message(_('No backlight device found.'))
         return 0
     try:
         runtime_directory(os.environ)
@@ -448,7 +456,7 @@ def main(argv=None):
         message(error)
         return 1
     if not Gtk.init_check()[0] or not GtkLayerShell.is_supported():
-        message('Une session Wayland avec layer-shell est nécessaire.')
+        message(_('A layer-shell Wayland session is required.'))
         return 1
     app = Gtk.Application(application_id=application_id(os.environ))
     try:

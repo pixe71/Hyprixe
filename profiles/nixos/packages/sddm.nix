@@ -10,10 +10,19 @@ let
 in
 {
   inherit name;
-  theme = pkgs.runCommand "hyprixe-sddm-${if dynamic then "dynamic" else "static"}" { } ''
+  theme = pkgs.runCommand "hyprixe-sddm-${if dynamic then "dynamic" else "static"}" {
+    nativeBuildInputs = [ pkgs.python3 pkgs.qt6.qttools ];
+  } ''
     theme="$out/share/sddm/themes/${name}"
     mkdir -p "$theme"
     cp -r ${core}/themes/${name}/. "$theme"
+    PYTHONPATH=${../../../common/locale} python3 -B - "$theme" <<'PY'
+    from pathlib import Path
+    import sys
+    from catalogs import compile_greeter
+    theme = Path(sys.argv[1])
+    compile_greeter(theme / "Main.qml", theme / "translations", "lrelease")
+    PY
     chmod u+w "$theme/metadata.desktop" "$theme/theme.conf"
     ln -s ${wallpaper.image} "$theme/min_forest.jpg"
     substituteInPlace "$theme/metadata.desktop" \

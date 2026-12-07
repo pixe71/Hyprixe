@@ -17,4 +17,5 @@
 - [Update, verify and restore](Maintenance)
 - [Troubleshooting](Troubleshooting)
 - [Architecture](Architecture)
+- [Internationalisation](Internationalization)
 - [Assets and credits](Assets)

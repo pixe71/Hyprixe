@@ -91,6 +91,9 @@ class RofiPreparationTests(unittest.TestCase):
             self.assertFalse(launcher.has_display_countdown(binary))
             with binary.open('ab') as stream:
                 stream.write(b'\0' + launcher.COUNTDOWN_MARKER.encode() + b'\0')
+            self.assertFalse(launcher.has_display_countdown(binary))
+            with binary.open('ab') as stream:
+                stream.write(b'\0' + launcher.COUNTDOWN_LOCALE_MARKER.encode() + b'\0')
             self.assertTrue(launcher.has_display_countdown(binary))
 
     def test_late_patch_mismatch_does_not_partially_modify_source(self):

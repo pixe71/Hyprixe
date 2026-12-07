@@ -3,6 +3,9 @@ import argparse
 import hashlib
 import io
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'common/locale'))
+from hyprixe_i18n import _
 import re
 import shutil
 import subprocess
@@ -25,7 +28,7 @@ def compatible():
 def stage(output):
     output = Path(output).resolve(strict=True)
     if not output.is_dir():
-        raise ValueError('Staging directory required')
+        raise ValueError(_('Staging directory required'))
     if compatible():
         return
     with tempfile.TemporaryDirectory(prefix='hyprixe-wallust-') as directory:
@@ -33,7 +36,7 @@ def stage(output):
         with urllib.request.urlopen(URL, timeout=60) as response:
             archive = response.read()
         if hashlib.sha256(archive).hexdigest() != SHA256:
-            raise ValueError('Wallust release SHA-256 mismatch')
+            raise ValueError(_('Wallust release SHA-256 mismatch'))
         with tarfile.open(fileobj=io.BytesIO(archive)) as source:
             source.extractall(build, filter='data')
         release = build / f'wallust-{VERSION}'
@@ -41,7 +44,7 @@ def stage(output):
         binary = release / 'target/release/wallust'
         check = subprocess.run([str(binary), '--version'], check=True, text=True, capture_output=True)
         if not re.match(r'wallust 3\.5\.1(?:\s|$)', check.stdout):
-            raise ValueError('Unexpected built Wallust version')
+            raise ValueError(_('Unexpected built Wallust version'))
         shutil.copyfile(binary, output / 'wallust')
         (output / 'wallust').chmod(0o755)
 

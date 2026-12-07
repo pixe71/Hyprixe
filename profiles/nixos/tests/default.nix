@@ -115,6 +115,10 @@ let
         cmp "${../../../common/sddm/themes/hyprixe-frosted}/$file" "$static/$file"
         cmp "$static/$file" "$dynamic/$file"
       done
+      for language in fr es de; do
+        test -s "$static/translations/$language.qm"
+        cmp "$static/translations/$language.qm" "$dynamic/translations/$language.qm"
+      done
       cmp "${../../../common/wallpapers/min_forest.jpg}" "$static/min_forest.jpg"
       grep -Fx 'dynamicPalette=' "$static/theme.conf"
       grep -Fx 'dynamicPalette=file:///var/lib/hyprixe/theme/current/Palette.qml' "$dynamic/theme.conf"
@@ -230,6 +234,13 @@ let
       test -x "$XDG_CONFIG_HOME/hypr/scripts/SessionStartup.sh"
       ${lib.getExe pkgs.bash} -n "$XDG_CONFIG_HOME/hypr/scripts/SessionStartup.sh"
       test -x "$XDG_CONFIG_HOME/hypr/scripts/Wallpaper.sh"
+      bridge="$XDG_CONFIG_HOME/hypr/scripts/i18n.sh"
+      test "$(readlink -f "$bridge")" = "${localePackage.shell}"
+      test -s "$HOME/.data-fixture/hyprixe/locale/fr/LC_MESSAGES/hyprixe.mo"
+      for script in RofiLauncher WindowSwitcher Wallpaper WallpaperDaemon ClipManager ClipboardWatcher ScreenShot; do
+        store=$(dirname "$(readlink -f "$XDG_CONFIG_HOME/hypr/scripts/$script.sh")")
+        cmp "$bridge" "$store/i18n.sh"
+      done
       grep -Fq 'is-active --quiet hyprixe-wallpaper.service &&' "$XDG_CONFIG_HOME/hypr/lua/startup.lua"
       for directive in Requisite After PartOf; do
         grep -Fxq "$directive=graphical-session.target" "$XDG_CONFIG_HOME/${target}"
@@ -350,6 +361,26 @@ let
     done
     touch "$out"
   '';
+  localePackage = import ../packages/locale.nix { inherit pkgs; };
+  localization = pkgs.runCommand "hyprixe-localization" {
+    nativeBuildInputs = [ pkgs.python3 pkgs.gettext rofi ];
+    LOCALE_ARCHIVE = "${pkgs.glibcLocales}/lib/locale/locale-archive";
+  } ''
+    export HOME="$TMPDIR/home"
+    mkdir -p "$HOME"
+    work="$TMPDIR/source"
+    cp -r ${../../..} "$work"
+    chmod -R u+rwX "$work"
+    cd "$work"
+    python3 -B scripts/i18n.py check
+    python3 -B -m unittest discover -s tests -p test_i18n.py
+    command -v rofi
+    python3 -B -m unittest discover -s tests -p test_rofi_menus.py -k localized
+    test "$(env LANGUAGE=fr_CA LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 ${lib.getExe localePackage} text Network)" = "Réseau"
+    test "$(env LANGUAGE=es_MX LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 ${lib.getExe localePackage} text Network)" = "Red"
+    test "$(env LANGUAGE=de_DE LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 ${lib.getExe localePackage} text Network)" = "Netzwerk"
+    touch "$out"
+  '';
   sessionFixture = {
     inherit pkgs username homeDirectory configDirectory rofi gtkPython;
     host = {
@@ -363,6 +394,13 @@ let
 in
 {
   checks = {
+    inherit localization;
+    localized-scripts = import ./localized-scripts.nix {
+      inherit pkgs;
+      homeManager = home-manager;
+      home = enabledHome;
+      locale = localePackage;
+    };
     profile-disabled = profileDisabled;
     profile-enabled = profileEnabled;
     theme-engine = themeEngine;

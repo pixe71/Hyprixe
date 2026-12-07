@@ -5,6 +5,7 @@ import sys as _sys
 _sys.path.insert(0, str(_Path(__file__).resolve().parents[3] / "scripts"))
 from source_layout import ROOT as REPOSITORY_ROOT, source_path, configure_imports, shell_bytes
 configure_imports()
+from hyprixe_i18n import _
 import base64
 import json
 from pathlib import Path
@@ -44,12 +45,12 @@ def bookmark_flags(current, previous):
 def plan(repo, roots, home, read_manifest, digest, guard, backup_id=None):
     marker = roots['state'] / MARKER
     if marker.exists():
-        print('The pre-9259fa5 Dolphin interface has already been restored; keeping the current interface.')
+        print(_('The pre-9259fa5 Dolphin interface has already been restored; keeping the current interface.'))
         return {}, None
     spec = json.loads((source_path(repo, 'dolphin/interface-baseline.json')).read_text())
     backups = roots['state'] / 'hyprixe/backups'
     if backup_id and (Path(backup_id).name != backup_id or backup_id in ('.', '..')):
-        raise ValueError('Use a backup ID from uninstall.sh --list')
+        raise ValueError(_('Use a backup ID from uninstall.sh --list'))
     candidates = [backups / backup_id] if backup_id else sorted(backups.glob('*'))
     toolbar = str(roots['data'] / 'kxmlgui5/dolphin/dolphinui.rc')
     selected = None
@@ -65,8 +66,7 @@ def plan(repo, roots, home, read_manifest, digest, guard, backup_id=None):
             selected = backup, manifest
             break
     if selected is None:
-        raise ValueError('No intact pre-9259fa5 Dolphin interface backup found. No interface was guessed or changed. '
-                         'Use uninstall.sh --list and --interface-backup ID, or recover your original Dolphin state first.')
+        raise ValueError(_('No intact pre-9259fa5 Dolphin interface backup found. No interface was guessed or changed. Use uninstall.sh --list and --interface-backup ID, or recover your original Dolphin state first.'))
     backup, manifest = selected
     entries = {e['target']: e for e in manifest['files']}
     def original(entry):
@@ -74,12 +74,12 @@ def plan(repo, roots, home, read_manifest, digest, guard, backup_id=None):
             return None
         name = entry['backup']
         if Path(name).name != name or name in ('.', '..'):
-            raise ValueError('Invalid interface backup filename')
+            raise ValueError(_('Invalid interface backup filename'))
         source = backup / 'files' / name
         if source.is_symlink():
-            raise ValueError('Original interface uses a symlink; restore that saved link explicitly instead of guessing its contents')
+            raise ValueError(_('Original interface uses a symlink; restore that saved link explicitly instead of guessing its contents'))
         if digest(source) != entry['before']:
-            raise ValueError('Original Dolphin interface backup is corrupt: ' + str(source))
+            raise ValueError(_('Original Dolphin interface backup is corrupt: ') + str(source))
         return source.read_bytes()
     files = {}
     for root, name in FILES:
@@ -97,11 +97,11 @@ def plan(repo, roots, home, read_manifest, digest, guard, backup_id=None):
     view = manifest.get('dolphin_view_xattr')
     if view:
         if view['path'] != str(roots['data'] / 'dolphin/view_properties/global'):
-            raise ValueError('The original view metadata belongs to different XDG paths')
+            raise ValueError(_('The original view metadata belongs to different XDG paths'))
         if view['before'] is not None:
             base64.b64decode(view['before'], validate=True)
         attribute = {'value': view['before']}
     files[marker] = ((json.dumps({'layout_commit_reverted': '9259fa5', 'source_backup': backup.name}, indent=2) + '\n').encode(), 0o600)
-    print('Restoring only Dolphin interface files from:', backup.name)
-    print('Bookmarks added since that backup are retained; other desktop files are not restored.')
+    print(_('Restoring only Dolphin interface files from:'), backup.name)
+    print(_('Bookmarks added since that backup are retained; other desktop files are not restored.'))
     return files, attribute

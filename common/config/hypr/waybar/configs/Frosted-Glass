@@ -75,8 +75,8 @@
       "activated": "",
       "deactivated": ""
     },
-    "tooltip-format-activated": "Presentation mode — verrouillage / veille automatiques inhibés",
-    "tooltip-format-deactivated": "Idle enabled — verrouillage / veille automatiques actifs",
+    "tooltip-format-activated": "Presentation mode · automatic lock and sleep paused",
+    "tooltip-format-deactivated": "Idle enabled · automatic lock and sleep active",
     "start-activated": false
   },
   "cpu": {
@@ -101,7 +101,7 @@
     "on-click": "\"$HOME/.local/bin/hyprixe-network\"",
     "tooltip-format-wifi": "{essid} · {ipaddr}\n{ifname} · ↓ {bandwidthDownBytes} ↑ {bandwidthUpBytes}",
     "tooltip-format-ethernet": "{ifname} · {ipaddr}\n↓ {bandwidthDownBytes} ↑ {bandwidthUpBytes}",
-    "tooltip-format-disconnected": "Réseau hors ligne"
+    "tooltip-format-disconnected": "Network offline"
   },
   "bluetooth": {
     "format": "",
@@ -109,11 +109,11 @@
     "on-click": "blueman-manager",
     "format-disabled": "",
     "tooltip-format": "Bluetooth: {status}",
-    "tooltip-format-connected": "Bluetooth: {num_connections} connecté(s)\n{device_enumerate}"
+    "tooltip-format-connected": "Bluetooth: Connections: {num_connections}\n{device_enumerate}"
   },
   "pulseaudio": {
     "format": " {volume}%",
-    "format-muted": " Muet",
+    "format-muted": " Muted",
     "on-click": "pavucontrol",
     "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
   },
@@ -140,7 +140,7 @@
   },
   "custom/traylauncher": {
     "format": "☰",
-    "tooltip-format": "Afficher / masquer le tray",
+    "tooltip-format": "Show or hide the system tray",
     "tooltip": true
   },
   "custom/temperature": {
@@ -180,7 +180,7 @@
   "backlight": {
     "format": "{icon} {percent}%",
     "format-icons": [""],
-    "tooltip-format": "Luminosité : {percent}%",
+    "tooltip-format": "Brightness: {percent}%",
     "scroll-step": 5.0,
     "min-brightness": 5.0,
     "on-click": "\"$HOME/.local/bin/hyprixe-brightness-popup\" --toggle"
@@ -202,7 +202,7 @@
       "",
       ""
     ],
-    "tooltip-format": "Batterie: {capacity}% · {time}",
-    "tooltip-format-charging": "Charge: {capacity}% · {time}"
+    "tooltip-format": "Battery: {capacity}% · {time}",
+    "tooltip-format-charging": "Charging: {capacity}% · {time}"
   }
 }

@@ -14,16 +14,17 @@ let
   systemctl = lib.getExe' systemd "systemctl";
   hyprland = osConfig.programs.hyprland.package or pkgs.hyprland;
   inherit (import ../packages { inherit pkgs; }) rofi wallust;
+  locale = import ../packages/locale.nix { inherit pkgs; };
   theme = import ./theme.nix {
-    inherit config lib pkgs rofi wallust hyprland;
+    inherit config lib pkgs rofi wallust hyprland locale;
     loginThemeSync = (osConfig.programs.hyprixe.sddm.sync.enable or false)
       && lib.elem config.home.username (osConfig.programs.hyprixe.sddm.sync.users or [ ]);
   };
   desktop = import ./desktop.nix {
-    inherit config lib pkgs core uwsm systemd theme hyprland;
+    inherit config lib pkgs core uwsm systemd theme hyprland locale;
   };
   applications = import ./applications.nix {
-    inherit config lib pkgs core uwsm systemd theme hyprland rofi;
+    inherit config lib pkgs core uwsm systemd theme hyprland rofi locale;
   };
   breezeCursor = import ./cursor.nix { inherit lib pkgs; };
   cursor = config.home.pointerCursor;
@@ -117,6 +118,7 @@ let
   sessionStartup = pkgs.runCommand "hyprixe-SessionStartup.sh" { } ''
     install -m755 ${hypr}/scripts/SessionStartup.sh "$out"
     patchShebangs --host "$out"
+    sed -i '2i HYPRIXE_SHELL_I18N=${locale.shell}' "$out"
     substituteInPlace "$out" \
       --replace-fail 'mkdir -p' '${lib.getExe' pkgs.coreutils "mkdir"} -p' \
       --replace-fail 'flock -n' '${lib.getExe' pkgs.util-linux "flock"} -n' \
@@ -189,8 +191,10 @@ in
       gtk.enable = lib.mkDefault true;
       x11.enable = lib.mkDefault true;
     };
-    home.packages = desktop.packages ++ applications.packages ++ [ theme.package theme.brightness wallust ];
-    xdg.dataFile = theme.dataFiles // applications.dataFiles;
+    home.packages = desktop.packages ++ applications.packages ++ [ theme.package theme.brightness wallust locale ];
+    xdg.dataFile = theme.dataFiles // applications.dataFiles // {
+      "hyprixe/locale".source = "${locale}/share/hyprixe/locale";
+    };
     home.activation.hyprixeInitialTheme = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
       if [[ ! -e ${themeState} && ! -L ${themeState} ]]; then
         (
@@ -209,6 +213,7 @@ in
       "hypr/lua/env.lua".text = sessionEnv;
       "hypr/UserConfigs/user_decorations.lua".text = userDecorations;
       "hypr/scripts/SessionStartup.sh".source = sessionStartup;
+      "hypr/scripts/i18n.sh".source = locale.shell;
     } // lib.optionalAttrs customXdg {
       "${xdgBootstrap}".source = xdgEnv;
     } // lib.optionalAttrs cursor.enable {

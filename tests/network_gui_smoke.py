@@ -19,6 +19,8 @@ from gi.repository import GLib, Gtk, GtkLayerShell
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'common/local/share/hyprixe/network'))
+sys.path.insert(0, str(ROOT / 'common/locale'))
+from hyprixe_i18n import _, ngettext
 from ip_config import EditableProfile, Family, IPProfile
 from ip_transaction import boot_time
 from model import (AccessPoint, Interface, Profile, State, OPEN, WPA2, WPA3, TRANSITION,
@@ -115,8 +117,10 @@ def main():
 
         def verify_confirmation(panel):
             try:
-                assert panel.title.get_text() == 'Confirmer les réglages IP'
-                assert '30 s' in panel.form_body.get_children()[1].get_text()
+                assert panel.title.get_text() == _('Confirm IP settings')
+                assert ngettext('Automatic rollback in {seconds} second',
+                                'Automatic rollback in {seconds} seconds', 30).format(seconds=30) == (
+                                    panel.form_body.get_children()[1].get_text())
                 capture(panel, 'ip-confirmation.png')
                 panel.form_body.get_children()[-1].get_children()[1].emit('clicked')
                 assert not panel.busy and panel.stack.get_visible_child_name() == 'details'

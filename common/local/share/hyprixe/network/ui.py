@@ -1,5 +1,7 @@
 """GTK 3 network panel. The view consumes snapshots and delegates changes."""
 
+from hyprixe_i18n import _, ngettext
+
 from dataclasses import dataclass
 import json
 import math
@@ -18,15 +20,15 @@ from model import (IDENTITY, State, OPEN, OWE, WPA2, WPA3, TRANSITION, PERSONAL,
 WIDTH = 400
 VERTICAL = Gtk.Orientation.VERTICAL
 SERVICE_MESSAGES = {
-    'loading': 'Connexion à NetworkManager…',
-    'missing': 'NetworkManager n’est pas actif sur ce système.',
-    'unavailable': 'Impossible d’accéder au service NetworkManager.',
-    'dependencies': 'La bibliothèque libnm est indisponible.',
+    'loading': _('Connecting to NetworkManager…'),
+    'missing': _('NetworkManager is not active on this system.'),
+    'unavailable': _('Could not access the NetworkManager service.'),
+    'dependencies': _('The libnm library is unavailable.'),
 }
 STATES = {
-    'activated': 'Connecté', 'disconnected': 'Déconnecté', 'unavailable': 'Indisponible',
-    'unmanaged': 'Non géré par NetworkManager', 'failed': 'Échec de connexion',
-    'deactivating': 'Déconnexion…', 'unknown': 'État inconnu',
+    'activated': _('Connected'), 'disconnected': _('Disconnected'), 'unavailable': _('Unavailable'),
+    'unmanaged': _('Not managed by NetworkManager'), 'failed': _('Connection failed'),
+    'deactivating': _('Disconnecting…'), 'unknown': _('Unknown state'),
 }
 
 
@@ -217,7 +219,7 @@ class Panel:
         self.position_request = None
         self.closed = False
         self.colours = {}
-        self.window = Gtk.ApplicationWindow(application=app, title='Réseau Hyprixe', resizable=False)
+        self.window = Gtk.ApplicationWindow(application=app, title=_('Hyprixe Network'), resizable=False)
         self.window.set_default_size(WIDTH, -1)
         self.window.get_style_context().add_class(IDENTITY)
         self.window.connect('key-press-event', self.on_key)
@@ -247,14 +249,14 @@ class Panel:
         body.set_size_request(WIDTH, -1)
         self.body = body
         self.header = Gtk.Box(spacing=8)
-        self.back_button = button('Retour', self.back, glyph='go-previous-symbolic')
+        self.back_button = button(_('Back'), self.back, glyph='go-previous-symbolic')
         self.header.pack_start(self.back_button, False, False, 0)
         self.brand = icon('network-wireless-symbolic', accent=True)
         self.header.pack_start(self.brand, False, False, 0)
-        self.title = label('Réseau', 'title')
+        self.title = label(_('Network'), 'title')
         self.header.pack_start(self.title, True, True, 0)
         self.spinner = Gtk.Spinner()
-        self.close_button = button('Fermer (Échap)', self.close, glyph='window-close-symbolic')
+        self.close_button = button(_('Close (Esc)'), self.close, glyph='window-close-symbolic')
         self.header.pack_end(self.close_button, False, False, 0)
         self.header.pack_end(self.spinner, False, False, 0)
         body.pack_start(self.header, False, False, 0)
@@ -269,11 +271,11 @@ class Panel:
         self.stack.add_named(self.details_body, 'details')
         self.alert = label(style='error', wrap=True)
         body.pack_start(self.alert, False, False, 0)
-        self.retry_button = button('Réessayer', self.retry_action)
+        self.retry_button = button(_('Try again'), self.retry_action)
         body.pack_start(self.retry_button, False, False, 0)
         self.window.add(body)
         body.show_all()
-        self.go('main', 'Réseau')
+        self.go('main', _('Network'))
         self.notice()
         self.update(self.state)
         if backend:
@@ -287,7 +289,7 @@ class Panel:
         radio = Gtk.Box(spacing=9)
         radio.get_style_context().add_class('card')
         radio.pack_start(label('Wi-Fi', 'section'), True, True, 0)
-        self.refresh_button = button('Actualiser les réseaux', self.scan, glyph='view-refresh-symbolic')
+        self.refresh_button = button(_('Refresh networks'), self.scan, glyph='view-refresh-symbolic')
         radio.pack_start(self.refresh_button, False, False, 0)
         self.toggle = Gtk.Switch(valign=Gtk.Align.CENTER)
         self.toggle.get_accessible().set_name('Wi-Fi')
@@ -295,7 +297,7 @@ class Panel:
         radio.pack_start(self.toggle, False, False, 0)
         page.pack_start(radio, False, False, 0)
         self.adapter = Gtk.ComboBoxText()
-        self.adapter.get_accessible().set_name('Interface Wi-Fi')
+        self.adapter.get_accessible().set_name(_('Wi-Fi interface'))
         self.adapter.connect('changed', self.select_device)
         self.adapter_choices = ()
         page.pack_start(self.adapter, False, False, 0)
@@ -309,24 +311,24 @@ class Panel:
         status.pack_start(self.active_name, False, False, 0)
         status.pack_start(self.active_status, False, False, 0)
         active.pack_start(status, True, True, 0)
-        self.disconnect_button = button('Déconnecter', self.disconnect, glyph='network-offline-symbolic')
+        self.disconnect_button = button(_('Disconnect'), self.disconnect, glyph='network-offline-symbolic')
         active.pack_end(self.disconnect_button, False, False, 0)
         page.pack_start(active, False, False, 0)
-        self.network_header = label('Réseaux disponibles', 'section')
+        self.network_header = label(_('Available networks'), 'section')
         page.pack_start(self.network_header, False, False, 0)
         self.networks = Rows(self.choose_network)
         self.network_scroll = scroll(self.networks.list)
         page.pack_start(self.network_scroll, False, False, 0)
-        self.empty = label('Aucun réseau disponible.', 'muted', wrap=True)
+        self.empty = label(_('No networks available.'), 'muted', wrap=True)
         page.pack_start(self.empty, False, False, 0)
         shortcuts = Gtk.Box(spacing=6)
-        self.hidden_button = button('Réseau masqué', self.hidden)
-        self.saved_button = button('Enregistrés', lambda: self.go('saved', 'Réseaux enregistrés'))
-        self.info_button = button('Détails', self.show_details)
+        self.hidden_button = button(_('Hidden network'), self.hidden)
+        self.saved_button = button(_('Saved'), lambda: self.go('saved', _('Saved networks')))
+        self.info_button = button(_('Details'), self.show_details)
         for item in (self.hidden_button, self.saved_button, self.info_button):
             shortcuts.pack_start(item, True, True, 0)
         page.pack_start(shortcuts, False, False, 0)
-        self.system_retry = button('Vérifier le service', self.check_service)
+        self.system_retry = button(_('Check the service'), self.check_service)
         page.pack_start(self.system_retry, False, False, 0)
         return page
 
@@ -334,7 +336,7 @@ class Panel:
         page = vertical()
         self.saved = Rows(self.choose_profile)
         page.pack_start(scroll(self.saved.list, maximum=275), False, False, 0)
-        self.saved_empty = label('Aucun profil Wi-Fi enregistré.', 'muted')
+        self.saved_empty = label(_('No saved Wi-Fi profiles.'), 'muted')
         page.pack_start(self.saved_empty, False, False, 0)
         return page
 
@@ -363,10 +365,10 @@ class Panel:
         self.notice()
         self.clear_form()
         if self.saved_profile is not None:
-            self.go('saved', 'Réseaux enregistrés')
+            self.go('saved', _('Saved networks'))
             self.saved_profile = None
         else:
-            self.go('main', 'Réseau')
+            self.go('main', _('Network'))
 
     def clear_form(self):
         if self.join is not None:
@@ -436,16 +438,16 @@ class Panel:
             ('network-wired-symbolic' if ethernet and not connected else 'network-wireless-offline-symbolic'),
             Gtk.IconSize.MENU)
         if connected:
-            status = 'Connecté  ·  ' + ap_details(ap) if ap else 'Connecté'
+            status = _('Connected') + '  ·  ' + ap_details(ap) if ap else _('Connected')
         elif ethernet:
-            status = 'Ethernet connecté'
+            status = _('Ethernet connected')
         else:
             status = SERVICE_MESSAGES.get(state.service, self.wifi_status(device))
         self.active_status.set_text(status)
         if not can_wifi and ethernet:
             self.empty.set_text(self.wifi_status(device))
         else:
-            self.empty.set_text('Recherche en cours…' if state.scanning else 'Aucun réseau disponible.')
+            self.empty.set_text(_('Scanning…') if state.scanning else _('No networks available.'))
         available = [item for item in state.networks if not item.strongest.active]
         self.networks.update((item.key, ssid_label(item.strongest.ssid), ap_details(item.strongest),
                               item.strongest.signal, 'emblem-default-symbolic' if item.target.profile
@@ -456,7 +458,7 @@ class Panel:
         self.networks.list.set_sensitive(not self.busy)
         self.empty.set_visible((can_wifi and not available) or bool(ethernet and not can_wifi))
         self.saved.update((profile.uuid, profile.name or ssid_label(profile.ssid),
-                           'Connecté' if profile.active else SECURITY_LABELS[profile.security],
+                           _('Connected') if profile.active else SECURITY_LABELS[profile.security],
                            None, 'go-next-symbolic') for profile in state.profiles)
         self.saved_empty.set_visible(not state.profiles)
         if self.stack.get_visible_child_name() == 'details':
@@ -469,14 +471,14 @@ class Panel:
 
     def wifi_status(self, device):
         if device is None:
-            return 'Aucune interface Wi-Fi détectée.'
+            return _('No Wi-Fi interface detected.')
         if not device.managed:
-            return 'Cette interface Wi-Fi n’est pas gérée par NetworkManager.'
+            return _('This Wi-Fi interface is not managed by NetworkManager.')
         if not self.state.hardware:
-            return 'Wi-Fi bloqué par le matériel ou le système.'
+            return _('Wi-Fi blocked by the hardware or system.')
         if not self.state.wifi:
-            return 'Wi-Fi désactivé.'
-        return STATES.get(device.state, 'Connexion en cours…')
+            return _('Wi-Fi is off.')
+        return STATES.get(device.state, _('Connecting…'))
 
     def select_device(self, combo):
         if not self.wifi_sync and combo.get_active_id():
@@ -516,7 +518,7 @@ class Panel:
         elif ap.security in SUPPORTED:
             self.show_join(request)
         else:
-            self.notice('Cette sécurité nécessite un profil configuré dans NetworkManager.')
+            self.notice(_('This security type requires a profile configured in NetworkManager.'))
 
     def hidden(self):
         self.show_join(Join(self.state.selected, hidden=True))
@@ -531,16 +533,16 @@ class Panel:
         if request.ssid:
             form.pack_start(label(ssid_label(request.ssid), 'section'), False, False, 0)
         else:
-            form.pack_start(label('Nom du réseau', 'section'), False, False, 0)
+            form.pack_start(label(_('Network name'), 'section'), False, False, 0)
         self.ssid = Gtk.Entry(text=ssid_label(request.ssid) if request.ssid else '', max_length=32)
-        self.ssid.get_accessible().set_name('Nom du réseau')
+        self.ssid.get_accessible().set_name(_('Network name'))
         self.ssid.connect('activate', lambda *_: self.submit())
         if not request.ssid:
             form.pack_start(self.ssid, False, False, 0)
         options = ((OPEN, WPA2, WPA3, OWE) if not request.ssid else
                    (WPA3, WPA2) if request.security == TRANSITION else (request.security,))
         self.security = Gtk.ComboBoxText()
-        self.security.get_accessible().set_name('Type de sécurité')
+        self.security.get_accessible().set_name(_('Security type'))
         for key in options:
             self.security.append(key, SECURITY_LABELS[key])
         self.security.set_active(0)
@@ -548,25 +550,25 @@ class Panel:
             form.pack_start(self.security, False, False, 0)
         self.password_row = Gtk.Box(spacing=6)
         self.password = Gtk.Entry(visibility=False, input_purpose=Gtk.InputPurpose.PASSWORD,
-                                  placeholder_text='Mot de passe', max_length=64)
-        self.password.get_accessible().set_name('Mot de passe Wi-Fi')
+                                  placeholder_text=_('Password'), max_length=64)
+        self.password.get_accessible().set_name(_('Wi-Fi password'))
         self.password.connect('activate', lambda *_: self.submit())
         self.password_row.pack_start(self.password, True, True, 0)
-        self.reveal = button('Afficher le mot de passe', self.reveal_password, glyph='view-reveal-symbolic')
+        self.reveal = button(_('Show password'), self.reveal_password, glyph='view-reveal-symbolic')
         self.password_row.pack_start(self.reveal, False, False, 0)
         form.pack_start(self.password_row, False, False, 0)
         self.security.connect('changed', lambda *_: self.password_visibility())
-        self.remember = Gtk.CheckButton(label='Enregistrer pour les prochaines connexions', active=not temporary)
+        self.remember = Gtk.CheckButton(label=_('Save for future connections'), active=not temporary)
         if not temporary:
             form.pack_start(self.remember, False, False, 0)
         else:
-            form.pack_start(label('Connexion temporaire. Le profil enregistré est conservé.', 'muted', wrap=True),
+            form.pack_start(label(_('Temporary connection. The saved profile is preserved.'), 'muted', wrap=True),
                             False, False, 0)
-        self.submit_button = button('Se connecter', self.submit, style='primary')
+        self.submit_button = button(_('Connect'), self.submit, style='primary')
         form.pack_start(self.submit_button, False, False, 0)
         form.show_all()
         self.password_visibility()
-        self.go('form', 'Réseau masqué' if not request.ssid else 'Connexion Wi-Fi')
+        self.go('form', _('Hidden network') if not request.ssid else _('Wi-Fi connection'))
         if not request.ssid:
             self.ssid.grab_focus()
         elif self.security.get_active_id() in PERSONAL:
@@ -581,14 +583,14 @@ class Panel:
             self.password.set_text('')
         self.password.set_visibility(False)
         self.reveal.set_image(icon('view-reveal-symbolic'))
-        self.reveal.set_tooltip_text('Afficher le mot de passe')
-        self.reveal.get_accessible().set_name('Afficher le mot de passe')
+        self.reveal.set_tooltip_text(_('Show password'))
+        self.reveal.get_accessible().set_name(_('Show password'))
 
     def reveal_password(self):
         reveal = not self.password.get_visibility()
         self.password.set_visibility(reveal)
         self.reveal.set_image(icon('view-conceal-symbolic' if reveal else 'view-reveal-symbolic'))
-        title = 'Masquer le mot de passe' if reveal else 'Afficher le mot de passe'
+        title = _('Hide password') if reveal else _('Show password')
         self.reveal.set_tooltip_text(title)
         self.reveal.get_accessible().set_name(title)
 
@@ -607,7 +609,7 @@ class Panel:
                       if not request.ssid and profile.ssid == ssid and profile.security == security
                       and request.path in profile.devices), None)
         if not saved and not valid_password(security, password):
-            self.notice('Mot de passe Wi-Fi invalide. Vérifiez sa longueur.')
+            self.notice(_('Invalid Wi-Fi password. Check its length.'))
             self.password.grab_focus()
             return
         self.password.set_text('')
@@ -624,29 +626,29 @@ class Panel:
         self.saved_profile = uuid
         caption = SECURITY_LABELS[profile.security]
         if profile.hidden:
-            caption += '  ·  Réseau masqué'
-        caption += '  ·  Auto' if profile.autoconnect else '  ·  Manuel'
+            caption += '  ·  ' + _('Hidden network')
+        caption += '  ·  ' + (_('Automatic') if profile.autoconnect else _('Manual'))
         self.form_body.pack_start(label(profile.name, 'section'), False, False, 0)
         self.form_body.pack_start(label(caption, 'muted', wrap=True), False, False, 0)
         path = self.state.selected if self.state.selected in profile.devices else next(iter(profile.devices), '')
-        activate = button('Se connecter', lambda: self.connect(
+        activate = button(_('Connect'), lambda: self.connect(
             Join(path, profile.ssid, profile.security, hidden=profile.hidden, profile=uuid)), style='primary')
         activate.set_sensitive(bool(path) and self.state.wifi and not profile.active)
         self.form_body.pack_start(activate, False, False, 0)
-        self.form_body.pack_start(button('Oublier ce réseau…', lambda: self.confirm_forget(uuid)), False, False, 0)
+        self.form_body.pack_start(button(_('Forget this network…'), lambda: self.confirm_forget(uuid)), False, False, 0)
         self.form_body.show_all()
-        self.go('form', 'Profil Wi-Fi')
+        self.go('form', _('Wi-Fi profile'))
 
     def confirm_forget(self, uuid):
         self.clear_form()
         self.notice()
-        self.form_body.pack_start(label('Supprimer ce profil de NetworkManager ? Une connexion active peut être interrompue.',
+        self.form_body.pack_start(label(_('Remove this profile from NetworkManager? This may interrupt an active connection.'),
                                        wrap=True), False, False, 0)
-        self.form_body.pack_start(button('Oublier le réseau', lambda: self.forget(uuid), style='primary'),
+        self.form_body.pack_start(button(_('Forget network'), lambda: self.forget(uuid), style='primary'),
                                   False, False, 0)
-        self.form_body.pack_start(button('Annuler', lambda: self.choose_profile(uuid)), False, False, 0)
+        self.form_body.pack_start(button(_('Cancel'), lambda: self.choose_profile(uuid)), False, False, 0)
         self.form_body.show_all()
-        self.go('form', 'Oublier le réseau')
+        self.go('form', _('Forget network'))
 
     def forget(self, uuid):
         self.begin()
@@ -665,7 +667,7 @@ class Panel:
             if not error:
                 self.clear_form()
                 self.saved_profile = None
-                self.go('main', 'Réseau')
+                self.go('main', _('Network'))
             if auth and request.profile and request.security in PERSONAL:
                 alternate = Join(request.path, request.ssid, request.security, request.ap_path, request.hidden)
                 retry = lambda: self.show_join(alternate, temporary=True)
@@ -688,7 +690,7 @@ class Panel:
         self.saved.list.set_sensitive(False)
         self.update(self.state)
         if connecting:
-            self.notice('Connexion en cours…')
+            self.notice(_('Connecting…'))
             self.alert.get_style_context().remove_class('error')
 
     def end(self, error, retry=None):
@@ -706,7 +708,7 @@ class Panel:
 
     def show_details(self):
         self.notice()
-        self.go('details', 'Informations réseau')
+        self.go('details', _('Network information'))
         self.render_details()
 
     def render_details(self):
@@ -725,13 +727,13 @@ class Panel:
             header = Gtk.Box(spacing=8)
             header.pack_start(label(heading, 'section'), True, True, 0)
             if self.backend and device.managed:
-                control = button('Modifier', lambda path=device.path: self.choose_ip_profile(path))
+                control = button(_('Edit'), lambda path=device.path: self.choose_ip_profile(path))
                 self.detail_edit_buttons[device.path] = control
                 header.pack_end(control, False, False, 0)
             card.pack_start(header, False, False, 0)
-            state = STATES.get(device.state, 'Connexion en cours…')
+            state = STATES.get(device.state, _('Connecting…'))
             if not device.wifi:
-                state += '  ·  ' + ('Câble branché' if device.carrier else 'Câble débranché')
+                state += '  ·  ' + (_('Cable connected') if device.carrier else _('Cable disconnected'))
             card.pack_start(label(state, 'muted', wrap=True), False, False, 0)
             if device.access_point:
                 card.pack_start(label(ssid_label(device.access_point.ssid), wrap=True), False, False, 0)
@@ -750,7 +752,7 @@ class Panel:
     def choose_ip_profile(self, path):
         profiles = self.backend.editable_profiles(path)
         if not profiles:
-            self.notice('Aucun profil NetworkManager modifiable pour cette interface.')
+            self.notice(_('No editable NetworkManager profile for this interface.'))
             return
         if len(profiles) == 1:
             self.edit_ip_profile(profiles[0])
@@ -759,16 +761,16 @@ class Panel:
         self.clear_form()
         self.ip_page = True
         choice = Gtk.ComboBoxText()
-        choice.get_accessible().set_name('Profil réseau')
+        choice.get_accessible().set_name(_('Network profile'))
         for profile in profiles:
             choice.append(profile.uuid, profile.name)
         choice.set_active(0)
         self.form_body.pack_start(choice, False, False, 0)
-        self.form_body.pack_start(button('Modifier ce profil', lambda: self.edit_ip_profile(
+        self.form_body.pack_start(button(_('Edit this profile'), lambda: self.edit_ip_profile(
             next(profile for profile in profiles if profile.uuid == choice.get_active_id())), style='primary'),
             False, False, 0)
         self.form_body.show_all()
-        self.go('form', 'Choisir un profil')
+        self.go('form', _('Choose a profile'))
         choice.grab_focus()
 
     def edit_ip_profile(self, profile):
@@ -776,7 +778,7 @@ class Panel:
         self.clear_form()
         self.ip_page = True
         self.ip_editor = IPEditor(profile, self.form_body, label, vertical, scroll, button, self.back, self.apply_ip)
-        self.go('form', 'Modifier le profil')
+        self.go('form', _('Edit profile'))
         self.ip_editor.ipv4.mode.grab_focus()
 
     def apply_ip(self):
@@ -796,30 +798,32 @@ class Panel:
         self.clear_form()
         self.ip_editor = None
         self.form_body.set_sensitive(True)
-        self.form_body.pack_start(label('Vérifiez votre connexion avant de conserver ces réglages.', wrap=True),
+        self.form_body.pack_start(label(_('Check your connection before you keep these settings.'), wrap=True),
                                   False, False, 0)
-        counter = label(style='section')
+        counter = label(style='section', wrap=True)
         self.form_body.pack_start(counter, False, False, 0)
         progress = Gtk.ProgressBar()
         self.form_body.pack_start(progress, False, False, 0)
         footer = Gtk.Box(spacing=6)
-        restore = button('Restaurer', self.ip_transaction.abort)
-        keep = button('Conserver', lambda: self.keep_ip(counter, footer), style='primary')
+        restore = button(_('Restore'), self.ip_transaction.abort)
+        keep = button(_('Keep changes'), lambda: self.keep_ip(counter, footer), style='primary')
         footer.pack_start(restore, True, True, 0)
         footer.pack_start(keep, True, True, 0)
         self.form_body.pack_start(footer, False, False, 0)
         self.form_body.show_all()
-        self.go('form', 'Confirmer les réglages IP')
+        self.go('form', _('Confirm IP settings'))
         restore.grab_focus()
 
         def tick():
             remaining = max(0, deadline - boot_time())
-            counter.set_text(f'Restauration automatique dans {math.ceil(remaining)} s')
+            seconds = math.ceil(remaining)
+            counter.set_text(ngettext('Automatic rollback in {seconds} second',
+                                      'Automatic rollback in {seconds} seconds', seconds).format(seconds=seconds))
             progress.set_fraction(min(1, remaining / CONFIRM_SECONDS))
             if not remaining:
                 self.ip_timer = 0
                 footer.set_sensitive(False)
-                self.ip_transaction.abort('Délai écoulé. NetworkManager reprend les réglages précédents.')
+                self.ip_transaction.abort(_('Time expired. NetworkManager is restoring the previous settings.'))
                 return False
             return True
 
@@ -837,7 +841,7 @@ class Panel:
         self.stop_ip_timer()
         self.spinner.show()
         self.spinner.start()
-        counter.set_text('Enregistrement du profil…')
+        counter.set_text(_('Saving profile…'))
         footer.set_sensitive(False)
         self.ip_transaction.keep()
 
@@ -848,7 +852,7 @@ class Panel:
             self.ip_page = False
             self.ip_editor = None
             self.clear_form()
-            self.go('details', 'Informations réseau')
+            self.go('details', _('Network information'))
             self.render_details()
         self.end(error)
 

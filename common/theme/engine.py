@@ -23,6 +23,14 @@ import tempfile
 import uuid
 from hyprland_errors import parse_config_errors
 
+# Resolve shared catalogs in both profiles and in a source checkout.
+_locale_data = Path(os.environ.get('XDG_DATA_HOME') or Path.home() / '.local/share')
+sys.path.insert(0, os.environ.get('HYPRIXE_LOCALE_DIR') or str(_locale_data / 'hyprixe/locale'))
+sys.path.extend(str(parent / 'locale') for parent in Path(__file__).resolve().parents
+                if (parent / 'locale/hyprixe_i18n.py').is_file())
+from hyprixe_i18n import _
+
+
 WALLUST_VERSION = '3.5.1'
 FILES = ('hyprland.lua', 'waybar.css', 'rofi.rasi', 'wlogout.css',
          'kitty.conf', 'hyprlock.conf', 'swaync.css')
@@ -58,7 +66,7 @@ def sha(path):
 
 def rgb(color):
     if not isinstance(color, str) or not HEX.fullmatch(color):
-        raise ValueError('Invalid RGB colour: ' + repr(color))
+        raise ValueError(_('Invalid RGB colour: {colour}').format(colour=repr(color)))
     return tuple(int(color[i:i + 2], 16) / 255 for i in (1, 3, 5))
 
 
@@ -77,11 +85,11 @@ def contrast(a, b):
 
 
 def readable(color, background, ratio):
-    for _ in range(32):
+    for _step in range(32):
         if contrast(color, background) >= ratio:
             return color
         color = hexcolor(v + (1 - v) * .08 for v in rgb(color))
-    raise ValueError('Unable to preserve contrast')
+    raise ValueError(_('Unable to preserve contrast'))
 
 
 def defaults(resources):
@@ -163,18 +171,18 @@ def lit_accent(lightness, chroma, hue, backgrounds):
         color = tinted(lightness + step * .01, chroma, hue)
         if all(contrast(color, b) >= 4.5 for b in backgrounds):
             return color
-    raise ValueError('Cannot fit a readable accent inside the Frosted Glass range')
+    raise ValueError(_('Cannot fit a readable accent inside the Frosted Glass range'))
 
 
 def normalize(raw, base):
     colors = raw['colors']
     if len(colors) != 16:
-        raise ValueError('Wallust must return exactly 16 RGB colours')
+        raise ValueError(_('Wallust must return exactly 16 RGB colours'))
     for color in [raw['background'], raw['foreground'], *colors]:
         rgb(color)
     candidates = accent_candidates(colors)
     if candidates:
-        _, _, source_lightness, source_chroma, hue = candidates[0]
+        _score, _index, source_lightness, source_chroma, hue = candidates[0]
     else:
         source_lightness, source_chroma, hue = max((lch(c) for c in colors), key=lambda c: (c[1], c[0], c[2]))
         if source_chroma < .012:
@@ -217,46 +225,46 @@ def normalize(raw, base):
 
 def validate_palette(palette, base):
     if set(palette) != set(base):
-        raise ValueError('Semantic palette roles do not match Frosted Glass')
+        raise ValueError(_('Semantic palette roles do not match Frosted Glass'))
     for color in palette.values():
         rgb(color)
     if luminance(palette['background']) > .06:
-        raise ValueError('Hyprixe requires a dark background')
+        raise ValueError(_('Hyprixe requires a dark background'))
     for surface in ('background', 'surface', 'surface_alt'):
         for role in ('foreground', 'foreground_muted'):
             if contrast(palette[role], palette[surface]) < 4.5:
-                raise ValueError(f'Insufficient contrast: {role}/{surface}')
+                raise ValueError(_('Insufficient contrast: {role}/{surface}').format(role=role, surface=surface))
     for role in ('selection', 'workspace', 'border_secondary'):
         if contrast(palette['foreground'], palette[role]) < 4.5:
-            raise ValueError('Insufficient text contrast: ' + role)
+            raise ValueError(_('Insufficient text contrast: {role}').format(role=role))
     for role in ('accent', 'accent_alt'):
         if contrast(palette['background'], palette[role]) < 4.5:
-            raise ValueError('Insufficient dark text on accent: ' + role)
+            raise ValueError(_('Insufficient dark text on accent: {role}').format(role=role))
     for role in ('accent', 'accent_alt', 'border', 'border_focus'):
         if contrast(palette[role], palette['background']) < 3:
-            raise ValueError('Invisible accent/border: ' + role)
+            raise ValueError(_('Invisible accent/border: {role}').format(role=role))
     # Preserve the complete historical/default palette and existing fallback.
     # Additional tonal envelopes apply only to transformed wallpaper palettes.
     if palette == base:
         return
     for role in ('background', 'surface', 'surface_alt'):
         if not .003 <= luminance(palette[role]) <= .065 or lch(palette[role])[1] > .025:
-            raise ValueError('Surface outside dark neutral range: ' + role)
+            raise ValueError(_('Surface outside dark neutral range: {role}').format(role=role))
     if not luminance(palette['background']) < luminance(palette['surface']) < luminance(palette['surface_alt']):
-        raise ValueError('Surface hierarchy is not ordered')
+        raise ValueError(_('Surface hierarchy is not ordered'))
     for a, b, minimum in (('background', 'surface', .075), ('surface', 'surface_alt', .055),
                           ('accent', 'accent_alt', .075), ('foreground', 'foreground_muted', .12)):
         if distance(palette[a], palette[b]) < minimum:
-            raise ValueError('Semantic colours too close: ' + a + '/' + b)
+            raise ValueError(_('Semantic colours too close: {first}/{second}').format(first=a, second=b))
     for role in ('accent', 'accent_alt'):
-        lightness, chroma, _ = lch(palette[role])
+        lightness, chroma, _hue = lch(palette[role])
         if not .77 <= lightness <= .855 or not .035 <= chroma <= .135:
-            raise ValueError('Accent outside restrained chroma/lightness range: ' + role)
+            raise ValueError(_('Accent outside restrained chroma/lightness range: {role}').format(role=role))
         if contrast(palette[role], palette['surface_alt']) < 4.5:
-            raise ValueError('Insufficient accent text contrast: ' + role)
+            raise ValueError(_('Insufficient accent text contrast: {role}').format(role=role))
     for role in ('success', 'warning', 'error'):
         if contrast(palette[role], palette['surface_alt']) < 4.5:
-            raise ValueError('Insufficient status contrast: ' + role)
+            raise ValueError(_('Insufficient status contrast: {role}').format(role=role))
 
 
 def render(resources, palette):
@@ -271,9 +279,9 @@ def render(resources, palette):
         try:
             content = TOKEN.sub(lambda match: values[match[1]], template)
         except KeyError as exc:
-            raise ValueError('Unknown semantic template role: ' + str(exc)) from exc
+            raise ValueError(_('Unknown semantic template role: {role}').format(role=exc)) from exc
         if TOKEN.search(content) or '{{' in content or '}}' in content:
-            raise ValueError('Unresolved template token: ' + name)
+            raise ValueError(_('Unresolved template token: {name}').format(name=name))
         result[name] = content
     return result
 
@@ -309,22 +317,22 @@ def validate_outputs(directory, native=True):
     for name in FILES:
         text = (directory / name).read_text()
         if not text.strip() or TOKEN.search(text) or '{{' in text:
-            raise ValueError('Empty/unresolved output: ' + name)
+            raise ValueError(_('Empty/unresolved output: {name}').format(name=name))
         if name.endswith('.css'):
             if not all(re.fullmatch(r'@define-color hx_[a-z_]+ #[0-9a-f]{6};', line)
                        for line in text.splitlines()):
-                raise ValueError('Invalid CSS colour declarations: ' + name)
+                raise ValueError(_('Invalid CSS colour declarations: {name}').format(name=name))
         elif name == 'kitty.conf':
             allowed = r'(?:background|foreground|cursor|cursor_text_color|selection_background|selection_foreground|url_color|color(?:[0-9]|1[0-5]))'
             if not all(re.fullmatch(allowed + r'\s+#[0-9a-f]{6}', line) for line in text.splitlines()):
-                raise ValueError('Invalid Kitty colours')
+                raise ValueError(_('Invalid Kitty colours'))
         elif name == 'rofi.rasi':
             if not re.fullmatch(r'\* \{\n(?:    [a-z-]+: (?:#[0-9a-f]{6}|rgba\(\d+, \d+, \d+, 0\.\d+\));\n)+\}\n', text):
-                raise ValueError('Invalid Rasi colours')
+                raise ValueError(_('Invalid Rasi colours'))
         elif name == 'hyprlock.conf':
             if not all(re.fullmatch(r'\$hx_[a-z]+ = rgba\([0-9a-f]{8}\)(?: rgba\([0-9a-f]{8}\) 45deg)?', line)
                        for line in text.splitlines()):
-                raise ValueError('Invalid Hyprlock variables')
+                raise ValueError(_('Invalid Hyprlock variables'))
         elif name == 'hyprland.lua':
             stripped = re.sub(r'--[^\n]*', '', text)
             stripped = re.sub(r'"rgba\([0-9a-f]{8}\)"', 'COLOR', stripped)
@@ -333,7 +341,7 @@ def validate_outputs(directory, native=True):
                        'colors', 'angle', 'group', 'border_active', 'border_inactive',
                        'decoration', 'shadow', 'color', 'COLOR'}
             if not identifiers <= allowed or any(c in stripped for c in "'[];:"):
-                raise ValueError('Hyprland output is not a colour-only fragment')
+                raise ValueError(_('Hyprland output is not a colour-only fragment'))
         if not native:
             continue
         commands = []
@@ -352,7 +360,7 @@ def validate_outputs(directory, native=True):
             parser_env = dict(os.environ, GDK_BACKEND='x11', DISPLAY='', WAYLAND_DISPLAY='') if name.endswith('.css') else None
             result = run(command, env=parser_env)
             if result.returncode or result.stderr.strip():
-                raise ValueError(f'Native parser rejected {name}: {(result.stderr or result.stdout).strip()}')
+                raise ValueError(_('Native parser rejected {name}: {detail}').format(name=name, detail=(result.stderr or result.stdout).strip()))
 
 
 def atomic(path, data):
@@ -372,17 +380,17 @@ def image_valid(path):
     from PIL import Image
     path = Path(path).expanduser().resolve(strict=True)
     if not path.is_file() or any(c in str(path) for c in '\n\r\0'):
-        raise ValueError('Wallpaper must be a regular image file')
+        raise ValueError(_('Wallpaper must be a regular image file'))
     try:
         with Image.open(path) as image:
             if image.width * image.height > 100_000_000:
-                raise ValueError('Wallpaper exceeds 100 megapixels')
+                raise ValueError(_('Wallpaper exceeds 100 megapixels'))
             image.verify()
         # JPEG verify() does little work: decode before replacing a background.
         with Image.open(path) as image:
             image.load()
     except (OSError, SyntaxError, Image.DecompressionBombError) as exc:
-        raise ValueError('Cannot decode wallpaper: ' + str(exc)) from exc
+        raise ValueError(_('Cannot decode wallpaper: {error}').format(error=exc)) from exc
     return path
 
 
@@ -403,14 +411,14 @@ class Engine:
         # Refuse source-tree runtime state, including XDG overrides into a checkout.
         for path in (self.cache, self.state, self.data):
             if not path.is_absolute() or '..' in path.parts:
-                raise ValueError('XDG paths must be absolute and canonical')
+                raise ValueError(_('XDG paths must be absolute and canonical'))
             if path.is_relative_to('/nix/store'):
-                raise ValueError('Runtime state must stay outside the Nix store')
+                raise ValueError(_('Runtime state must stay outside the Nix store'))
             if any((p / '.git').exists() for p in (path.resolve(), *path.resolve().parents)):
-                raise ValueError('Runtime state must stay outside the Git checkout')
+                raise ValueError(_('Runtime state must stay outside the Git checkout'))
             for parent in (path, *path.parents):
                 if parent.is_symlink():
-                    raise ValueError('Runtime state cannot follow directory symlinks')
+                    raise ValueError(_('Runtime state cannot follow directory symlinks'))
 
     @contextmanager
     def locked(self):
@@ -418,7 +426,7 @@ class Engine:
         # This lock must survive deletion of the entire cache/hyprixe tree.
         lock_path = self.state / 'theme.lock'
         if lock_path.is_symlink():
-            raise ValueError('Unsafe theme lock')
+            raise ValueError(_('Unsafe theme lock'))
         with lock_path.open('a') as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
             yield
@@ -427,9 +435,9 @@ class Engine:
         owner = self.cache / '.owner'
         generations = self.cache / 'generations'
         if self.cache.exists() and (owner.is_symlink() or not owner.is_file() or owner.read_text() != OWNER):
-            raise ValueError('Refusing an unowned theme cache: ' + str(self.cache))
+            raise ValueError(_('Refusing an unowned theme cache: {path}').format(path=self.cache))
         if generations.is_symlink() or (self.current.exists() and not self.current.is_symlink()):
-            raise ValueError('Refusing unowned theme cache entries: ' + str(self.cache))
+            raise ValueError(_('Refusing unowned theme cache entries: {path}').format(path=self.cache))
         self.cache.mkdir(parents=True, mode=0o700, exist_ok=True)
         if not owner.exists():
             atomic(owner, OWNER)
@@ -438,25 +446,25 @@ class Engine:
     @staticmethod
     def validate_state(saved):
         if not isinstance(saved, dict) or set(saved) != {'format', 'enabled', 'wallpaper', 'wallpaper_hash'}:
-            raise ValueError('Invalid state fields')
+            raise ValueError(_('Invalid state fields'))
         if saved['format'] != 2 or type(saved['enabled']) is not bool:
-            raise ValueError('Invalid state format/preference')
+            raise ValueError(_('Invalid state format/preference'))
         wallpaper, digest = saved['wallpaper'], saved['wallpaper_hash']
         if wallpaper is not None and (not isinstance(wallpaper, str) or not wallpaper or
                 not Path(wallpaper).is_absolute() or '..' in Path(wallpaper).parts or
                 any(c in wallpaper for c in '\r\n\0')):
-            raise ValueError('Invalid persistent wallpaper path')
+            raise ValueError(_('Invalid persistent wallpaper path'))
         if digest is not None and (not isinstance(digest, str) or not re.fullmatch('[0-9a-f]{64}', digest)):
-            raise ValueError('Invalid persistent wallpaper hash')
+            raise ValueError(_('Invalid persistent wallpaper hash'))
         if wallpaper is None and digest is not None:
-            raise ValueError('Wallpaper hash has no associated path')
+            raise ValueError(_('Wallpaper hash has no associated path'))
         return saved
 
     def save_state(self, saved):
         """Called under the persistent lock; never follow an arbitrary symlink."""
         self.validate_state(saved)
         if self.state_file.is_symlink() and os.readlink(self.state_file) != str(self.current / 'metadata.json'):
-            raise ValueError('Refusing to replace unowned state: ' + str(self.state_file))
+            raise ValueError(_('Refusing to replace unowned state: {path}').format(path=self.state_file))
         text = json.dumps(saved, indent=2) + '\n'
         if not self.state_file.is_symlink() and self.state_file.is_file() and self.state_file.read_text() == text:
             return
@@ -475,16 +483,16 @@ class Engine:
         """
         legacy_link = self.state_file.is_symlink()
         if legacy_link and os.readlink(self.state_file) != str(self.current / 'metadata.json'):
-            raise ValueError('Refusing to replace unowned state: ' + str(self.state_file))
+            raise ValueError(_('Refusing to replace unowned state: {path}').format(path=self.state_file))
         if not legacy_link and self.state_file.exists():
             try:
                 return self.validate_state(json.loads(self.state_file.read_text()))
             except (OSError, ValueError, TypeError) as exc:
-                raise ValueError('Persistent theme state is invalid; preserve/repair ' + str(self.state_file)) from exc
+                raise ValueError(_('Persistent theme state is invalid; preserve/repair {path}').format(path=self.state_file)) from exc
         legacy_wallpaper = self.state / 'wallpaper'
         managed_wallpaper = legacy_wallpaper.is_symlink() and os.readlink(legacy_wallpaper) == str(self.current / 'wallpaper-path')
         if (legacy_wallpaper.exists() or legacy_wallpaper.is_symlink()) and not managed_wallpaper:
-            raise ValueError('Refusing to replace unowned state: ' + str(legacy_wallpaper))
+            raise ValueError(_('Refusing to replace unowned state: {path}').format(path=legacy_wallpaper))
         legacy = legacy_link or managed_wallpaper or self.current.exists() or self.current.is_symlink() or (self.cache / 'generations').exists()
         if not legacy:
             return None
@@ -537,10 +545,12 @@ class Engine:
         """Explain rejection without weakening any palette/manifest checks."""
         meta = self.read()
         if meta and saved and meta.get('state_hash') != self.state_hash(saved):
-            return ('generation state fingerprint differs from persistent state; generation wallpaper: '
-                    + meta['wallpaper'] + '; generation enabled: ' + str(meta['enabled'])
-                    + '; persistent enabled: ' + str(saved['enabled']) + '; run hyprixe-theme refresh')
-        return 'generation files, metadata or checksums are invalid; run hyprixe-theme refresh'
+            return _('generation state fingerprint differs from persistent state; generation wallpaper: '
+                     '{path}; generation enabled: {generation}; persistent enabled: {persistent}; run {command}').format(
+                         path=meta['wallpaper'], generation=meta['enabled'],
+                         persistent=saved['enabled'], command='hyprixe-theme refresh')
+        return _('generation files, metadata or checksums are invalid; run {command}').format(
+            command='hyprixe-theme refresh')
 
     def version(self):
         if not shutil.which('wallust'):
@@ -598,7 +608,7 @@ class Engine:
     def default_image(self):
         path = image_valid(self.default_path)
         if self.bundled_wallpaper is not None and path != self.bundled_wallpaper:
-            raise ValueError('Bundled wallpaper link does not point to the active package')
+            raise ValueError(_('Bundled wallpaper link does not point to the active package'))
         return path
 
     @staticmethod
@@ -609,7 +619,7 @@ class Engine:
 
     def extract(self, wallpaper, directory):
         if self.version() != WALLUST_VERSION:
-            raise ValueError(f'Wallust {WALLUST_VERSION} required (found {self.version() or "absent"})')
+            raise ValueError(_('Wallust {WALLUST_VERSION} required (found {version})').format(WALLUST_VERSION=WALLUST_VERSION, version=self.version() or "absent"))
         target = directory / 'raw.json'
         config = (self.resources / 'wallust.toml').read_text().replace('"@RAW_TARGET@"', json.dumps(str(target)))
         (directory / 'wallust.toml').write_text(config)
@@ -617,7 +627,7 @@ class Engine:
                       '--templates-dir', str(self.resources), '--skip-sequences', '--no-hooks',
                       '--quiet', 'run', str(wallpaper), '--no-cache', '--dynamic-threshold'])
         if result.returncode or not target.is_file():
-            raise ValueError('Wallust extraction failed: ' + (result.stderr.strip() or str(result.returncode)))
+            raise ValueError(_('Wallust extraction failed: {error}').format(error=result.stderr.strip() or result.returncode))
         return json.loads(target.read_text())
 
     def publish(self, generation):
@@ -631,13 +641,13 @@ class Engine:
     def apply_image(self, wallpaper):
         result = run(['awww', 'img', '--resize', 'crop', '--transition-type', 'none', str(wallpaper)])
         if result.returncode:
-            raise ValueError('awww could not apply wallpaper: ' + result.stderr.strip())
+            raise ValueError(_('awww could not apply wallpaper: {error}').format(error=result.stderr.strip()))
 
     def guard_wallpaper_link(self):
         link = self.current_wallpaper
         if link.exists() or link.is_symlink():
             if not link.is_symlink() or link.lstat().st_uid != os.getuid():
-                raise ValueError('Refusing an unmanaged current-wallpaper: ' + str(link))
+                raise ValueError(_('Refusing an unmanaged current-wallpaper: {path}').format(path=link))
 
     def link_wallpaper(self, wallpaper):
         """Derived presentation path, never a second source of selection state."""
@@ -674,20 +684,20 @@ class Engine:
                 if result.returncode:
                     raise ValueError((result.stderr or result.stdout).strip())
             except (OSError, ValueError, subprocess.SubprocessError) as exc:
-                print('WARNING: Login theme sync failed; session theme is active: ' + str(exc), file=sys.stderr)
+                print(_('WARNING: Login theme sync failed; session theme is active: ') + str(exc), file=sys.stderr)
 
     def reload(self):
         warnings = []
         if os.environ.get('HYPRLAND_INSTANCE_SIGNATURE') and shutil.which('hyprctl'):
             result = run(['hyprctl', 'reload'])
             if result.returncode:
-                raise ValueError('Hyprland reload failed: ' + result.stderr.strip())
+                raise ValueError(_('Hyprland reload failed: {error}').format(error=result.stderr.strip()))
             errors = run(['hyprctl', 'configerrors', '-j'])
             if errors.returncode:
-                raise ValueError('Hyprland configerrors query failed: ' + (errors.stderr or errors.stdout).strip())
+                raise ValueError(_('Hyprland configerrors query failed: ') + (errors.stderr or errors.stdout).strip())
             messages = parse_config_errors(errors.stdout)
             if messages:
-                raise ValueError('Hyprland configerrors: ' + '\n'.join(messages))
+                raise ValueError(_('Hyprland configerrors: ') + '\n'.join(messages))
         # SIGUSR1 in Kitty 0.41 (Trixie) reloads config, SIGUSR2 is Waybar's
         # supported reload. Signal only our user's processes with a handler.
         for name, signum in (('waybar', signal.SIGUSR2), ('kitty', signal.SIGUSR1)):
@@ -706,7 +716,7 @@ class Engine:
             if run(['pgrep', '-u', str(os.getuid()), '-x', r'swaync|\.swaync-wrapped']).returncode == 0:
                 result = run(['swaync-client', '--reload-css'])
                 if result.returncode:
-                    warnings.append('SwayNC: CSS reload failed')
+                    warnings.append(_('SwayNC: CSS reload failed'))
         return warnings
 
     def transact(self, wallpaper=None, *, enabled=None, force=False, apply=True, reload=True, use_default=False, restore=False, initialize=False, reapply=False):
@@ -718,7 +728,7 @@ class Engine:
                 if not restore:
                     raise
                 saved, state_error = None, True
-                print('WARNING: Invalid theme state; restoring defaults without changing preferences.', file=sys.stderr)
+                print(_('WARNING: Invalid theme state; restoring defaults without changing preferences.'), file=sys.stderr)
             def persist(value):
                 if not state_error:
                     self.save_state(value)
@@ -754,10 +764,10 @@ class Engine:
                 path = self.default_image() if requested == self.default_path else image_valid(requested)
             except (OSError, ValueError) as exc:
                 if wallpaper is not None:
-                    raise ValueError('Invalid wallpaper; previous theme preserved: ' + str(exc)) from exc
+                    raise ValueError(_('Invalid wallpaper; previous theme preserved: {error}').format(error=exc)) from exc
                 path = self.default_image()
                 fallback_wallpaper = True
-                print('WARNING: Selected wallpaper unavailable; using Frosted Glass wallpaper and preserving its saved path/preference.', file=sys.stderr)
+                print(_('WARNING: Selected wallpaper unavailable; using Frosted Glass wallpaper and preserving its saved path/preference.'), file=sys.stderr)
             digest = sha(path)
             self.guard_wallpaper_link()
             persistent_path = self.default_path if path == self.bundled_wallpaper else path
@@ -793,7 +803,7 @@ class Engine:
                         source = 'wallust-calibrated' if calibrated else 'wallust'
                     except (OSError, ValueError, KeyError, subprocess.SubprocessError) as exc:
                         source = 'fallback'
-                        print('WARNING: ' + str(exc) + '; using Frosted Glass colours.', file=sys.stderr)
+                        print(_('WARNING: ') + str(exc) + '; using Frosted Glass colours.', file=sys.stderr)
                 try:
                     outputs = render(self.resources, palette)
                     for name, content in outputs.items():
@@ -809,7 +819,7 @@ class Engine:
                     palette, source = dict(self.base), 'fallback'
                     validate_outputs(stage)
                 if sha(path) != digest:
-                    raise ValueError('Wallpaper changed during generation; retry')
+                    raise ValueError(_('Wallpaper changed during generation; retry'))
                 atomic(stage / 'palette.json', json.dumps(palette, indent=2) + '\n')
                 atomic(stage / 'wallpaper-path', str(path) + '\n')
                 meta = {'format': 1, 'enabled': is_enabled, 'wallpaper': str(path),
@@ -834,7 +844,7 @@ class Engine:
                     self.publish(destination)
                     if reload:
                         for warning in self.reload():
-                            print('WARNING: ' + warning, file=sys.stderr)
+                            print(_('WARNING: ') + warning, file=sys.stderr)
                     persist(selected)
                 except BaseException:
                     if linked:
@@ -872,12 +882,12 @@ class Engine:
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description='Hyprixe dynamic Frosted Glass colours')
+    parser = argparse.ArgumentParser(description=_('Hyprixe dynamic Frosted Glass colours'))
     parser.add_argument('action', choices=('apply', 'refresh', 'status', 'default', 'enable', 'disable', 'restore', 'init'))
     parser.add_argument('wallpaper', nargs='?')
     args = parser.parse_args(argv)
     if (args.action == 'apply') != (args.wallpaper is not None):
-        parser.error('apply requires exactly one image; other actions take no image')
+        parser.error(_('apply requires exactly one image; other actions take no image'))
     try:
         engine = Engine()
         if args.action == 'status':
@@ -885,22 +895,23 @@ def main(argv=None):
                 saved = engine.load_state(migrate=True)
                 cache = engine.cache_status(saved)
                 meta = engine.read() if cache == 'valid' else None
-                print('dynamic theming: ' + ('enabled' if saved and saved['enabled'] else 'disabled'))
-                print('current wallpaper: ' + str(saved['wallpaper'] or 'none' if saved else 'none'))
-                print('wallpaper hash: ' + str(saved['wallpaper_hash'] or 'none' if saved else 'none'))
-                print('cache: ' + cache)
+                print(_('dynamic theming: {status}').format(status=_('enabled') if saved and saved['enabled'] else _('disabled')))
+                print(_('current wallpaper: {path}').format(path=(saved or {}).get('wallpaper') or _('none')))
+                print(_('wallpaper hash: {digest}').format(digest=(saved or {}).get('wallpaper_hash') or _('none')))
+                print(_('cache: {status}').format(status={'valid': _('valid'), 'invalid': _('invalid'),
+                                                         'missing': _('missing')}[cache]))
                 stable = engine.current_wallpaper
-                print('wallpaper link: ' + ('valid' if stable.is_symlink() and stable.is_file() else
-                                            'invalid' if stable.exists() or stable.is_symlink() else 'missing'))
+                print(_('wallpaper link: {status}').format(status=_('valid') if stable.is_symlink() and stable.is_file()
+                      else _('invalid') if stable.exists() or stable.is_symlink() else _('missing')))
                 if cache == 'invalid':
-                    print('cache reason: ' + engine.cache_reason(saved))
-                palette = ('dynamic' if meta['source'].startswith('wallust') else 'default') if meta else 'unavailable'
-                print('palette: ' + palette)
+                    print(_('cache reason: {reason}').format(reason=engine.cache_reason(saved)))
+                palette = (_('dynamic') if meta['source'].startswith('wallust') else _('default')) if meta else _('unavailable')
+                print(_('palette: {palette}').format(palette=palette))
                 if meta:
-                    print('active wallpaper: ' + meta['wallpaper'])
-                    print('palette source: ' + meta['source'])
-                    print('last generation: ' + meta['created'])
-                print('Wallust version: ' + str(engine.version() or 'absent'))
+                    print(_('active wallpaper: {path}').format(path=meta['wallpaper']))
+                    print(_('palette source: {source}').format(source=meta['source']))
+                    print(_('last generation: {date}').format(date=meta['created']))
+                print(_('Wallust version: ') + str(engine.version() or 'absent'))
             return 0
         action = args.action
         wallpaper = Path(args.wallpaper) if args.wallpaper else None
@@ -912,7 +923,7 @@ def main(argv=None):
                         reapply=action in ('apply', 'default'))
         return 0
     except (OSError, ValueError, KeyError, subprocess.SubprocessError) as exc:
-        print('ERROR: ' + str(exc), file=sys.stderr)
+        print(_('ERROR: ') + str(exc), file=sys.stderr)
         return 1
 
 

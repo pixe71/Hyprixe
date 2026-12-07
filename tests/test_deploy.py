@@ -3,6 +3,7 @@ import importlib.util
 import io
 import json
 import os
+import subprocess
 import sys
 from pathlib import Path
 import tempfile
@@ -59,6 +60,55 @@ class DeploymentTests(unittest.TestCase):
         self.assertNotIn('LIBGL', (self.roots['config'] / 'hypr/profile.lua').read_text())
         self.assertTrue((self.roots['config'] / 'hypr/scripts/Wallpaper.sh').stat().st_mode & 0o111)
         self.assertEqual((self.roots['data'] / 'hyprixe/wallpapers/min_forest.jpg').read_bytes(), (source_path(ROOT, 'wallpapers/min_forest.jpg')).read_bytes())
+
+    def test_installed_scripts_use_the_shared_catalogs(self):
+        self.roots['config'] = self.home / 'custom config'
+        self.roots['data'] = self.home / 'custom data'
+        self.install()
+        scripts = self.roots['config'] / 'hypr/scripts'
+        self.assertTrue((scripts / 'i18n.sh').is_file())
+        self.assertTrue((self.roots['data'] / 'hyprixe/locale/fr/LC_MESSAGES/hyprixe.mo').is_file())
+        bin_dir = self.home / '.local/bin'
+        for name, body in {
+            'uwsm': 'printf "%s\\n" "$@" > "$HOME/uwsm-args"\n',
+            'rofi': 'cat >/dev/null\nprintf "%s\\n" "$@" > "$HOME/rofi-args"\nprintf "0\\n"\n',
+            'hyprctl': '''case "$1" in
+    clients) printf '%s\\n' '[{"mapped":true,"class":"Terminal","title":"Test","address":"0xab"}]' ;;
+    dispatch) printf '%s\\n' "$2" > "$HOME/focus"; printf 'ok\\n' ;;
+esac
+''',
+            'systemctl': 'exit 1\n',
+            'awww-daemon': 'touch "$HOME/wallpaper-daemon"\n',
+        }.items():
+            path = bin_dir / name
+            path.write_text('#!/bin/sh\n' + body)
+            path.chmod(0o755)
+        runtime = self.home / 'runtime'
+        runtime.mkdir()
+        env = dict(os.environ, LANGUAGE='fr_CA', LC_ALL='en_US.UTF-8', XDG_RUNTIME_DIR=str(runtime),
+                   XDG_CONFIG_HOME=str(self.roots['config']), XDG_DATA_HOME=str(self.roots['data']),
+                   PATH=str(bin_dir) + os.pathsep + os.environ['PATH'])
+        env.pop('HYPRIXE_LOCALE_DIR', None)
+
+        def run(script):
+            return subprocess.run([scripts / (script + '.sh')], env=env, check=True, timeout=10,
+                                  capture_output=True, encoding='utf-8')
+
+        run('RofiLauncher')
+        args = (self.home / 'uwsm-args').read_text(encoding='utf-8')
+        self.assertIn('-theme-str\n', args)
+        self.assertIn('placeholder: "Rechercher…"', args)
+        run('WindowSwitcher')
+        args = (self.home / 'rofi-args').read_text(encoding='utf-8')
+        self.assertIn('-p\nFenêtres\n', args)
+        self.assertIn('address:0xab', (self.home / 'focus').read_text())
+        translated = subprocess.check_output(
+            [bin_dir / 'hyprixe-i18n', 'text', 'Wallpaper deferred until UWSM graphical-session.target is active.'],
+            env=env, encoding='utf-8')
+        self.assertEqual(run('Wallpaper').stdout, translated)
+        self.assertNotIn('deferred', translated)
+        run('WallpaperDaemon')
+        self.assertTrue((self.home / 'wallpaper-daemon').is_file())
 
     def test_dynamic_imports_use_explicit_target_roots_despite_foreign_environment(self):
         imports = {'kitty/kitty.conf': 'kitty.conf', 'hypr/rofi/wallust/colors-rofi.rasi': 'rofi.rasi',
@@ -244,7 +294,9 @@ class DeploymentTests(unittest.TestCase):
         self.assertTrue(style.is_file())
         self.assertTrue((style.parent / 'style/Frosted-Glass.css').is_file())
         unit = (self.roots['config'] / 'systemd/user/waybar.service.d/hyprixe.conf').read_text()
-        self.assertIn(f'-c "{waybar}" -s "{style}"', unit)
+        helper = self.home / '.local/bin/hyprixe-i18n'
+        self.assertIn(f'ExecStart="{helper}" waybar "', unit)
+        self.assertIn(f'"{waybar}" "{style}"', unit)
         self.assertNotIn('@HYPR_CONFIG@', unit)
         for name, script in (('hyprixe-awww', 'WallpaperDaemon.sh'),
                              ('hyprixe-wallpaper', 'Wallpaper.sh'),

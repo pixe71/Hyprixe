@@ -7,11 +7,19 @@ from pathlib import Path
 import sys
 
 
+# Resolve shared catalogs in both profiles and in a source checkout.
+_locale_data = Path(os.environ.get('XDG_DATA_HOME') or Path.home() / '.local/share')
+sys.path.insert(0, os.environ.get('HYPRIXE_LOCALE_DIR') or str(_locale_data / 'hyprixe/locale'))
+sys.path.extend(str(parent / 'locale') for parent in Path(__file__).resolve().parents
+                if (parent / 'locale/hyprixe_i18n.py').is_file())
+from hyprixe_i18n import _
+
+
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=_('Open the Hyprixe network panel in the graphical user session.'))
     parser.parse_args(argv)
     if not hasattr(os, 'geteuid') or os.geteuid() == 0:
-        print('hyprixe-network doit être lancé par l’utilisateur de la session.', file=sys.stderr)
+        print(_('hyprixe-network must be run by the session user.'), file=sys.stderr)
         return 1
     data = Path(os.environ.get('XDG_DATA_HOME') or Path.home() / '.local/share')
     resources = Path(os.environ.get('HYPRIXE_NETWORK_RESOURCES') or data / 'hyprixe/network')
@@ -26,11 +34,11 @@ def main(argv=None):
         from model import application_id
         from ui import Panel
     except (ImportError, ValueError):
-        print('hyprixe-network : les composants GTK 3 ou les ressources Hyprixe sont indisponibles.',
+        print(_('hyprixe-network: GTK 3 components or Hyprixe resources are unavailable.'),
               file=sys.stderr)
         return 1
     if not Gtk.init_check()[0]:
-        print('hyprixe-network : ouvrez cette commande dans la session graphique.', file=sys.stderr)
+        print(_('hyprixe-network: run this command inside the graphical session.'), file=sys.stderr)
         return 1
     try:
         gi.require_version('GtkLayerShell', '0.1')
@@ -49,7 +57,7 @@ def main(argv=None):
         Gio.bus_get_sync(Gio.BusType.SESSION, None)
         app.register(None)
     except GLib.Error:
-        print('hyprixe-network : le bus de la session utilisateur est indisponible.', file=sys.stderr)
+        print(_('hyprixe-network: the user session bus is unavailable.'), file=sys.stderr)
         return 1
 
     def activate(application):

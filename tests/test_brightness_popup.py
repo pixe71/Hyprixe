@@ -67,7 +67,7 @@ class BrightnessPopupTests(unittest.TestCase):
                 patch.object(popup, 'runtime_directory') as runtime, patch.object(popup, 'message') as message:
             self.assertEqual(popup.main(['--toggle']), 0)
             runtime.assert_not_called()
-            message.assert_called_once_with('Aucun périphérique de rétroéclairage.')
+            message.assert_called_once_with(popup._('No backlight device found.'))
 
     def test_logind_arguments_auto_self_fallback_and_permission_denial(self):
         connection = Mock()
