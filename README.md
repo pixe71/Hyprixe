@@ -1,10 +1,9 @@
 # Hyprixe
 ![linux](https://img.shields.io/badge/Linux-FCC624?style=for-the-badge&logo=linux&logoColor=white)![debian](https://img.shields.io/badge/Debian-A81D33?style=for-the-badge&logo=debian&logoColor=white)![nixos](https://img.shields.io/badge/NixOS-5277C3?style=for-the-badge&logo=nixos&logoColor=white)
 
-A Frosted Glass Hyprland desktop built on KoolDots and managed by UWSM.
-The **Debian 13 Trixie** profile includes installation, dated backups,
-restoration and verification. **NixOS 26.05** uses a declarative Flake with
-Home Manager.
+A Hyprland desktop built on KoolDots and managed by UWSM.
+Hyprixe shares one desktop configuration across **Debian 13 Trixie** and
+**NixOS 26.05**.
 
 ## Preview
 
@@ -18,18 +17,15 @@ Hyprixe combines a translucent blue/grey desktop, cyan accents, compositor blur
 and rounded surfaces. Waybar, Rofi, Wlogout, Kitty, Dolphin and SDDM share that
 visual direction. Dolphin uses a lighter neutral glass variant.
 
-The Debian profile defaults to native hardware and offers a separate VMware
-compatibility mode.
-
 ## Platform profiles
 
 Hyprixe uses a shared Core under `common/` and platform integrations under
 `profiles/`. Desktop configuration has one source for all platforms.
 
-| Platform | Status | Installation |
+| Platform | Deployment and recovery | Installation |
 | --- | --- | --- |
-| Debian 13 Trixie | Supported | [Debian guide](docs/wiki/Installation.md) |
-| NixOS 26.05 · Home Manager release-26.05 · `x86_64-linux` | Supported | [NixOS guide](docs/nixos-installation.md) |
+| Debian 13 Trixie | Native or VMware installer with dated file backups | [Debian guide](docs/wiki/Debian-Installation.md) |
+| NixOS 26.05 · Home Manager release-26.05 · `x86_64-linux` | Declarative Flake modules with generation rollback | [NixOS guide](docs/wiki/NixOS-Installation.md) |
 
 Both profiles use Hyprland with UWSM. The validated NixOS login setup uses
 SDDM with its X11 greeter. [Architecture](docs/wiki/Architecture.md)
@@ -40,10 +36,13 @@ SDDM with its X11 greeter. [Architecture](docs/wiki/Architecture.md)
 - UWSM-managed Hyprland with four persistent workspaces and audited Lua bindings.
 - Top Waybar with a collapsible tray, application icons and adaptive CPU-temperature/root-storage reporting.
 - Rofi applications and window menus with wallpaper/sidebar; compact clipboard history.
+- [Display projection](docs/wiki/Display-Projection.md) with four modes and automatic rollback if a change goes unconfirmed.
+- Native [network](docs/wiki/Network.md) and [Bluetooth](docs/wiki/Bluetooth.md) panels, accessible from Waybar and keyboard shortcuts.
+- Desktop interfaces in English, French, Spanish and German. [Internationalization guide](docs/wiki/Internationalization.md)
 - Four-action Wlogout menu: Lock, Logout, Shutdown and Reboot, with confirmations.
 - Kitty with Zsh, pinned upstream Powerlevel10k, autosuggestions and syntax highlighting.
 - Dolphin with Kvantum glass paint, Hyprlock/Hypridle, SwayNC notifications and managed wallpaper startup.
-- Screenshots, file-level deployment backups on Debian and declarative generations on NixOS.
+- Screenshots with keyboard shortcuts for full-screen and area capture.
 
 ## Dynamic Wallpaper Theming
 
@@ -83,30 +82,31 @@ See the [Dynamic Wallpaper Theming guide](docs/wiki/Dynamic-Theming.md) for comm
 | Login / lock / idle | SDDM Hyprixe Frosted, Hyprlock, Hypridle |
 | Notifications / wallpaper | SwayNC, awww |
 | Clipboard / screenshots | cliphist, wl-clipboard, grim, slurp |
+| Network / Bluetooth panels | GTK 3, NetworkManager through libnm, BlueZ through D-Bus |
 | Installation / validation | Debian Bash entrypoints, NixOS Flake, Python helpers and isolated tests |
 
 Hyprixe scripts remain **Bash**, regardless of the interactive shell.
 
 ## Requirements
 
-NixOS requires an existing x86_64 installation of NixOS 26.05, Flakes and
-integrated Home Manager release-26.05. SDDM and greeter synchronization are
-optional. [NixOS prerequisites](docs/nixos-installation.md)
-
-Debian 13 Trixie, a normal sudo-enabled user, Git/Python 3 and **SDDM with its
-Qt 6 greeter already installed** are required. A first install needs network
-access and may build compatible Waybar/Rofi/awww binaries.
+- **Debian** requires Debian 13 Trixie, working graphics drivers, a
+  sudo-enabled desktop account, Git, Bash, Python 3 and SDDM with its
+  Qt 6 greeter already installed. A first install needs network access and
+  may build compatible Waybar, Rofi and awww binaries. [Debian requirements](docs/wiki/Debian-Installation.md#requirements)
+- **NixOS** requires an existing `x86_64-linux` installation of NixOS 26.05,
+  Flakes and integrated Home Manager release-26.05. SDDM and greeter
+  synchronization are optional. [NixOS prerequisites](docs/wiki/NixOS-Installation.md)
 
 The configuration minimum is **Hyprland 0.55.2**. Reference release numbers are
 **0.55.2 and 0.56.2**; newer/unreviewed builds remain provisional and must pass
 the same capability checks. See the [version policy](docs/wiki/Architecture.md#compatibility).
-See [requirements](docs/wiki/Installation.md#requirements) for prerequisites,
-supported architectures and installation options.
 
 ## Installation
 
-For NixOS, follow the [declarative installation guide](docs/nixos-installation.md).
-The commands below are for Debian 13.
+### Install on Debian
+
+Run the installer as your desktop user. It uses sudo for system changes
+and backs up managed files before replacing them.
 
 ```bash
 git clone https://github.com/pixe71/Hyprixe.git
@@ -114,22 +114,40 @@ cd Hyprixe
 ./install.sh native
 ```
 
-Run as your desktop user, not root,
-sudo is used where necessary. Existing managed files are backed up before
-replacement. The installer also configures SDDM and changes the invoking
-account's login shell to validated Zsh as its final step.
+The installer configures SDDM and sets the account's login shell to Zsh after
+validation. See the [Debian installation options](docs/wiki/Debian-Installation.md#options)
+for VMware, dry runs, reuse of prepared dependencies and component-only updates.
 
-`native` is the default; `vmware`, `--dry-run`, `--no-packages` and scoped
-component modes are documented in [installation](docs/wiki/Installation.md).
-`--no-packages` requires previously prepared dependencies and assets.
+### Install on NixOS
+
+Add the Hyprixe input to your host Flake and enable the NixOS and Home Manager
+modules for your desktop account. The NixOS guide covers
+[existing Flakes](docs/wiki/NixOS-Installation.md#with-an-existing-flake) and
+[traditional configurations](docs/wiki/NixOS-Installation.md#with-a-traditional-configurationnix).
+From the host's Flake directory, replace `desktop` with its key under
+`nixosConfigurations` and build the generation.
+
+```bash
+target=desktop
+nix build --no-link "path:$PWD#nixosConfigurations.$target.config.system.build.toplevel"
+```
+
+Save your work before testing the generation from a text console with
+`sudo nixos-rebuild test --flake "path:$PWD#$target"`. After confirming login,
+use `sudo nixos-rebuild switch --flake "path:$PWD#$target"` to make the generation
+the boot default. [NixOS activation steps](docs/wiki/NixOS-Installation.md#build-activate-and-log-in)
 
 ## First login
 
-On Debian, save your work and reboot after the initial installation. In SDDM select
-**Hyprland (uwsm-managed)**. UWSM owns the graphical-session target and
-environment required by Waybar, notifications and the wallpaper services.
-Follow the [Debian first-login checks](docs/wiki/Installation.md#first-login)
-or the [NixOS activation and login steps](docs/nixos-installation.md#build-activate-and-log-in).
+Choose **Hyprland (uwsm-managed)** in the display manager. UWSM starts
+the session and supplies the environment used by Waybar, notifications and
+the wallpaper services.
+
+- **Debian** — Save your work and reboot after the first full installation,
+  then follow the [first-login checks](docs/wiki/Debian-Installation.md#first-login).
+- **NixOS** — Log in after activating the test generation and check the desktop
+  before making it persistent. For a text-console login or optional SDDM setup,
+  follow the [NixOS login guide](docs/wiki/NixOS-Installation.md#choose-the-login-method).
 
 ## Main keybindings
 
@@ -137,7 +155,8 @@ or the [NixOS activation and login steps](docs/nixos-installation.md#build-activ
 | --- | --- |
 | `SUPER + Return` | Kitty |
 | `SUPER + Space` | Rofi application launcher |
-| `SUPER + P` | Display projection (`hyprixe-display`) |
+| `SUPER + P` | [Display projection](docs/wiki/Display-Projection.md) (`hyprixe-display`) |
+| `SUPER + N` | [Network panel](docs/wiki/Network.md) (`hyprixe-network`) |
 | `SUPER + B` | [Bluetooth panel](docs/wiki/Bluetooth.md) (`hyprixe-bluetooth`) |
 | `SUPER + E` | Dolphin |
 | `SUPER + Q` | Close focused window |
@@ -149,17 +168,19 @@ or the [NixOS activation and login steps](docs/nixos-installation.md#build-activ
 | `SUPER + V` / `SUPER + F` | Floating / fullscreen |
 | `SUPER + left/right click` | Move / resize window |
 | `SUPER + arrows` | Focus window |
-| `SUPER + 1..4` / `SUPER + SHIFT + 1..4` | Focus workspace / move window there |
+| `SUPER + number-row 1..0` / `SUPER + SHIFT + number-row 1..0` | Select a workspace or move the window there |
 | `SUPER + SHIFT + S` | Area screenshot to clipboard |
 | `Print` / `SHIFT + Print` | Save full / area screenshot |
 
-Workspace digits refer to physical number-row positions, including on the
-default French AZERTY layout. The [complete reference](docs/wiki/Keybindings.md)
-covers all 69 bindings, workspaces 1–10, media keys and the touchpad gesture.
+Workspace shortcuts use physical number-row positions, including on the
+default French AZERTY layout. Workspaces 1–4 are persistent and the last
+number-row position selects workspace 10. The
+[complete reference](docs/wiki/Keybindings.md) also covers media keys and the
+touchpad gesture.
 
 ## Verification
 
-On Debian:
+### Verify on Debian
 
 ```bash
 ./verify.sh                              # repository and isolated tests
@@ -167,52 +188,46 @@ On Debian:
 ./verify.sh --dependencies --session     # inside the active Hyprixe session
 ```
 
-On NixOS, run `nix develop -c ./verify.sh --profile nixos` for the shared
-source and Core tests, then `nix flake check` for integration. See the
-[installed-session diagnostics](profiles/nixos/README.md#installed-session-diagnostics)
-for checks inside a running NixOS desktop.
+A clean run ends with `RESULT: 0 failed check(s)`. A `SKIPPED` result
+identifies an optional or interactive check that still needs separate validation.
 
-Successful runs end with `RESULT: 0 failed check(s)`. Optional unavailable tools
-and interactive checks can be `SKIPPED`; they are not claims of success.
-See [verification](docs/wiki/Maintenance.md#verify) and [troubleshooting](docs/wiki/Troubleshooting.md).
+### Verify on NixOS
+
+```bash
+nix develop -c ./verify.sh --profile nixos  # shared source and Core tests
+nix flake check                            # NixOS and Home Manager integration
+```
+
+For checks inside a running NixOS desktop, use the
+[installed-session diagnostics](profiles/nixos/README.md#installed-session-diagnostics).
+See [Maintenance](docs/wiki/Maintenance.md#verify) and
+[Troubleshooting](docs/wiki/Troubleshooting.md) for both profiles.
 
 ## Documentation
 
-Use the [Wiki](docs/wiki/Home.md) for Debian installation and maintenance,
-desktop customization and troubleshooting. For NixOS, see the
-[installation guide](docs/nixos-installation.md) and the
-[profile reference](profiles/nixos/README.md). Screenshots, license notices and
-audit inventories remain under `docs/`.
+The [Hyprixe Wiki](docs/wiki/Home.md) covers installation, customization,
+maintenance and troubleshooting for both profiles. The
+[NixOS profile reference](profiles/nixos/README.md) documents the module options
+and validation scope. Screenshots, license notices and audit inventories are
+available in [`docs/`](docs/README.md).
 
 ## Updating
 
-For NixOS, see [updates and rollback](docs/nixos-installation.md#update-roll-back-and-uninstall).
-The commands below update a Debian installation.
+- **Debian** — Update the Hyprixe checkout, close Dolphin and rerun the installer
+  for your hardware profile. [Update on Debian](docs/wiki/Maintenance.md#update-on-debian)
+- **NixOS** — Update the Hyprixe input in the host Flake, then build and test
+  the new generation before making it persistent. [Update on NixOS](docs/wiki/Maintenance.md#update-on-nixos)
 
-```bash
-git pull --ff-only
-# Close Dolphin before the full deployment.
-./install.sh native
-```
-
-Reconnect when session, environment or shell settings change; reboot when the
-greeter needs refreshing. Then run `./verify.sh --dependencies --session`.
-[Updating](docs/wiki/Maintenance.md#update) explains scoped updates and when reload is sufficient.
+See [Activate changes](docs/wiki/Maintenance.md#activate-changes) for when
+to reload a component, log in again or reboot.
 
 ## Uninstall / restore
 
-For NixOS, [disable the declarative modules](docs/nixos-installation.md#update-roll-back-and-uninstall).
-The commands below restore a Debian installation.
-
-```bash
-./uninstall.sh --list
-./uninstall.sh --backup=BACKUP_ID --dry-run
-./uninstall.sh --backup=BACKUP_ID
-```
-
-Restore uses dated transactions and refuses conflicting later edits. Linked
-SDDM and login-shell state are covered where recorded; Debian packages are
-retained. Read [restore](docs/wiki/Maintenance.md#restore) before selecting a backup.
+- **Debian** — List the dated backups with `./uninstall.sh --list` and preview
+  the selected restore before applying it. [Restore on Debian](docs/wiki/Maintenance.md#restore-on-debian)
+- **NixOS** — Select a known-good generation to roll back, or disable the
+  Hyprixe modules and activate the updated host configuration to uninstall.
+  [Restore on NixOS](docs/wiki/Maintenance.md#restore-on-nixos) · [Uninstall on NixOS](docs/wiki/NixOS-Installation.md#update-roll-back-and-uninstall)
 
 ## Roadmap
 

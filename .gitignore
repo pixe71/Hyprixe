@@ -1,12 +1,35 @@
+# Temporary files and caches
 .cache/
 *.log
 *.tmp
 *.bak
 *~
 .DS_Store
+Thumbs.db
+
+# Python
 __pycache__/
 *.py[cod]
+*$py.class
 .venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Test and validation artifacts
+.validation/
+.coverage
+.coverage.*
+htmlcov/
+test-results/
+coverage.xml
+pytest-report.xml
+.hypothesis/
+.tox/
+.nox/
+
+# Environment variables and secrets
 .env
 .env.*
 !.env.example
@@ -16,26 +39,44 @@ id_rsa*
 id_ed25519*
 credentials*
 cookies*
+
+# Local databases
 *.sqlite*
 *.db
+
+# Runtime files
 *.pid
 *.sock
+
+# Shell history and caches
 .bash_history
 .zsh_history
 .zcompdump*
 *.zwc
+
+# Hyprixe generated runtime files
 .local/share/hyprixe/powerlevel10k/
 .local/share/fonts/hyprixe-symbols/
 .local/state/
 .config/hypr/.initial_startup_done
 .config/hypr/rofi/.current_wallpaper*
 .config/hypr/wallpaper_effects/
+
+# Backups
 backups/
-.validation/
+
+# Core dumps
 core
 core.*
 *.core
+
+# Generated gettext catalogs
 /common/locale/*/LC_MESSAGES/
+
+# Nix build outputs
+/result
+/result-*
+.direnv/
 
 # Source-tree runtime state must never enter the shared Core.
 common/local/share/hyprixe/powerlevel10k/
