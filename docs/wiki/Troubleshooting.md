@@ -1,26 +1,37 @@
 # Troubleshooting
 
-Start inside Hyprixe, from the checkout, as the desktop user:
+Use the shared checks below from a terminal inside the Hyprixe session as the
+desktop user. For a login failure, use a text console and go to
+[SDDM or restore failures](#sddm-or-restore-failures).
 
-```bash
-./verify.sh --dependencies --session
-```
+| Profile | Verification from the Hyprixe checkout |
+| --- | --- |
+| **Debian** | Run `./verify.sh --dependencies --session` inside Hyprixe to check the installed desktop and the running session. |
+| **NixOS** | Run `nix develop -c ./verify.sh --profile nixos` for the shared source and regression tests. Run `nix flake check` for module integration and use the shared commands below for the running session. |
 
-Read the first relevant failure. Save work before logout/reboot; never restart
-SDDM underneath an unsaved session.
+Start with the first relevant failure. Save your work before logging out,
+rebooting or applying display-manager changes.
 
 ## Session or missing Waybar
 
 ```bash
 uwsm check is-active -v compositor-only
 systemctl --user is-active graphical-session.target hyprixe-session.target
+systemctl --user --failed
 systemctl --user status waybar.service --no-pager
 journalctl --user -b -u waybar.service --no-pager
 ```
 
 If the graphical target is inactive, reconnect through **Hyprland (uwsm-managed)**.
-Do not manually start the graphical target, remove service dependencies or spawn
-a second bar. For a bar-specific problem, run `./verify.sh --waybar --session`.
+UWSM starts the graphical target and its services. After fixing the problem with
+the bar, restart the existing unit with `systemctl --user restart waybar.service`.
+
+- **Debian** — Run `./verify.sh --waybar --session` to check the deployed
+  configuration and running bar.
+- **NixOS** — Check the unit and journal above for configuration or startup
+  errors. Apply fixes to the host or Home Manager configuration through the
+  normal [NixOS activation](NixOS-Installation.md#build-activate-and-log-in).
+  See the [installed-session diagnostics](../../profiles/nixos/README.md#installed-session-diagnostics).
 
 ## Configuration and shortcuts
 
@@ -30,9 +41,14 @@ hyprctl configerrors
 hyprctl -j binds
 ```
 
-Empty/whitespace config-error output means no errors. Deploy intended changes,
-reload Hyprland, and check again. Workspace shortcuts use physical number-row
-positions on AZERTY. See [Keybindings](Keybindings) and [version policy](Architecture#compatibility).
+Empty or whitespace-only `configerrors` output indicates a clean parse. On
+**Debian**, deploy changes from the checkout using the
+[Debian installation procedure](Debian-Installation.md#install). On **NixOS**,
+update Home Manager settings or the relevant local override using the
+[profile's personal settings](../../profiles/nixos/README.md#personal-settings).
+After deploying a Lua configuration change, run `hyprctl reload` and check for
+errors again. Workspace shortcuts use physical number-row positions on AZERTY.
+See [Keybindings](Keybindings) and the [version policy](Architecture#compatibility).
 
 ## Dynamic Theming
 
@@ -46,10 +62,10 @@ hyprixe-theme status
 | --- | --- |
 | Cache missing/invalid/stale | `refresh` rebuilds it from persistent state |
 | Image missing | Restore the source file or `apply` a valid image |
-| Wallust missing/incompatible | Run a normal `./install.sh native` |
+| Wallust missing/incompatible | **Debian** — Run a normal `./install.sh native`. **NixOS** — Rebuild and activate the host configuration with the packaged Hyprixe theme tools. |
 | Uniform/pale image uses default colours | Extraction can lack enough colours; fallback is intentional |
-| SDDM shows older colours/image | Retry `refresh`, then inspect the next greeter launch |
-| Persistent JSON corrupt | Preserve the file/error for diagnosis; do not erase preferences blindly |
+| SDDM shows older colours/image | If greeter sync is enabled, retry `refresh` and inspect the next greeter launch. See [SDDM or restore failures](#sddm-or-restore-failures). |
+| Persistent JSON corrupt | Preserve the file and error message for diagnosis before changing preferences. |
 
 `refresh` preserves both the image selection and enabled preference. Use
 `enable` only to request dynamic colours. Invalid requested images keep the old
@@ -60,13 +76,17 @@ theme; extraction failure uses Frosted Glass colours. See [Dynamic Theming](Dyna
 ```bash
 systemctl --user status hyprixe-awww.service hyprixe-wallpaper.service --no-pager
 journalctl --user -b -u hyprixe-awww.service -u hyprixe-wallpaper.service --no-pager
-./verify.sh --session --diagnostics
-sudo journalctl -b -u sddm --no-pager
 ```
 
-Check state, snapshot and actual service timing before changing QML or adding
-delays. Do not repeatedly kill awww. If needed, restart only
-`hyprixe-wallpaper.service`. Review diagnostics before sharing personal details.
+- **Debian** — Run `./verify.sh --session --diagnostics` for service timing and
+  login diagnostics.
+- **NixOS** — Check `hyprixe-theme status` and the user-unit journals above.
+  For greeter events, check the system journal as described below.
+
+Check the selected wallpaper, the theme state and the order of service events.
+If you need to reapply the wallpaper, run
+`systemctl --user restart hyprixe-wallpaper.service`. Review logs for personal
+details before sharing them.
 
 ## Terminal, menus and Dolphin
 
@@ -76,20 +96,28 @@ delays. Do not repeatedly kill awww. If needed, restart only
 | Prompt/glyph errors | Check `zsh --version`, quiet startup, `fc-match 'Symbols Nerd Font Mono'` and installed assets |
 | Rofi sidebar or clipboard fails | Check `command -v rofi`, its Wayland capabilities, and `hyprixe-clipboard.service` logs |
 | Wlogout service absent | The transient `hyprixe-wlogout.service` exists only while its menu runs |
-| Dolphin paint/blur wrong | Run `./verify.sh --dolphin --session`; close it before redeployment and reconnect after Qt environment changes |
+| Dolphin paint or blur is wrong | Open Dolphin with **SUPER + E** and use `type -a dolphin` to check which executable takes precedence. Close Dolphin before redeploying and reconnect after Qt environment changes. |
 
-Use a normal install to prepare missing compatible binaries/plugins; offline
-`--no-packages` cannot create dependencies. Do not convert Bash scripts to Zsh
-or change Dolphin's layout to fix paint. See [Desktop](Desktop).
+- **Debian** — Run `./verify.sh --dolphin --session` to check the installed
+  Kvantum setup. Use the normal installer when packages or plugins are missing.
+- **NixOS** — Check that the session uses the profile's wrapped Dolphin, which
+  loads Kvantum and the packaged Qt plugins. Check for an existing user
+  configuration taking precedence over the seeded settings and reactivate the
+  Home Manager configuration when package changes are needed.
+  See the [NixOS application settings](../../profiles/nixos/README.md#personal-settings).
+
+See [Desktop](Desktop) for the shared layout and expected application behaviour.
 
 ## SDDM or restore failures
 
-Run `./verify.sh --sddm`. Effective theme must be `hyprixe-frosted`, theme directory
-`/usr/share/sddm/themes`, and `[General] InputMethod=` empty. Higher-priority
-local configuration can override snippets; the installer backs up managed keys.
-If login is unusable, use a TTY and the [SDDM-only restore](Maintenance#restore).
+If login fails, switch to a working text console.
 
-A restore refusing changed files is protecting later edits. Preserve your changes,
-inspect the backup and use the documented recovery options. Package conflicts
-require matching Debian stable/backports runtime and development packages;
-do not bypass them with a global backports pin or disabled validation.
+| Profile | Diagnose an SDDM failure | Recover |
+| --- | --- | --- |
+| **Debian** | Run `sudo journalctl -b -u sddm --no-pager` and `./verify.sh --sddm`. For the managed greeter, check that the effective theme is `hyprixe-frosted`, the theme directory is `/usr/share/sddm/themes` and `[General] InputMethod=` is empty. Higher-priority local settings can override the installer snippets. | Use the [SDDM-only restore](Maintenance#restore) for a greeter failure or the full backup restore for a failed desktop deployment. If later edits block a restore, preserve them and inspect the chosen backup. |
+| **NixOS** | On an SDDM host, run `sudo journalctl -b -u display-manager.service --no-pager`. Check the [host login method](NixOS-Installation.md#choose-the-login-method) and the optional Hyprixe greeter settings. If greeter sync is enabled, check `systemctl status hyprixe-sddm-sync.socket` and `sudo journalctl -b -u hyprixe-sddm-sync.service`. | Boot a known-good generation or use the [NixOS rollback procedure](NixOS-Installation.md#update-roll-back-and-uninstall) after a failed activation. The rollback covers the declarative configuration. User files and writable theme state are separate. |
+
+For **Debian** package conflicts, check that runtime and development packages
+come from compatible stable or backports versions. For **NixOS** activation
+conflicts, inspect the host or Home Manager error and follow the
+[file collision troubleshooting](NixOS-Installation.md#troubleshooting).

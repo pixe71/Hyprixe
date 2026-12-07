@@ -79,33 +79,3 @@ configuration with `hyprctl reload` to return to the host rules.
 Monitor rules supplied by another output manager can take precedence
 over the preview. In that case the verification can reject the change.
 Workspaces may move when Hyprland disables an output.
-
-## Test on a physical machine
-
-1. Deploy the updated [Debian profile](Installation.md) or activate the
-   updated [NixOS profile](../../profiles/nixos/README.md), then start the
-   Hyprland session. Open the menu with both **Super + P** and
-   `hyprixe-display`. Check the icons, the active marker and mouse navigation.
-2. Connect an external display and run `hyprctl -j monitors all`.
-   Try all four modes. Compare enabled outputs, positions, refresh rates,
-   scale and transform against the JSON. Repeat Extend with a rotated or
-   scaled display and Duplicate with two different aspect ratios.
-3. During a preview, wait 15 seconds without confirming, then repeat
-   with Escape. Check that the preceding layout returns both times.
-4. Confirm **Second screen only**, then unplug that screen. Verify that
-   the built-in panel or another connected display comes back. With
-   three displays, verify that the expected output picker appears.
-   Repeat the unplug test in Duplicate and compare the surviving screen's
-   resolution, refresh rate and scale with its values before Duplicate.
-5. Apply a wallpaper that generates a different Wallust palette and
-   reopen the menu. Repeat in static mode with `hyprixe-theme disable`
-   and restore your previous theme mode afterwards.
-
-Virtual outputs can exercise IPC, layout transitions and the Rofi surface.
-A physical run is needed to validate DRM timing changes, real connector
-events, dock behaviour and the displayed image on a mixed-resolution mirror.
-
-Run `python3 tests/display_worker_smoke.py` from a Linux session with an active
-systemd user manager to exercise an update at the same install path. Add
-`--nix "$(command -v nix)"` to exercise two immutable Nix store paths. This test
-uses simulated displays and an isolated transient service.

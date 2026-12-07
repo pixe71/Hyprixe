@@ -1,13 +1,24 @@
-# Règles de contribution à Hyprixe
+# Contributing to Hyprixe
 
-Ces règles s’appliquent à toute nouvelle fonctionnalité de Hyprixe.
+These rules apply to all Hyprixe contributions.
 
-## Internationalisation obligatoire
+## Contribution language
 
-- Internationaliser toute chaîne visible par l’utilisateur qui est ajoutée ou modifiée. Cela inclut les libellés, les aides, les infobulles, les descriptions des raccourcis, les notifications, les erreurs, les confirmations et les compteurs.
-- Écrire les messages source en anglais (`en`). Le texte anglais sert aussi de repli lorsque la langue est indisponible ou qu’une traduction manque. Fournir les traductions en français (`fr`), en espagnol (`es`) et en allemand (`de`) dans la même contribution que la fonctionnalité.
-- Réutiliser GNU gettext, les catalogues et les adaptateurs existants dans `common/locale/`. Employer les interfaces de traduction du composant concerné. Préserver les variables de formatage et utiliser les formes plurielles du catalogue pour les quantités. Conserver tels quels les commandes, les identifiants techniques, les SSID et les chemins.
-- Mettre à jour `common/locale/hyprixe.pot` et les catalogues PO concernés lorsque les messages changent. Renseigner les traductions, compiler les catalogues et exécuter les contrôles de complétude, de syntaxe et de formatage avec les outils du projet.
+- Write all documentation in English.
+- Write code comments in English.
+- Name variables and functions in English.
+- Write commit messages and pull request descriptions in English.
+
+## Wiki maintenance
+
+Whenever you add, remove or edit a Wiki page, check `docs/wiki/_Sidebar.md` and update it as needed in the same contribution. Keep the sidebar in English, group related pages, and link to each page exactly once. Verify the affected links and Markdown anchors.
+
+## Required internationalization
+
+- Localize every user-facing string you add or change, including labels, help text, tooltips, shortcut descriptions, notifications, errors, confirmations and counters.
+- Support English (`en`), French (`fr`), Spanish (`es`) and German (`de`) in every user interface. Write source strings in English and use them as the fallback when a language or translation is unavailable. Provide all required translations in the same contribution as the user-facing change.
+- Reuse GNU gettext, the existing catalogs and the adapters in `common/locale/`. Use the translation interface for the component you are changing. Preserve format placeholders and use the catalog's plural forms for quantities. Keep commands, technical identifiers, SSIDs and paths unchanged.
+- Update `common/locale/hyprixe.pot` and the affected PO catalogs when messages change. Add the translations, compile the catalogs and run the project's checks for completeness, syntax and formatting.
 
 ```bash
 python3 -B scripts/i18n.py extract
@@ -17,13 +28,13 @@ python3 -B scripts/i18n.py check
 python3 -B -m unittest discover -s tests -p test_i18n.py
 ```
 
-Pour chaque interface graphique touchée, vérifier le rendu en anglais, français, espagnol et allemand. Contrôler que les libellés restent lisibles et que les textes longs ou dynamiques ne débordent pas, ne sont pas tronqués et ne masquent aucun contrôle.
+Check each affected graphical interface in English, French, Spanish and German. Make sure labels remain readable and check long or dynamic strings for overflow, clipping and overlap with controls.
 
-[Guide d’internationalisation](docs/wiki/Internationalization.md)
+[Internationalization guide](docs/wiki/Internationalization.md)
 
-## Architecture Core + Profiles
+## Core + Profiles architecture
 
-- Centraliser la logique et les ressources communes dans `common/`, y compris les traductions. Réserver `profiles/` à l’intégration propre à chaque distribution et réutiliser les composants communs dans les deux profils.
-- Maintenir la compatibilité avec Debian et NixOS. Vérifier la fonctionnalité et son déploiement avec les contrôles pertinents de chaque profil.
+- Keep shared logic and resources, including translations, in `common/`. Use `profiles/` for distribution-specific integration and reuse shared components in both profiles.
+- Maintain compatibility with Debian and NixOS. Verify the feature and its deployment with the relevant checks for each profile.
 
-[Architecture de Hyprixe](docs/wiki/Architecture.md)
+[Hyprixe architecture](docs/wiki/Architecture.md)
