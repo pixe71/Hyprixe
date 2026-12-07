@@ -138,6 +138,7 @@ or the [NixOS activation and login steps](docs/nixos-installation.md#build-activ
 | `SUPER + Return` | Kitty |
 | `SUPER + Space` | Rofi application launcher |
 | `SUPER + P` | Display projection (`hyprixe-display`) |
+| `SUPER + B` | [Bluetooth panel](docs/wiki/Bluetooth.md) (`hyprixe-bluetooth`) |
 | `SUPER + E` | Dolphin |
 | `SUPER + Q` | Close focused window |
 | `SUPER + L` | Hyprlock |

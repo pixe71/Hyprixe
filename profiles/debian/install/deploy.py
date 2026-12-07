@@ -154,13 +154,14 @@ def payload(roots, profile, runtime=None, dolphin_only=False, waybar_only=False,
         for name in ('HyprixeDebian.ttf', 'LICENSE.txt', 'README.md'):
             source = source_path(REPO, '.local/share/fonts/hyprixe') / name
             result[roots['data'] / 'fonts/hyprixe' / name] = (source.read_bytes(), 0o644)
-        for name in ('hyprixe-brightness-popup', 'hyprixe-network', 'hyprixe-i18n'):
+        for name in ('hyprixe-brightness-popup', 'hyprixe-network', 'hyprixe-bluetooth', 'hyprixe-i18n'):
             helper = '.local/bin/' + name
             result[home / helper] = (source_path(REPO, helper).read_bytes(), 0o755)
-        for name in ('backend.py', 'model.py', 'ui.py', 'ip_config.py', 'ip_editor.py', 'ip_transaction.py'):
-            resource = Path('hyprixe/network') / name
-            source = source_path(REPO, '.local/share/' + resource.as_posix())
-            result[roots['data'] / resource] = (source.read_bytes(), 0o644)
+        for folder in ('network', 'bluetooth', 'panels'):
+            resource = Path('hyprixe') / folder
+            directory = source_path(REPO, '.local/share/' + resource.as_posix())
+            for source in sorted(directory.glob('*.py')):
+                result[roots['data'] / resource / source.name] = (source.read_bytes(), 0o644)
         result.update(locale_payload(roots['data']))
         relative, unit = waybar_service(home, roots['config'] / 'hypr')
         result[roots['config'] / relative] = unit

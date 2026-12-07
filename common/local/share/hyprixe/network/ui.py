@@ -3,7 +3,6 @@
 from hyprixe_i18n import _, ngettext
 
 from dataclasses import dataclass
-import json
 import math
 import os
 from pathlib import Path
@@ -13,8 +12,10 @@ from gi.repository import Gdk, Gio, GLib, Gtk, Pango
 from ip_editor import IPEditor
 from ip_transaction import CONFIRM_SECONDS, boot_time
 from model import (IDENTITY, State, OPEN, OWE, WPA2, WPA3, TRANSITION, PERSONAL,
-                   SUPPORTED, SECURITY_LABELS, palette, placement, ssid_bytes, ssid_label,
+                   SUPPORTED, SECURITY_LABELS, palette, ssid_bytes, ssid_label,
                    valid_password)
+from hyprixe_gtk import PanelPosition, button, icon, init_layer, label, scroll, vertical
+from hyprixe_panel import css
 
 
 WIDTH = 400
@@ -30,97 +31,6 @@ STATES = {
     'unmanaged': _('Not managed by NetworkManager'), 'failed': _('Connection failed'),
     'deactivating': _('Disconnecting…'), 'unknown': _('Unknown state'),
 }
-
-
-def css(colours):
-    return '''
-    window.hyprixe-network {{ background: transparent; }}
-    #network-panel {{
-      color: {foreground};
-      background: alpha({background}, 0.94);
-      border: 1px solid alpha({border}, 0.85);
-      border-radius: 17px;
-      padding: 14px;
-      font-size: 13px;
-    }}
-    #network-panel label {{ color: {foreground}; }}
-    #network-panel image {{ color: {foreground}; -gtk-icon-style: symbolic; }}
-    #network-panel .muted {{ color: {foreground_muted}; font-size: 0.91em; }}
-    #network-panel .accent {{ color: {accent}; }}
-    #network-panel .signal-stem {{ background: alpha({accent}, 0.25); border-radius: 1px; }}
-    #network-panel .signal-stem.on {{ background: {accent}; }}
-    #network-panel .error {{ color: {error}; }}
-    #network-panel .title {{ font-size: 1.28em; font-weight: bold; }}
-    #network-panel .section {{ font-size: 0.94em; font-weight: bold; }}
-    #network-panel .card {{ background: alpha({surface}, 0.62); padding: 9px; border-radius: 11px; }}
-    #network-panel list, #network-panel viewport, #network-panel scrolledwindow {{ background: transparent; }}
-    #network-panel row {{ padding: 7px 8px; border-radius: 9px; }}
-    #network-panel row:hover, #network-panel row:focus {{ background: {surface_alt}; }}
-    #network-panel button, #network-panel entry, #network-panel combobox button {{
-      color: {foreground}; background: {surface}; border: 1px solid alpha({border}, 0.60);
-      border-radius: 8px; padding: 4px 8px; min-height: 23px; box-shadow: none; text-shadow: none;
-    }}
-    #network-panel button:hover, #network-panel button:focus, #network-panel entry:focus {{
-      background: {surface_alt}; border-color: {accent};
-    }}
-    #network-panel button.primary {{ background: {selection}; }}
-    #network-panel button:disabled {{ opacity: 0.48; }}
-    #network-panel checkbutton check {{ color: {foreground}; background: {surface}; border-color: {border}; }}
-    #network-panel switch {{ background: {surface_alt}; border: 1px solid {border}; border-radius: 99px; }}
-    #network-panel switch:checked {{ background: {selection}; border-color: {accent}; }}
-    #network-panel switch slider {{ background: {foreground}; min-width: 16px; min-height: 16px; }}
-    #network-panel switch:focus {{ outline-color: {accent}; }}
-    #network-panel progressbar trough, #network-panel progressbar progress {{
-      min-height: 5px; border: 0; border-radius: 4px; box-shadow: none;
-    }}
-    #network-panel progressbar trough {{ background: {surface_alt}; }}
-    #network-panel progressbar progress {{ background: {accent}; }}
-    '''.format(**colours).encode()
-
-
-def label(text='', style=None, wrap=False):
-    widget = Gtk.Label(label=text, xalign=0)
-    if style:
-        widget.get_style_context().add_class(style)
-    if wrap:
-        widget.set_line_wrap(True)
-        widget.set_line_wrap_mode(Pango.WrapMode.WORD_CHAR)
-        widget.set_max_width_chars(40)
-    else:
-        widget.set_ellipsize(Pango.EllipsizeMode.END)
-    return widget
-
-
-def icon(name, accent=False):
-    image = Gtk.Image.new_from_icon_name(name, Gtk.IconSize.MENU)
-    if accent:
-        image.get_style_context().add_class('accent')
-    return image
-
-
-def button(text, action, *, glyph=None, style=None):
-    widget = Gtk.Button(label=text) if glyph is None else Gtk.Button(image=icon(glyph))
-    if glyph:
-        widget.set_tooltip_text(text)
-        widget.get_accessible().set_name(text)
-    if style:
-        widget.get_style_context().add_class(style)
-    widget.connect('clicked', lambda *_: action())
-    return widget
-
-
-def vertical(spacing=8):
-    return Gtk.Box(orientation=VERTICAL, spacing=spacing)
-
-
-def scroll(child, minimum=44, maximum=218):
-    view = Gtk.ScrolledWindow()
-    view.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
-    view.set_propagate_natural_height(True)
-    view.set_min_content_height(minimum)
-    view.set_max_content_height(maximum)
-    view.add(child)
-    return view
 
 
 class Signal(Gtk.Box):
@@ -216,27 +126,15 @@ class Panel:
         self.detail_edit_buttons = {}
         self.scan_device = ''
         self.wifi_sync = False
-        self.position_request = None
         self.closed = False
         self.colours = {}
         self.window = Gtk.ApplicationWindow(application=app, title=_('Hyprixe Network'), resizable=False)
         self.window.set_default_size(WIDTH, -1)
-        self.window.get_style_context().add_class(IDENTITY)
         self.window.connect('key-press-event', self.on_key)
         self.window.connect('delete-event', self.on_delete)
         self.window.connect('destroy', self.destroyed)
-        if layer_shell:
-            self.window.set_decorated(False)
-            layer_shell.init_for_window(self.window)
-            layer_shell.set_namespace(self.window, IDENTITY)
-            layer_shell.set_layer(self.window, layer_shell.Layer.TOP)
-            for edge in (layer_shell.Edge.TOP, layer_shell.Edge.RIGHT):
-                layer_shell.set_anchor(self.window, edge, True)
-            layer_shell.set_margin(self.window, layer_shell.Edge.TOP, 8)
-            layer_shell.set_margin(self.window, layer_shell.Edge.RIGHT, 10)
-            mode = (layer_shell.KeyboardMode.ON_DEMAND if layer_shell.get_protocol_version() >= 4
-                    else layer_shell.KeyboardMode.EXCLUSIVE)
-            layer_shell.set_keyboard_mode(self.window, mode)
+        init_layer(self.window, layer_shell, IDENTITY)
+        self.position = PanelPosition(self.window, layer_shell, WIDTH)
 
         self.provider = Gtk.CssProvider()
         self.screen = self.window.get_screen()
@@ -882,52 +780,11 @@ class Panel:
     def destroyed(self, *_):
         self.closed = True
         self.stop_ip_timer()
-        if self.position_request:
-            self.position_request.cancel()
+        self.position.close()
         GLib.source_remove(self.palette_timer)
         Gtk.StyleContext.remove_provider_for_screen(self.screen, self.provider)
         if self.backend:
             self.backend.close()
 
     def present(self):
-        if self.position_request:
-            return
-        if self.layer_shell is None or not os.environ.get('HYPRLAND_INSTANCE_SIGNATURE'):
-            self.window.present()
-            return
-        try:
-            process = Gio.Subprocess.new(['hyprctl', '-j', 'cursorpos'],
-                Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_SILENCE)
-        except GLib.Error:
-            self.window.present()
-            return
-        cancel = Gio.Cancellable()
-        self.position_request = cancel
-
-        def expire():
-            process.force_exit()
-            cancel.cancel()
-            return False
-
-        def located(_process, result):
-            if not cancel.is_cancelled():
-                GLib.source_remove(timeout)
-            self.position_request = None
-            if self.closed:
-                return
-            try:
-                _, output, _error = process.communicate_utf8_finish(result)
-                point = json.loads(output)
-                display = self.window.get_display()
-                monitors = (display.get_monitor(index) for index in range(display.get_n_monitors()))
-                monitor, margin = placement(((item, item.get_geometry()) for item in monitors),
-                                            point['x'], point['y'], WIDTH)
-                if monitor and monitor != self.layer_shell.get_monitor(self.window):
-                    self.layer_shell.set_monitor(self.window, monitor)
-                self.layer_shell.set_margin(self.window, self.layer_shell.Edge.RIGHT, margin)
-            except (GLib.Error, ValueError, TypeError, KeyError):
-                pass
-            self.window.present()
-
-        timeout = GLib.timeout_add(450, expire)
-        process.communicate_utf8_async(None, cancel, located)
+        self.position.present()

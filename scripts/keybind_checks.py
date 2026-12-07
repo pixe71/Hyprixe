@@ -40,7 +40,7 @@ class Binding:
 def expected_bindings():
     """Independent contract for all shipped shortcuts, including physical keys."""
     result = [Binding('SUPER + ' + key) for key in
-              ('Return', 'Backspace', 'E', 'Space', 'Q', 'L', 'F', 'SHIFT + F', 'V', 'P', 'N', 'SHIFT + P', 'J',
+              ('Return', 'Backspace', 'E', 'Space', 'Q', 'L', 'F', 'SHIFT + F', 'V', 'P', 'N', 'B', 'SHIFT + P', 'J',
                'mouse:272', 'mouse:273')]
     for direction in ('left', 'right', 'up', 'down'):
         result += [Binding('SUPER + ' + direction), Binding('SUPER + SHIFT + ' + direction),
@@ -62,7 +62,7 @@ EXPECTED = expected_bindings()
 SCRIPTS = ('LaunchTerminal.sh', 'LaunchApp.sh', 'RofiLauncher.sh', 'LockScreen.sh',
            'WindowSwitcher.sh', 'ClipManager.sh', 'ScreenShot.sh')
 COMMANDS = ('hyprctl', 'jq', 'rofi', 'uwsm', 'kitty', 'dolphin', 'hyprlock', 'wlogout', 'hyprixe-session', 'hyprixe-display',
-            'hyprixe-network',
+            'hyprixe-network', 'hyprixe-bluetooth',
             'flock', 'pgrep', 'cliphist', 'wl-copy', 'grim', 'slurp', 'wpctl',
             'playerctl', 'brightnessctl', 'systemctl', 'xdg-user-dir', 'notify-send')
 

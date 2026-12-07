@@ -22,7 +22,7 @@ from wallust import compatible as wallust_compatible
 commands = ('Hyprland', 'hyprctl', 'uwsm', 'hyprlock', 'hypridle', 'kitty', 'dolphin',
             'waybar', 'wlogout', 'rofi', 'awww', 'awww-daemon', 'jq', 'flock', 'wpctl',
             'wl-paste', 'wl-copy', 'cliphist', 'swaync', 'nm-connection-editor',
-            'blueman-manager', 'pavucontrol', 'playerctl', 'brightnessctl',
+            'pavucontrol', 'playerctl', 'brightnessctl',
             'grim', 'slurp', 'xdg-user-dir', 'dbus-update-activation-environment')
 missing = [c for c in commands if not shutil.which(c)]
 errors = []

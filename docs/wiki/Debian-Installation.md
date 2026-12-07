@@ -1,4 +1,4 @@
-# Installation
+# Installation Hyprixe on Debian 13
 
 ## Requirements
 

@@ -1005,6 +1005,15 @@ in
         machine.screenshot("hyprixe-network-no-daemon")
         machine.send_key("esc")
         wait_session(layer("hyprixe-network", 0))
+    with subtest("Bluetooth menu opens without BlueZ and shares one Wayland surface"):
+        in_session("command -v hyprixe-bluetooth")
+        machine.send_key("meta_l-b")
+        wait_session(layer("hyprixe-bluetooth"))
+        in_session("hyprixe-bluetooth & hyprixe-bluetooth & wait")
+        wait_session(layer("hyprixe-bluetooth"))
+        machine.screenshot("hyprixe-bluetooth-no-daemon")
+        machine.send_key("esc")
+        wait_session(layer("hyprixe-bluetooth", 0))
     with subtest("Display projection rolls back a native mirror on timeout and worker update"):
         in_session("command -v hyprixe-display")
         open_projection()

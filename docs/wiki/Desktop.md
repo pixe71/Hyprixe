@@ -12,7 +12,7 @@ changes colours; its stable wallpaper link supplies previews and the lockscreen.
 | Right | Network, Bluetooth, audio, screen brightness, battery, power menu |
 
 Click the Waybar network icon or press **SUPER + N** to open the
-[network panel](Network.md).
+[network panel](Network.md). The Bluetooth icon opens the [Bluetooth panel](Bluetooth.md).
 
 Click **☰** to open the drawer; it contains tray, music, title and submap.
 The eye enables presentation mode through the idle inhibitor. Temperature is

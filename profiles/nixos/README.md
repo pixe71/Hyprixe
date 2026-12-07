@@ -132,9 +132,11 @@ automatic recovery use runtime rules and preserve the host's monitor files.
   where Waybar detects keyboard LEDs. The central distribution glyph uses NixOS and
   Symbols Nerd Font Mono. The power button opens the shared Wlogout menu and
   the idle control toggles presentation mode. The network icon opens the
-  [Hyprixe network panel](../../docs/wiki/Network.md). External Bluetooth
-  and audio click actions are deferred. Hardware
-  and sound indicators depend on the devices and sound service on the host.
+  [Hyprixe network panel](../../docs/wiki/Network.md). The Bluetooth icon and
+  `Super+B` open the [Hyprixe Bluetooth panel](../../docs/wiki/Bluetooth.md).
+  Bluetooth service activation remains a host setting through
+  `hardware.bluetooth.enable`. Hardware and sound indicators depend on the
+  devices and sound service on the host.
 - **Rofi 2.0.0** uses a private build with the canonical launcher patch.
   `Super+Space` opens the shared Frosted Glass launcher. The window switcher
   and terminal actions remain available. The sidebar also launches Dolphin.

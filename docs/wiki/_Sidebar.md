@@ -2,20 +2,29 @@
 
 **Getting started**
 
-- [Installation](Installation)
+- [Installation on Debian 13](Debian-Installation)
+- [Installation on NixOS](NixOS-Installation)
 - [Keybindings](Keybindings)
 
 **Desktop**
 
-- [Dynamic Wallpaper Theming](Dynamic-Theming)
 - [Desktop components](Desktop)
-- [Network](Network)
+- [Display projection](Display-Projection)
+- [Dynamic wallpaper theming](Dynamic-Theming)
 - [Customization](Customization)
+
+**Connectivity**
+
+- [Network](Network)
+- [Bluetooth](Bluetooth)
 
 **Maintenance**
 
 - [Update, verify and restore](Maintenance)
 - [Troubleshooting](Troubleshooting)
+
+**Project**
+
 - [Architecture](Architecture)
-- [Internationalisation](Internationalization)
+- [Internationalization](Internationalization)
 - [Assets and credits](Assets)

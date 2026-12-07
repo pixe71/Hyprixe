@@ -1,85 +1,81 @@
-# Réseau
+# Network
 
-Cliquez sur l’icône réseau de Waybar, appuyez sur **SUPER + N** ou lancez
-`hyprixe-network`. Une seule fenêtre s’ouvre par session graphique. Avec
-layer-shell, elle se place sous la barre sur l’écran du pointeur. **Tab**,
-les flèches et **Entrée** permettent de naviguer et **Échap** ferme le panneau.
+Click the network icon in Waybar, press **SUPER + N** or run
+`hyprixe-network`. The panel opens one window per graphical session. With
+layer-shell, it opens below the bar on the display where the pointer is
+located. Use **Tab**, the arrow keys and **Enter** to navigate. Press
+**Escape** to close the panel.
 
-- L’interrupteur **Wi-Fi** agit sur la radio de NetworkManager. Avec plusieurs
-  adaptateurs, le sélecteur choisit l’interface utilisée pour la recherche et la
-  connexion. Le bouton d’actualisation relance une recherche.
-- La liste regroupe les points d’accès qui annoncent le même SSID et la même
-  sécurité. Elle affiche leur meilleur signal et privilégie un point d’accès
-  compatible lorsqu’un profil existe. Le réseau actif apparaît au-dessus.
-- Sélectionnez un réseau pour le rejoindre. Pour un réseau masqué, renseignez
-  aussi son SSID et sa sécurité. Le champ de mot de passe est masqué par défaut.
-  Les profils existants sont réutilisés et NetworkManager fournit leurs secrets.
-- **Enregistrés** permet de consulter, réactiver ou oublier un profil Wi-Fi.
-  NetworkManager gère la reconnexion automatique selon chaque profil.
-  Un nouveau profil coché **Enregistrer** est conservé après une connexion
-  réussie. En cas d’échec d’authentification avec un profil personnel existant,
-  **Réessayer** permet une tentative temporaire avec un autre mot de passe.
-- **Détails** affiche l’état de chaque interface, les adresses IPv4 et IPv6,
-  l’adresse MAC et, selon l’interface, le signal Wi-Fi ou l’état du câble.
+- The **Wi-Fi** switch controls the radio through NetworkManager. If you have
+  several adapters, use the selector to choose the interface for scanning and
+  connecting. The refresh button starts a new scan.
+- The list groups access points that advertise the same SSID and security
+  type. It shows the strongest signal in each group and prefers a compatible
+  access point when a matching profile exists. The active network appears
+  above the list.
+- Select a network to join it. For a hidden network, also enter its SSID and
+  security type. The password field is masked by default. The panel reuses
+  existing profiles, and NetworkManager supplies their secrets.
+- Use **Saved** to view, reactivate or forget a Wi-Fi profile. NetworkManager
+  manages automatic reconnection according to each profile. Select
+  **Save for future connections** to retain a new profile after a successful
+  connection. If authentication fails with an existing personal Wi-Fi profile,
+  **Try again** lets you make a temporary connection attempt with a different
+  password.
+- **Details** shows each interface's state, IPv4 and IPv6 addresses, MAC
+  address and, where applicable, Wi-Fi signal strength or Ethernet link status.
 
-## Modifier un profil IP
+## Editing an IP profile
 
-Dans **Détails**, cliquez sur **Modifier** à côté d’une interface Wi-Fi ou
-Ethernet gérée par NetworkManager. Sélectionnez le profil si plusieurs sont
-disponibles. L’éditeur affiche les paramètres enregistrés, tandis que
-**Détails** affiche les adresses effectivement utilisées.
+In **Details**, click **Edit** next to a Wi-Fi or Ethernet interface managed
+by NetworkManager. If several profiles are available, select one. The editor
+shows the saved settings. **Details** shows the addresses currently in use.
 
-- **IPv4** propose DHCP et l’adressage manuel. En mode manuel, saisissez
-  l’adresse, le préfixe CIDR ou le masque décimal, et la passerelle si
-  nécessaire. Le panneau affiche la correspondance entre masque et préfixe.
-- En mode automatique, vous pouvez saisir des DNS personnalisés sans
-  quitter DHCP. **Ignorer les DNS automatiques** utilise uniquement les DNS
-  indiqués pour cette famille d’adresses. Laissez cette case décochée pour
-  ajouter les DNS personnalisés à ceux du réseau.
-- **IPv6** propose les modes automatique, manuel et désactivé. En mode
-  manuel, saisissez l’adresse, le préfixe, la passerelle et les DNS selon la
-  configuration du réseau. Les adresses secondaires du profil sont
-  conservées si vous restez en mode manuel.
-- **Connexion automatique** règle le comportement du profil pour les
-  prochaines connexions. **Annuler** quitte l’éditeur sans appliquer les
-  valeurs saisies.
+- **IPv4** supports DHCP and manual addressing. In manual mode, enter the
+  address, a CIDR prefix length or dotted-decimal subnet mask, and the gateway
+  if needed. The panel shows the equivalent mask or prefix length.
+- In automatic mode, you can enter custom DNS servers while continuing to use
+  DHCP. **Ignore automatic DNS** uses only the servers you specify for that
+  address family. Leave it unchecked to use the custom servers alongside the
+  ones supplied by the network.
+- **IPv6** supports automatic, manual and disabled modes. In manual mode,
+  enter the address, prefix length, gateway and DNS servers as required by the
+  network. The profile keeps its secondary addresses if you stay in manual mode.
+- **Connect automatically** controls whether the profile is used for automatic
+  connections. **Cancel** exits the editor and discards your entries.
 
-Sur un profil actif, **Appliquer** teste les changements IP sur son
-interface. **Conserver** les enregistre pendant les 30 secondes affichées.
-**Restaurer**, la fermeture de la fenêtre ou l’expiration annulent l’aperçu.
-NetworkManager garde le checkpoint et déclenche la restauration même si le
-panneau a quitté. Le compte à rebours reste valable sur un réseau local
-isolé, sans vérification d’accès à Internet. Un changement de connexion
-automatique seul, ou la modification d’un profil inactif, s’enregistre
-directement.
+For an active profile, **Apply** tests the IP changes on its interface.
+Select **Keep changes** within the 30 seconds shown to save them. Selecting
+**Restore**, closing the window or letting the timer expire reverts the
+preview. NetworkManager owns the checkpoint and rolls back the changes even
+if the panel has exited. The countdown also works on an isolated local
+network and does not check internet access. Changes to autoconnect alone
+and edits to inactive profiles are saved immediately.
 
-L’opération peut demander une autorisation Polkit. Les profils externes à
-NetworkManager et les profils temporaires restent hors de l’éditeur. Pour
-tester un profil actif sur plusieurs interfaces, utilisez les outils
-NetworkManager adaptés à cette configuration.
+The operation may require Polkit authorization. The editor is available for
+persistent NetworkManager profiles. To test a profile active on multiple
+interfaces, use the NetworkManager tools appropriate for that configuration.
 
-## Backend et installation
+## Backend and installation
 
-Le panneau utilise libnm et respecte les permissions NetworkManager et
-Polkit. NetworkManager reçoit les mots de passe via D-Bus et gère leur
-stockage. Les réseaux ouverts, WPA/WPA2 personnels, WPA3 personnels et OWE
-peuvent être ajoutés depuis le panneau. Pour WEP ou 802.1X, utilisez un
-profil déjà configuré dans NetworkManager. Un profil qui délègue ses
-secrets à un trousseau utilise l’agent de secrets de la session.
+The panel uses libnm and follows NetworkManager and Polkit permissions.
+NetworkManager receives passwords over D-Bus and manages their storage.
+You can add open, WPA/WPA2 Personal, WPA3 Personal and OWE networks from
+the panel. For WEP or 802.1X, use an existing profile configured in
+NetworkManager. Profiles that delegate storage of their secrets to a
+keyring use the session's secret agent.
 
-Sur Debian, l’installation du profil fournit NetworkManager et la
-bibliothèque `gir1.2-nm-1.0`. Sur NixOS, le profil Home Manager fournit
-le client graphique et libnm. L’hôte choisit son gestionnaire réseau et
-peut activer `networking.networkmanager.enable` selon sa configuration.
-Si le service est absent ou si aucun adaptateur Wi-Fi n’est disponible,
-le panneau affiche l’état correspondant. Les interfaces gérées par un
-autre service restent sous le contrôle de ce service.
+On Debian, installing the profile provides NetworkManager and the
+`gir1.2-nm-1.0` library. On NixOS, the Home Manager profile provides the
+graphical client and libnm. The host chooses its network manager and can
+set `networking.networkmanager.enable` as appropriate. The panel shows
+a status message if NetworkManager is unavailable or no Wi-Fi adapter
+is present. Interfaces managed by another service remain under its control.
 
-Le panneau recharge les couleurs Wallust dans la fenêtre ouverte. La
-palette Frosted Glass sert de secours si le thème dynamique est désactivé
-ou indisponible.
+The panel reloads Wallust colours while the window is open. It falls back to
+the Frosted Glass palette when dynamic theming is disabled or unavailable.
 
-Depuis le dépôt, `python3 -B -m unittest discover -s tests -p test_network.py`
-exécute les tests du modèle et du backend. Dans une session Wayland,
-`python3 -B tests/network_gui_smoke.py` vérifie le panneau GTK avec des
-réseaux simulés et sans modifier les connexions de la machine.
+From the repository, `python3 -B -m unittest discover -s tests -p test_network.py`
+runs the model and backend tests. In a Wayland session,
+`python3 -B tests/network_gui_smoke.py` tests the GTK panel with simulated
+networks without changing the machine's connections.

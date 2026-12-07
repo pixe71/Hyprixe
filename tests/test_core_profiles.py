@@ -34,6 +34,9 @@ PROJECTION_CONFIGS = (
 PROJECTION_COMMAND = '.local/bin/hyprixe-display'
 NETWORK_COMMAND = '.local/bin/hyprixe-network'
 NETWORK_RESOURCES = ('backend.py', 'model.py', 'ui.py', 'ip_config.py', 'ip_editor.py', 'ip_transaction.py')
+BLUETOOTH_COMMAND = '.local/bin/hyprixe-bluetooth'
+PANEL_RESOURCES = ('bluetooth/bt_agent.py', 'bluetooth/bt_backend.py', 'bluetooth/bt_model.py',
+                   'bluetooth/bt_ui.py', 'panels/hyprixe_gtk.py', 'panels/hyprixe_panel.py')
 LOCALE_COMMAND = '.local/bin/hyprixe-i18n'
 LOCALE_MODULES = ('hyprixe_i18n.py', 'surfaces.py')
 LOCALE_SCRIPT = 'hypr/scripts/i18n.sh'
@@ -275,6 +278,8 @@ class DebianEquivalenceTests(unittest.TestCase):
         popup = {'.local/bin/hyprixe-brightness-popup'} if scope in ('full', 'runtime', 'waybar') else set()
         network = {NETWORK_COMMAND, *(data_prefix + 'hyprixe/network/' + name for name in NETWORK_RESOURCES)} \
             if scope in ('full', 'runtime', 'waybar') else set()
+        bluetooth = {BLUETOOTH_COMMAND, *(data_prefix + 'hyprixe/' + name for name in PANEL_RESOURCES)} \
+            if scope in ('full', 'runtime', 'waybar') else set()
         projection = {PROJECTION_COMMAND, *(config_prefix + name for name in PROJECTION_CONFIGS)} \
             if scope in ('full', 'runtime') else set()
         localization = ({LOCALE_COMMAND, config_prefix + WAYBAR_SERVICE,
@@ -284,7 +289,8 @@ class DebianEquivalenceTests(unittest.TestCase):
         if scope in ('full', 'runtime'):
             localization.add(config_prefix + LOCALE_SCRIPT)
         for name in set(actual) - set(expected):
-            self.assertTrue(name in localization or name in projection or name in popup or name in network or name in wallpapers or name.startswith(data_prefix + 'hyprixe/theme/') or
+            self.assertTrue(name in localization or name in projection or name in popup or name in network or
+                            name in bluetooth or name in wallpapers or name.startswith(data_prefix + 'hyprixe/theme/') or
                             name in ('.local/bin/hyprixe-theme', '.local/bin/hyprixe-login-theme-sync',
                                      config_prefix + 'swaync/style.css', config_prefix + 'hypr/waybar/colors.css'),
                             'Unexpected runtime destination: ' + name)
@@ -315,6 +321,9 @@ class DebianEquivalenceTests(unittest.TestCase):
                     network = [(home / NETWORK_COMMAND, NETWORK_COMMAND, 0o755)]
                     network += [(roots['data'] / 'hyprixe/network' / name, '.local/share/hyprixe/network/' + name, 0o644)
                                 for name in NETWORK_RESOURCES]
+                    network.append((home / BLUETOOTH_COMMAND, BLUETOOTH_COMMAND, 0o755))
+                    network.extend((roots['data'] / 'hyprixe' / name, '.local/share/hyprixe/' + name, 0o644)
+                                   for name in PANEL_RESOURCES)
                     for target, source, mode in network:
                         if scope in ('full', 'runtime', 'waybar'):
                             self.assertEqual(payload.get(target), (source_path(ROOT, source).read_bytes(), mode), target)
@@ -351,6 +360,9 @@ class DebianEquivalenceTests(unittest.TestCase):
                             network_binding = b'bind("SUPER + N", d.exec_cmd("hyprixe-network"), { description = "Network menu" })\n'
                             self.assertEqual(data.count(network_binding), 1)
                             data = data.replace(network_binding, b'')
+                            bluetooth_binding = b'bind("SUPER + B", d.exec_cmd("hyprixe-bluetooth"), { description = "Bluetooth menu" })\n'
+                            self.assertEqual(data.count(bluetooth_binding), 1)
+                            data = data.replace(bluetooth_binding, b'')
                             self.assertEqual(data.count(bindings), 1)
                             self.assertIn(b'HYPRIXE_KEYBINDS_REVISION = 4', data)
                             data = data.replace(bindings, b'bind("SUPER + P", w.pseudo())')
@@ -362,6 +374,13 @@ class DebianEquivalenceTests(unittest.TestCase):
                             validate_backlight(bar)
                             self.assertEqual(bar['network']['on-click'], '"$HOME/.local/bin/hyprixe-network"')
                             bar['network']['on-click'] = 'nm-connection-editor'
+                            self.assertEqual(bar['bluetooth']['on-click'], '"$HOME/.local/bin/hyprixe-bluetooth"')
+                            self.assertEqual(bar['bluetooth']['format-no-controller'], bar['bluetooth']['format-disabled'])
+                            bar['bluetooth']['on-click'] = 'blueman-manager'
+                            bar['bluetooth']['tooltip-format'] = 'Bluetooth: {status}'
+                            for key in ('format-no-controller', 'tooltip-format-no-controller', 'tooltip-format-on',
+                                        'tooltip-format-off', 'tooltip-format-disabled'):
+                                del bar['bluetooth'][key]
                             del bar['backlight']
                             bar['modules-right'].remove('backlight')
                             bar['idle_inhibitor']['tooltip-format-activated'] = 'Presentation mode — verrouillage / veille automatiques inhibés'
@@ -378,6 +397,10 @@ class DebianEquivalenceTests(unittest.TestCase):
                                           b'namespace = "^hyprixe-brightness-popup$" }, blur = true, ignore_alpha = 0 })\n')
                             network_rule = (b'hl.layer_rule({ name = "frosted-network", match = { '
                                             b'namespace = "^hyprixe-network$" }, blur = true, ignore_alpha = 0 })\n')
+                            bluetooth_rule = (b'hl.layer_rule({ name = "frosted-bluetooth", match = { '
+                                              b'namespace = "^hyprixe-bluetooth$" }, blur = true, ignore_alpha = 0 })\n')
+                            self.assertTrue(data.endswith(bluetooth_rule), 'Expected the scoped Bluetooth blur rule')
+                            data = data.removesuffix(bluetooth_rule)
                             self.assertTrue(data.endswith(network_rule), 'Expected the scoped network blur rule')
                             data = data.removesuffix(network_rule)
                             self.assertTrue(data.endswith(popup_rule), 'Expected the scoped popup blur rule')

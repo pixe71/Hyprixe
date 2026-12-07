@@ -7,7 +7,7 @@ Both profiles use Hyprland under UWSM.
 ## Start here
 
 - [Debian installation](Installation): requirements, native/VMware options and first login.
-- [NixOS installation](../nixos-installation.md): Flake, Home Manager and optional SDDM X11 greeter.
+- [NixOS installation](NixOS-Installation): Flake, Home Manager and optional SDDM X11 greeter.
 - [Keybindings](Keybindings): applications, workspaces, screenshots and media keys.
 
 ## Make it yours

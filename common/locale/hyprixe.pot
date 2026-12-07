@@ -59,16 +59,42 @@ msgstr ""
 msgid "Address"
 msgstr ""
 
-#: common/config/hypr/lua/keybinds.lua:102
+#: common/config/hypr/lua/keybinds.lua:103
 msgid "All windows (Rofi)"
 msgstr ""
 
-#: profiles/debian/install/deploy.py:392
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:471
+msgid "Allow"
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:210
+msgid "Allow incoming pairing"
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:457
+#, python-brace-format
+msgid "Allow {device} to pair?"
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:458
+#, python-brace-format
+msgid "Allow {device} to use {service}?"
+msgstr ""
+
+#: profiles/debian/install/deploy.py:393
 msgid "Already up to date; no additional backup created."
 msgstr ""
 
-#: profiles/debian/install/deploy.py:546
+#: profiles/debian/install/deploy.py:547
 msgid "Also deploy the system SDDM theme through sudo"
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:38
+msgid "Another Bluetooth operation is in progress."
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:314
+msgid "Another application is searching for devices…"
 msgstr ""
 
 #: common/local/share/hyprixe/network/ip_editor.py:118
@@ -79,7 +105,23 @@ msgstr ""
 msgid "At least one independent display must stay enabled."
 msgstr ""
 
-#: common/local/share/hyprixe/network/ip_editor.py:19 common/local/share/hyprixe/network/ui.py:630
+#: common/local/share/hyprixe/bluetooth/bt_model.py:39
+msgid "Audio device"
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_model.py:16 common/local/share/hyprixe/bluetooth/bt_model.py:17 common/local/share/hyprixe/bluetooth/bt_model.py:18
+msgid "Audio remote control (AVRCP)"
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_model.py:15
+msgid "Audio sink (A2DP)"
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_model.py:14
+msgid "Audio source (A2DP)"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ip_editor.py:19 common/local/share/hyprixe/network/ui.py:528
 msgid "Automatic"
 msgstr ""
 
@@ -87,18 +129,22 @@ msgstr ""
 msgid "Automatic (DHCP)"
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:820
+#: common/local/share/hyprixe/network/ui.py:718
 #, python-brace-format
 msgid "Automatic rollback in {seconds} second"
 msgid_plural "Automatic rollback in {seconds} seconds"
 msgstr[0] ""
 msgstr[1] ""
 
-#: common/local/share/hyprixe/network/ui.py:317
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:221
+msgid "Available devices"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:215
 msgid "Available networks"
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:252
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:157 common/local/share/hyprixe/network/ui.py:150
 msgid "Back"
 msgstr ""
 
@@ -106,29 +152,95 @@ msgstr ""
 msgid "Backlight device unavailable."
 msgstr ""
 
-#: profiles/debian/install/deploy.py:554
+#: profiles/debian/install/deploy.py:555
 msgid "Backup ID (default: most recent unrestored transaction)"
 msgstr ""
 
-#: profiles/debian/install/deploy.py:245
+#: profiles/debian/install/deploy.py:246
 msgid "Backup belongs to a different HOME"
 msgstr ""
 
-#: profiles/debian/install/deploy.py:274
+#: profiles/debian/install/deploy.py:275
 #, python-brace-format
 msgid "Backup is missing or corrupt: {saved}"
 msgstr ""
 
-#: profiles/debian/install/deploy.py:455
+#: profiles/debian/install/deploy.py:456
 msgid "Backup:"
 msgstr ""
 
-#: common/config/hypr/waybar/configs/Frosted-Glass:205
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:396
+msgid "Battery"
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_model.py:31
+msgid "Battery service"
+msgstr ""
+
+#: common/config/hypr/waybar/configs/Frosted-Glass:210
 #, python-brace-format
 msgid "Battery: {capacity}% · {time}"
 msgstr ""
 
-#: common/config/hypr/waybar/configs/Frosted-Glass:112
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:124
+#, python-brace-format
+msgid "Battery: {percent}%"
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:21
+msgid "BlueZ is not active on this system."
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:160 common/local/share/hyprixe/bluetooth/bt_ui.py:188 common/local/share/hyprixe/bluetooth/bt_ui.py:208 common/local/share/hyprixe/bluetooth/bt_ui.py:436 common/local/share/hyprixe/bluetooth/bt_ui.py:447
+msgid "Bluetooth"
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:201
+msgid "Bluetooth adapter"
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:403
+msgid "Bluetooth audio profiles"
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:39
+msgid "Bluetooth authentication failed. Try pairing again."
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_model.py:115
+msgid "Bluetooth device"
+msgstr ""
+
+#: common/config/hypr/waybar/configs/Frosted-Glass:113 common/local/share/hyprixe/bluetooth/bt_ui.py:36
+msgid "Bluetooth is blocked by the system."
+msgstr ""
+
+#: common/config/hypr/waybar/configs/Frosted-Glass:114 common/local/share/hyprixe/bluetooth/bt_ui.py:308
+msgid "Bluetooth is turned off."
+msgstr ""
+
+#: common/config/hypr/waybar/configs/Frosted-Glass:115
+msgid "Bluetooth is turned on."
+msgstr ""
+
+#: common/config/hypr/lua/keybinds.lua:42
+msgid "Bluetooth menu"
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:48
+msgid "Bluetooth operation canceled."
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:55
+#, python-brace-format
+msgid "Bluetooth operation failed. ({error})"
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:31 common/local/share/hyprixe/bluetooth/bt_ui.py:32 common/local/share/hyprixe/bluetooth/bt_ui.py:33 common/local/share/hyprixe/bluetooth/bt_ui.py:34
+msgid "Bluetooth permissions denied."
+msgstr ""
+
+#: common/config/hypr/waybar/configs/Frosted-Glass:117
 #, python-brace-format
 msgid "Bluetooth: Connections: {num_connections}\n{device_enumerate}"
 msgstr ""
@@ -141,7 +253,7 @@ msgstr ""
 msgid "Brightness"
 msgstr ""
 
-#: common/config/hypr/waybar/configs/Frosted-Glass:183
+#: common/config/hypr/waybar/configs/Frosted-Glass:188
 #, python-brace-format
 msgid "Brightness: {percent}%"
 msgstr ""
@@ -175,19 +287,23 @@ msgstr ""
 msgid "CTRL + Delete: remove entry · ALT + Delete: clear history"
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:736
+#: common/local/share/hyprixe/network/ui.py:634
 msgid "Cable connected"
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:736
+#: common/local/share/hyprixe/network/ui.py:634
 msgid "Cable disconnected"
 msgstr ""
 
-#: common/locale/surfaces.py:26
+#: common/locale/surfaces.py:29
 msgid "Calculate"
 msgstr ""
 
-#: common/local/bin/hyprixe-session:52 common/local/share/hyprixe/network/ip_editor.py:117 common/local/share/hyprixe/network/ui.py:649
+#: common/local/share/hyprixe/bluetooth/bt_model.py:46
+msgid "Camera"
+msgstr ""
+
+#: common/local/bin/hyprixe-session:52 common/local/share/hyprixe/bluetooth/bt_ui.py:170 common/local/share/hyprixe/bluetooth/bt_ui.py:184 common/local/share/hyprixe/bluetooth/bt_ui.py:257 common/local/share/hyprixe/network/ip_editor.py:117 common/local/share/hyprixe/network/ui.py:547
 msgid "Cancel"
 msgstr ""
 
@@ -228,29 +344,46 @@ msgstr ""
 msgid "Cannot stop the previous display projection worker."
 msgstr ""
 
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:25
+msgid "Changing Bluetooth power…"
+msgstr ""
+
 #: profiles/debian/install/interactive_shell.py:102
 #, python-brace-format
 msgid "Changing login shell for {user_pw_name}: {user_pw_shell} -> {target}"
 msgstr ""
 
-#: common/config/hypr/waybar/configs/Frosted-Glass:206
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:26
+msgid "Changing pairing settings…"
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:25
+msgid "Changing visibility…"
+msgstr ""
+
+#: common/config/hypr/waybar/configs/Frosted-Glass:211
 #, python-brace-format
 msgid "Charging: {capacity}% · {time}"
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:456
+#, python-brace-format
+msgid "Check that this code matches the one on {device}."
 msgstr ""
 
 #: common/local/share/hyprixe/network/backend.py:325
 msgid "Check the security type and the password format."
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:331
+#: common/local/share/hyprixe/network/ui.py:229
 msgid "Check the service"
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:801
+#: common/local/share/hyprixe/network/ui.py:699
 msgid "Check your connection before you keep these settings."
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:773
+#: common/local/share/hyprixe/network/ui.py:671
 msgid "Choose a profile"
 msgstr ""
 
@@ -285,7 +418,11 @@ msgstr ""
 msgid "Clipboard manager: rofi exited unexpectedly ({status})."
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:259
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:162
+msgid "Close"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:157
 msgid "Close (Esc)"
 msgstr ""
 
@@ -301,19 +438,23 @@ msgstr ""
 msgid "Comma-separated addresses"
 msgstr ""
 
-#: profiles/debian/install/deploy.py:560
+#: profiles/debian/install/deploy.py:561
 msgid "Component-only installation cannot deploy another component or SDDM"
 msgstr ""
 
-#: profiles/debian/install/deploy.py:562
+#: profiles/debian/install/deploy.py:563
 msgid "Component-only installation must not change the login shell"
 msgstr ""
 
-#: common/local/bin/hyprixe-session:47
+#: common/local/share/hyprixe/bluetooth/bt_model.py:44
+msgid "Computer"
+msgstr ""
+
+#: common/local/bin/hyprixe-session:47 common/local/share/hyprixe/bluetooth/bt_ui.py:255 common/local/share/hyprixe/bluetooth/bt_ui.py:471
 msgid "Confirm"
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:814
+#: common/local/share/hyprixe/network/ui.py:712
 msgid "Confirm IP settings"
 msgstr ""
 
@@ -325,7 +466,7 @@ msgstr ""
 msgid "Confirmation timed out."
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:567 common/local/share/hyprixe/network/ui.py:634
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:377 common/local/share/hyprixe/network/ui.py:465 common/local/share/hyprixe/network/ui.py:532
 msgid "Connect"
 msgstr ""
 
@@ -333,8 +474,12 @@ msgstr ""
 msgid "Connect automatically"
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:29 common/local/share/hyprixe/network/ui.py:441 common/local/share/hyprixe/network/ui.py:461
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:388 common/local/share/hyprixe/network/ui.py:30 common/local/share/hyprixe/network/ui.py:339 common/local/share/hyprixe/network/ui.py:359
 msgid "Connected"
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:221
+msgid "Connected devices"
 msgstr ""
 
 #: common/local/share/hyprixe/network/backend.py:370
@@ -345,15 +490,19 @@ msgstr ""
 msgid "Connected. The temporary profile could not be saved."
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:23
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:20
+msgid "Connecting to BlueZ…"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:24
 msgid "Connecting to NetworkManager…"
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:481 common/local/share/hyprixe/network/ui.py:693 common/local/share/hyprixe/network/ui.py:734
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:27 common/local/share/hyprixe/network/ui.py:379 common/local/share/hyprixe/network/ui.py:591 common/local/share/hyprixe/network/ui.py:632
 msgid "Connecting…"
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:30
+#: common/local/share/hyprixe/network/ui.py:31
 msgid "Connection failed"
 msgstr ""
 
@@ -361,12 +510,16 @@ msgstr ""
 msgid "Connection timed out. Check the network or password."
 msgstr ""
 
-#: common/config/hypr/lua/keybinds.lua:105
+#: common/config/hypr/lua/keybinds.lua:106
 msgid "Copy screenshot of selected area"
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:25
+#: common/local/share/hyprixe/network/ui.py:26
 msgid "Could not access the NetworkManager service."
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:22
+msgid "Could not access the system Bluetooth service."
 msgstr ""
 
 #: common/local/bin/hyprixe-brightness-popup:254
@@ -394,6 +547,10 @@ msgstr ""
 msgid "Could not protect the change with a checkpoint."
 msgstr ""
 
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:44
+msgid "Could not reach the device. Check that it is nearby and turned on."
+msgstr ""
+
 #: common/local/share/hyprixe/network/backend.py:300
 msgid "Could not remove this saved profile."
 msgstr ""
@@ -406,7 +563,7 @@ msgstr ""
 msgid "Could not start the connection. Try again."
 msgstr ""
 
-#: profiles/debian/install/deploy.py:315
+#: profiles/debian/install/deploy.py:316
 msgid "Current Dolphin files/metadata preserved in:"
 msgstr ""
 
@@ -418,23 +575,35 @@ msgstr ""
 msgid "Debian chsh is unavailable; login shell unchanged"
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:327
+#: common/local/share/hyprixe/network/ui.py:225
 msgid "Details"
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:365 common/local/share/hyprixe/bluetooth/bt_ui.py:433 common/local/share/hyprixe/bluetooth/bt_ui.py:445
+msgid "Device details"
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_model.py:27
+msgid "Device identification"
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_model.py:30
+msgid "Device information"
 msgstr ""
 
 #: common/local/share/hyprixe/network/ip_editor.py:23
 msgid "Disabled"
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:314
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:377 common/local/share/hyprixe/network/ui.py:212
 msgid "Disconnect"
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:29
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:388 common/local/share/hyprixe/network/ui.py:30
 msgid "Disconnected"
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:31
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:27 common/local/share/hyprixe/network/ui.py:32
 msgid "Disconnecting…"
 msgstr ""
 
@@ -458,7 +627,7 @@ msgstr ""
 msgid "Duplicate"
 msgstr ""
 
-#: profiles/debian/install/deploy.py:623 profiles/debian/install/sddm_theme.py:623
+#: profiles/debian/install/deploy.py:624 profiles/debian/install/sddm_theme.py:623
 msgid "ERROR:"
 msgstr ""
 
@@ -535,15 +704,15 @@ msgstr ""
 msgid "ERROR: {path} exists but backports is not configured; inspect it first."
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:730
+#: common/local/share/hyprixe/network/ui.py:628
 msgid "Edit"
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:781
+#: common/local/share/hyprixe/network/ui.py:679
 msgid "Edit profile"
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:769
+#: common/local/share/hyprixe/network/ui.py:667
 msgid "Edit this profile"
 msgstr ""
 
@@ -556,11 +725,21 @@ msgstr ""
 msgid "Empty/unresolved output: {name}"
 msgstr ""
 
-#: common/local/share/hyprixe/network/model.py:20
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:453
+#, python-brace-format
+msgid "Enter the PIN for {device}."
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:454
+#, python-brace-format
+msgid "Enter the numeric passkey for {device}."
+msgstr ""
+
+#: common/local/share/hyprixe/network/model.py:22
 msgid "Enterprise (802.1X)"
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:443
+#: common/local/share/hyprixe/network/ui.py:341
 msgid "Ethernet connected"
 msgstr ""
 
@@ -598,11 +777,11 @@ msgstr ""
 msgid "Failed ($ATTEMPTS)"
 msgstr ""
 
-#: profiles/debian/install/deploy.py:293
+#: profiles/debian/install/deploy.py:294
 msgid "Files changed since installation; save your edits first. Nothing restored:\n"
 msgstr ""
 
-#: profiles/debian/install/deploy.py:286
+#: profiles/debian/install/deploy.py:287
 msgid "Filesystem no longer supports the saved Dolphin view metadata"
 msgstr ""
 
@@ -610,11 +789,11 @@ msgstr ""
 msgid "Fix the existing Hyprland configuration errors before changing projection."
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:647 common/local/share/hyprixe/network/ui.py:651
+#: common/local/share/hyprixe/network/ui.py:545 common/local/share/hyprixe/network/ui.py:549
 msgid "Forget network"
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:638
+#: common/local/share/hyprixe/network/ui.py:536
 msgid "Forget this network…"
 msgstr ""
 
@@ -622,19 +801,55 @@ msgstr ""
 msgid "Full installation also prepares pinned Powerlevel10k/Nerd symbols, validates Zsh, then changes only your account login shell last."
 msgstr ""
 
+#: common/local/share/hyprixe/bluetooth/bt_model.py:42
+msgid "Game controller"
+msgstr ""
+
 #: common/local/share/hyprixe/network/ip_config.py:81 common/local/share/hyprixe/network/ip_editor.py:39
 msgid "Gateway"
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_model.py:28
+msgid "Generic access"
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_model.py:29
+msgid "Generic attribute service"
 msgstr ""
 
 #: profiles/debian/install/deploy.py:82
 msgid "HOME must be an absolute canonical path"
 msgstr ""
 
-#: common/local/share/hyprixe/network/model.py:97 common/local/share/hyprixe/network/ui.py:325 common/local/share/hyprixe/network/ui.py:571 common/local/share/hyprixe/network/ui.py:629
+#: common/local/share/hyprixe/bluetooth/bt_model.py:23
+msgid "Hands-free audio (HFP)"
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_model.py:24
+msgid "Hands-free gateway (HFP)"
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_model.py:37
+msgid "Headphones"
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_model.py:36
+msgid "Headset"
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_model.py:13
+msgid "Headset (HSP)"
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_model.py:19
+msgid "Headset gateway (HSP)"
+msgstr ""
+
+#: common/local/share/hyprixe/network/model.py:95 common/local/share/hyprixe/network/ui.py:223 common/local/share/hyprixe/network/ui.py:469 common/local/share/hyprixe/network/ui.py:527
 msgid "Hidden network"
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:593
+#: common/local/share/hyprixe/network/ui.py:491
 msgid "Hide password"
 msgstr ""
 
@@ -642,7 +857,15 @@ msgstr ""
 msgid "Host display rules restored. Waiting for a connected display."
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:222
+#: common/local/share/hyprixe/bluetooth/bt_model.py:25 common/local/share/hyprixe/bluetooth/bt_model.py:32
+msgid "Human interface device"
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:141
+msgid "Hyprixe Bluetooth"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:131
 msgid "Hyprixe Network"
 msgstr ""
 
@@ -679,7 +902,7 @@ msgstr ""
 msgid "Hyprland returned an invalid display list."
 msgstr ""
 
-#: profiles/debian/install/deploy.py:445
+#: profiles/debian/install/deploy.py:446
 msgid "INSTALLED"
 msgstr ""
 
@@ -767,11 +990,11 @@ msgstr ""
 msgid "Insufficient text contrast: {role}"
 msgstr ""
 
-#: profiles/debian/install/deploy.py:545
+#: profiles/debian/install/deploy.py:546
 msgid "Internal: directory containing staged runtime binaries"
 msgstr ""
 
-#: profiles/debian/install/deploy.py:547
+#: profiles/debian/install/deploy.py:548
 msgid "Internal: validate staged Zsh setup and migrate the invoking login shell last"
 msgstr ""
 
@@ -780,7 +1003,7 @@ msgstr ""
 msgid "Invalid CSS colour declarations: {name}"
 msgstr ""
 
-#: profiles/debian/install/deploy.py:280
+#: profiles/debian/install/deploy.py:281
 msgid "Invalid Dolphin view-metadata record"
 msgstr ""
 
@@ -821,16 +1044,16 @@ msgstr ""
 msgid "Invalid SDDM sync authorization"
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:612
+#: common/local/share/hyprixe/network/ui.py:510
 msgid "Invalid Wi-Fi password. Check its length."
 msgstr ""
 
-#: profiles/debian/install/deploy.py:238
+#: profiles/debian/install/deploy.py:239
 #, python-brace-format
 msgid "Invalid backup manifest: {path}"
 msgstr ""
 
-#: profiles/debian/install/deploy.py:341
+#: profiles/debian/install/deploy.py:342
 msgid "Invalid backup path"
 msgstr ""
 
@@ -872,12 +1095,16 @@ msgstr ""
 msgid "Invisible accent/border: {role}"
 msgstr ""
 
-#: common/local/bin/hyprixe-display:614 common/local/share/hyprixe/network/ui.py:809
+#: common/local/bin/hyprixe-display:614 common/local/share/hyprixe/network/ui.py:707
 msgid "Keep changes"
 msgstr ""
 
 #: common/local/bin/hyprixe-display:615
 msgid "Keep this display layout?"
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_model.py:40
+msgid "Keyboard"
 msgstr ""
 
 #: profiles/debian/install/install.sh:166
@@ -916,8 +1143,16 @@ msgstr ""
 msgid "Logout requires the Hyprland (uwsm-managed) session"
 msgstr ""
 
-#: common/local/share/hyprixe/network/ip_editor.py:20 common/local/share/hyprixe/network/ui.py:630
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:393
+msgid "MAC address"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ip_editor.py:20 common/local/share/hyprixe/network/ui.py:528
 msgid "Manual"
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_model.py:26
+msgid "Message access"
 msgstr ""
 
 #: common/local/bin/hyprixe-display:365
@@ -952,7 +1187,11 @@ msgstr ""
 msgid "Mode"
 msgstr ""
 
-#: common/config/hypr/waybar/configs/Frosted-Glass:116
+#: common/local/share/hyprixe/bluetooth/bt_model.py:41
+msgid "Mouse"
+msgstr ""
+
+#: common/config/hypr/waybar/configs/Frosted-Glass:121
 msgid "Muted"
 msgstr ""
 
@@ -965,11 +1204,11 @@ msgstr ""
 msgid "Netmask / prefix"
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:256 common/local/share/hyprixe/network/ui.py:278 common/local/share/hyprixe/network/ui.py:371 common/local/share/hyprixe/network/ui.py:670
+#: common/local/share/hyprixe/network/ui.py:154 common/local/share/hyprixe/network/ui.py:176 common/local/share/hyprixe/network/ui.py:269 common/local/share/hyprixe/network/ui.py:568
 msgid "Network"
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:711 common/local/share/hyprixe/network/ui.py:855
+#: common/local/share/hyprixe/network/ui.py:609 common/local/share/hyprixe/network/ui.py:753
 msgid "Network information"
 msgstr ""
 
@@ -977,7 +1216,7 @@ msgstr ""
 msgid "Network menu"
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:536 common/local/share/hyprixe/network/ui.py:538
+#: common/local/share/hyprixe/network/ui.py:434 common/local/share/hyprixe/network/ui.py:436
 msgid "Network name"
 msgstr ""
 
@@ -985,7 +1224,7 @@ msgstr ""
 msgid "Network offline"
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:764
+#: common/local/share/hyprixe/network/ui.py:662
 msgid "Network profile"
 msgstr ""
 
@@ -1001,7 +1240,7 @@ msgstr ""
 msgid "NetworkManager denied permission. Check your session permissions."
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:24
+#: common/local/share/hyprixe/network/ui.py:25
 msgid "NetworkManager is not active on this system."
 msgstr ""
 
@@ -1009,8 +1248,12 @@ msgstr ""
 msgid "NetworkManager was unable to apply these settings to the interface."
 msgstr ""
 
-#: common/config/hypr/lua/keybinds.lua:100
+#: common/config/hypr/lua/keybinds.lua:101
 msgid "Next window on current workspace"
+msgstr ""
+
+#: common/config/hypr/waybar/configs/Frosted-Glass:116 common/local/share/hyprixe/bluetooth/bt_ui.py:297
+msgid "No Bluetooth adapter found."
 msgstr ""
 
 #: common/config/hypr/scripts/ClipboardWatcher.sh:63
@@ -1018,7 +1261,7 @@ msgstr ""
 msgid "No Wayland socket in {path}. Clipboard history is disabled."
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:474
+#: common/local/share/hyprixe/network/ui.py:372
 msgid "No Wi-Fi interface detected."
 msgstr ""
 
@@ -1030,7 +1273,11 @@ msgstr ""
 msgid "No connected display could be re-enabled."
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:755
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:224 common/local/share/hyprixe/bluetooth/bt_ui.py:309
+msgid "No devices found."
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:653
 msgid "No editable NetworkManager profile for this interface."
 msgstr ""
 
@@ -1042,12 +1289,16 @@ msgstr ""
 msgid "No intact pre-9259fa5 Dolphin interface backup found. No interface was guessed or changed. Use uninstall.sh --list and --interface-backup ID, or recover your original Dolphin state first."
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:322 common/local/share/hyprixe/network/ui.py:450
+#: common/local/share/hyprixe/network/ui.py:220 common/local/share/hyprixe/network/ui.py:348
 msgid "No networks available."
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:339
+#: common/local/share/hyprixe/network/ui.py:237
 msgid "No saved Wi-Fi profiles."
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:409
+msgid "No services reported."
 msgstr ""
 
 #: common/sddm/themes/hyprixe-frosted/Main.qml:234
@@ -1058,7 +1309,7 @@ msgstr ""
 msgid "No unrestored SDDM backup found"
 msgstr ""
 
-#: profiles/debian/install/deploy.py:613
+#: profiles/debian/install/deploy.py:614
 msgid "No unrestored backup found"
 msgstr ""
 
@@ -1066,24 +1317,36 @@ msgstr ""
 msgid "No usable display is available."
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:30
+#: common/local/share/hyprixe/network/ui.py:31
 msgid "Not managed by NetworkManager"
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:394
+msgid "Not paired"
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:395
+msgid "Not trusted"
 msgstr ""
 
 #: profiles/debian/install/sddm_theme.py:596
 msgid "Only SDDM system installation/restoration requires sudo"
 msgstr ""
 
-#: profiles/debian/install/deploy.py:548
+#: profiles/debian/install/deploy.py:549
 msgid "Only deploy Dolphin-specific Kvantum paint, association and KDE color selection"
 msgstr ""
 
-#: profiles/debian/install/deploy.py:549
+#: profiles/debian/install/deploy.py:550
 msgid "Only deploy Waybar configuration, helper and Debian logo glyph"
 msgstr ""
 
-#: common/local/share/hyprixe/network/model.py:19
+#: common/local/share/hyprixe/network/model.py:21
 msgid "Open"
+msgstr ""
+
+#: common/config/hypr/waybar/configs/Frosted-Glass:112
+msgid "Open Bluetooth settings"
 msgstr ""
 
 #: common/local/bin/hyprixe-display:932
@@ -1092,6 +1355,10 @@ msgstr ""
 
 #: common/local/bin/hyprixe-brightness-popup:441
 msgid "Open or close the Hyprixe brightness control."
+msgstr ""
+
+#: common/local/bin/hyprixe-bluetooth:21
+msgid "Open the Hyprixe Bluetooth panel in the graphical user session."
 msgstr ""
 
 #: common/local/bin/hyprixe-network:19
@@ -1126,12 +1393,40 @@ msgstr ""
 msgid "PC screen only"
 msgstr ""
 
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:470
+msgid "PIN"
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:377
+msgid "Pair"
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:394
+msgid "Paired"
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:394
+msgid "Pairing"
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:473
+msgid "Pairing request"
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:27
+msgid "Pairing…"
+msgstr ""
+
 #: profiles/debian/install/deploy.py:103
 #, python-brace-format
 msgid "Parent is a symlink or not a directory: {parent}"
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:553 common/sddm/themes/hyprixe-frosted/Main.qml:214
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:470
+msgid "Passkey"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:451 common/sddm/themes/hyprixe-frosted/Main.qml:214
 msgid "Password"
 msgstr ""
 
@@ -1144,7 +1439,15 @@ msgstr ""
 msgid "Persistent theme state is invalid; preserve/repair {path}"
 msgstr ""
 
-#: profiles/debian/install/deploy.py:506
+#: common/local/share/hyprixe/bluetooth/bt_model.py:20 common/local/share/hyprixe/bluetooth/bt_model.py:21 common/local/share/hyprixe/bluetooth/bt_model.py:22
+msgid "Personal area network"
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_model.py:43
+msgid "Phone"
+msgstr ""
+
+#: profiles/debian/install/deploy.py:507
 #, python-brace-format
 msgid "Planned interactive shell for {account_username}: {account_before} -> {account_after}. Bash scripts remain Bash."
 msgstr ""
@@ -1165,7 +1468,7 @@ msgstr ""
 msgid "Presentation mode · automatic lock and sleep paused"
 msgstr ""
 
-#: profiles/debian/install/deploy.py:557
+#: profiles/debian/install/deploy.py:558
 msgid "Preserve changed Dolphin files/view metadata before restoring their originals"
 msgstr ""
 
@@ -1173,24 +1476,28 @@ msgstr ""
 msgid "Previous display layout restored."
 msgstr ""
 
-#: common/config/hypr/lua/keybinds.lua:101
+#: common/config/hypr/lua/keybinds.lua:102
 msgid "Previous window on current workspace"
 msgstr ""
 
-#: profiles/debian/install/deploy.py:383
+#: common/local/share/hyprixe/bluetooth/bt_model.py:45
+msgid "Printer"
+msgstr ""
+
+#: profiles/debian/install/deploy.py:384
 #, python-brace-format
 msgid "Profile {profile}: {len_changes} files to change"
 msgstr ""
 
-#: profiles/debian/install/deploy.py:324
+#: profiles/debian/install/deploy.py:325
 msgid "RESTORE"
 msgstr ""
 
-#: profiles/debian/install/deploy.py:388
+#: profiles/debian/install/deploy.py:389
 msgid "RESTORE (backed up) Dolphin view metadata:"
 msgstr ""
 
-#: profiles/debian/install/deploy.py:319
+#: profiles/debian/install/deploy.py:320
 msgid "RESTORE login shell:"
 msgstr ""
 
@@ -1198,7 +1505,7 @@ msgstr ""
 msgid "Reboot"
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:292
+#: common/local/share/hyprixe/network/ui.py:190
 msgid "Refresh networks"
 msgstr ""
 
@@ -1227,19 +1534,32 @@ msgstr ""
 msgid "Refusing unowned theme cache entries: {path}"
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:645
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:183 common/local/share/hyprixe/bluetooth/bt_ui.py:239 common/local/share/hyprixe/bluetooth/bt_ui.py:424
+msgid "Remove device"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:543
 msgid "Remove this profile from NetworkManager? This may interrupt an active connection."
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:423
+#, python-brace-format
+msgid "Remove {device}? You will need to pair it again before reconnecting."
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:28
+msgid "Removing device…"
 msgstr ""
 
 #: profiles/debian/install/interactive_shell.py:96
 msgid "Requested login shell is not valid in /etc/shells"
 msgstr ""
 
-#: profiles/debian/install/deploy.py:175
+#: profiles/debian/install/deploy.py:176
 msgid "Required Kitty configuration missing: .config/kitty/kitty.conf"
 msgstr ""
 
-#: profiles/debian/install/deploy.py:173
+#: profiles/debian/install/deploy.py:174
 #, python-brace-format
 msgid "Required Waybar file missing: {source}"
 msgstr ""
@@ -1248,11 +1568,11 @@ msgstr ""
 msgid "Restart"
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:808
+#: common/local/share/hyprixe/network/ui.py:706
 msgid "Restore"
 msgstr ""
 
-#: profiles/debian/install/deploy.py:550
+#: profiles/debian/install/deploy.py:551
 msgid "Restore only interface changes introduced by 9259fa5 from an existing backup"
 msgstr ""
 
@@ -1286,7 +1606,7 @@ msgstr ""
 msgid "Runtime state must stay outside the Nix store"
 msgstr ""
 
-#: profiles/debian/install/deploy.py:303
+#: profiles/debian/install/deploy.py:304
 msgid "SAVE current Dolphin changes before restore:"
 msgstr ""
 
@@ -1315,7 +1635,7 @@ msgstr ""
 msgid "SDDM installation validation failed"
 msgstr ""
 
-#: profiles/debian/install/deploy.py:494
+#: profiles/debian/install/deploy.py:495
 msgid "SDDM system backup linked to user transaction:"
 msgstr ""
 
@@ -1346,31 +1666,35 @@ msgstr ""
 msgid "SESSION"
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:561
+#: common/local/share/hyprixe/network/ui.py:459
 msgid "Save for future connections"
 msgstr ""
 
-#: common/config/hypr/lua/keybinds.lua:106
+#: common/config/hypr/lua/keybinds.lua:107
 msgid "Save full screenshot"
 msgstr ""
 
-#: common/config/hypr/lua/keybinds.lua:107
+#: common/config/hypr/lua/keybinds.lua:108
 msgid "Save screenshot of selected area"
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:326
+#: common/local/share/hyprixe/network/ui.py:224
 msgid "Saved"
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:326 common/local/share/hyprixe/network/ui.py:368
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:221
+msgid "Saved devices"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:224 common/local/share/hyprixe/network/ui.py:266
 msgid "Saved networks"
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:844
+#: common/local/share/hyprixe/network/ui.py:742
 msgid "Saving profile…"
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:450
+#: common/local/share/hyprixe/network/ui.py:348
 msgid "Scanning…"
 msgstr ""
 
@@ -1397,15 +1721,23 @@ msgstr ""
 msgid "Screenshot saved and copied"
 msgstr ""
 
-#: common/locale/surfaces.py:25
+#: common/locale/surfaces.py:28
 msgid "Search clipboard"
 msgstr ""
 
-#: common/locale/surfaces.py:24
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:216 common/local/share/hyprixe/bluetooth/bt_ui.py:303
+msgid "Search for devices"
+msgstr ""
+
+#: common/locale/surfaces.py:27
 msgid "Search windows…"
 msgstr ""
 
-#: common/locale/surfaces.py:23
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:313
+msgid "Searching for devices…"
+msgstr ""
+
+#: common/locale/surfaces.py:26
 msgid "Search…"
 msgstr ""
 
@@ -1417,7 +1749,7 @@ msgstr ""
 msgid "Secondary addresses are kept."
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:545
+#: common/local/share/hyprixe/network/ui.py:443
 msgid "Security type"
 msgstr ""
 
@@ -1434,7 +1766,11 @@ msgstr ""
 msgid "Semantic palette roles do not match Frosted Glass"
 msgstr ""
 
-#: common/config/hypr/waybar/configs/Frosted-Glass:122
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:408
+msgid "Services"
+msgstr ""
+
+#: common/config/hypr/waybar/configs/Frosted-Glass:127
 msgid "Session"
 msgstr ""
 
@@ -1442,11 +1778,11 @@ msgstr ""
 msgid "Session confirmation failed: "
 msgstr ""
 
-#: common/config/hypr/waybar/configs/Frosted-Glass:143
+#: common/config/hypr/waybar/configs/Frosted-Glass:148
 msgid "Show or hide the system tray"
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:557 common/local/share/hyprixe/network/ui.py:586 common/local/share/hyprixe/network/ui.py:587 common/local/share/hyprixe/network/ui.py:593
+#: common/local/share/hyprixe/network/ui.py:455 common/local/share/hyprixe/network/ui.py:484 common/local/share/hyprixe/network/ui.py:485 common/local/share/hyprixe/network/ui.py:491
 msgid "Show password"
 msgstr ""
 
@@ -1470,12 +1806,24 @@ msgstr ""
 msgid "Sign-in failed. Check your password and try again."
 msgstr ""
 
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:397
+msgid "Signal strength"
+msgstr ""
+
 #: common/sddm/themes/hyprixe-frosted/Main.qml:245
 msgid "Signing in…"
 msgstr ""
 
+#: common/local/share/hyprixe/bluetooth/bt_model.py:38
+msgid "Speaker"
+msgstr ""
+
 #: profiles/debian/install/wallust.py:31
 msgid "Staging directory required"
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:303
+msgid "Stop searching"
 msgstr ""
 
 #: common/theme/engine.py:254
@@ -1525,8 +1873,20 @@ msgstr ""
 msgid "System snapshot checksum mismatch"
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:565
+#: common/local/share/hyprixe/network/ui.py:463
 msgid "Temporary connection. The saved profile is preserved."
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:49 common/local/share/hyprixe/bluetooth/bt_ui.py:50
+msgid "The Bluetooth operation timed out."
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:41
+msgid "The Bluetooth request was declined."
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:47
+msgid "The Bluetooth service disconnected."
 msgstr ""
 
 #: common/local/bin/hyprixe-display:392
@@ -1537,7 +1897,7 @@ msgstr ""
 msgid "The Hyprland session socket is unavailable."
 msgstr ""
 
-#: common/local/share/hyprixe/network/model.py:105
+#: common/local/share/hyprixe/network/model.py:103
 msgid "The SSID must contain between 1 and 32 bytes."
 msgstr ""
 
@@ -1573,6 +1933,14 @@ msgstr ""
 msgid "The connection changed before the profile could be saved."
 msgstr ""
 
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:46
+msgid "The device or adapter is no longer available."
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:45
+msgid "The device or service is unavailable."
+msgstr ""
+
 #: common/local/bin/hyprixe-display:674
 msgid "The display layout changed. Open the menu again."
 msgstr ""
@@ -1589,7 +1957,7 @@ msgstr ""
 msgid "The interface is no longer available."
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:26
+#: common/local/share/hyprixe/network/ui.py:27
 msgid "The libnm library is unavailable."
 msgstr ""
 
@@ -1611,6 +1979,18 @@ msgstr ""
 
 #: profiles/debian/install/dolphin_interface.py:100
 msgid "The original view metadata belongs to different XDG paths"
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:43
+msgid "The pairing request expired."
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:42
+msgid "The pairing request was canceled."
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:40
+msgid "The pairing request was declined."
 msgstr ""
 
 #: profiles/debian/install/install.sh:171
@@ -1669,6 +2049,10 @@ msgstr ""
 msgid "These settings are incompatible with the existing profile."
 msgstr ""
 
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:37
+msgid "This Bluetooth operation is not supported."
+msgstr ""
+
 #: profiles/debian/install/sddm_theme.py:433
 msgid "This SDDM backup belongs to another installing user"
 msgstr ""
@@ -1681,7 +2065,7 @@ msgstr ""
 msgid "This Wi-Fi interface is not available."
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:476
+#: common/local/share/hyprixe/network/ui.py:374
 msgid "This Wi-Fi interface is not managed by NetworkManager."
 msgstr ""
 
@@ -1689,7 +2073,7 @@ msgstr ""
 msgid "This access point is no longer available. Refresh the list."
 msgstr ""
 
-#: profiles/debian/install/deploy.py:247
+#: profiles/debian/install/deploy.py:248
 msgid "This backup has already been restored"
 msgstr ""
 
@@ -1697,27 +2081,48 @@ msgstr ""
 msgid "This projection mode needs another connected display."
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:521
+#: common/local/share/hyprixe/network/ui.py:419
 msgid "This security type requires a profile configured in NetworkManager."
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:826
+#: common/local/share/hyprixe/network/ui.py:724
 msgid "Time expired. NetworkManager is restoring the previous settings."
 msgstr ""
 
-#: common/config/hypr/lua/keybinds.lua:42
+#: common/config/hypr/lua/keybinds.lua:43
 msgid "Toggle pseudotiling"
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:274
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:395
+msgid "Trust"
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:236
+msgid "Trust this device"
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:395
+msgid "Trusted"
+msgstr ""
+
+#: common/local/share/hyprixe/network/ui.py:172
 msgid "Try again"
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:35
+msgid "Turn on the Bluetooth adapter and try again."
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:455
+#, python-brace-format
+msgid "Type this code on {device}, then press Enter on that device."
 msgstr ""
 
 #: common/theme/engine.py:92
 msgid "Unable to preserve contrast"
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:29
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:393 common/local/share/hyprixe/bluetooth/bt_ui.py:396 common/local/share/hyprixe/bluetooth/bt_ui.py:397 common/local/share/hyprixe/network/ui.py:30
 msgid "Unavailable"
 msgstr ""
 
@@ -1733,7 +2138,11 @@ msgstr ""
 msgid "Unexpected system theme pointer"
 msgstr ""
 
-#: common/local/share/hyprixe/network/model.py:20
+#: common/local/share/hyprixe/bluetooth/bt_model.py:139 common/local/share/hyprixe/bluetooth/bt_ui.py:451
+msgid "Unknown device"
+msgstr ""
+
+#: common/local/share/hyprixe/network/model.py:22
 msgid "Unknown security"
 msgstr ""
 
@@ -1742,7 +2151,7 @@ msgstr ""
 msgid "Unknown semantic template role: {role}"
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:31
+#: common/local/share/hyprixe/network/ui.py:32
 msgid "Unknown state"
 msgstr ""
 
@@ -1781,6 +2190,10 @@ msgstr ""
 msgid "Unsupported XDG path: {path}"
 msgstr ""
 
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:26
+msgid "Updating device trust…"
+msgstr ""
+
 #: common/local/bin/hyprixe-display:924
 msgid "Usage: hyprixe-display\nOpen the Hyprixe display projection menu."
 msgstr ""
@@ -1795,7 +2208,7 @@ msgstr ""
 msgid "Usage: {command}[native|vmware] [--no-packages] [--dry-run] [--waybar-only | --dolphin-only [--restore-dolphin-interface] [--interface-backup=ID]]"
 msgstr ""
 
-#: profiles/debian/install/deploy.py:608
+#: profiles/debian/install/deploy.py:609
 msgid "Use a backup ID from --list"
 msgstr ""
 
@@ -1821,6 +2234,10 @@ msgstr ""
 
 #: common/sddm/themes/hyprixe-frosted/Main.qml:197
 msgid "User name"
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:209
+msgid "Visible to nearby devices"
 msgstr ""
 
 #: common/theme/engine.py:806 common/theme/engine.py:847
@@ -1911,11 +2328,11 @@ msgstr ""
 msgid "Wi-Fi authentication failed. Check the password and try again."
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:478
+#: common/local/share/hyprixe/network/ui.py:376
 msgid "Wi-Fi blocked by the hardware or system."
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:571
+#: common/local/share/hyprixe/network/ui.py:469
 msgid "Wi-Fi connection"
 msgstr ""
 
@@ -1923,19 +2340,19 @@ msgstr ""
 msgid "Wi-Fi connection failed. Check the signal and try again."
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:300
+#: common/local/share/hyprixe/network/ui.py:198
 msgid "Wi-Fi interface"
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:480
+#: common/local/share/hyprixe/network/ui.py:378
 msgid "Wi-Fi is off."
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:554
+#: common/local/share/hyprixe/network/ui.py:452
 msgid "Wi-Fi password"
 msgstr ""
 
-#: common/local/share/hyprixe/network/ui.py:640
+#: common/local/share/hyprixe/network/ui.py:538
 msgid "Wi-Fi profile"
 msgstr ""
 
@@ -1962,7 +2379,7 @@ msgstr ""
 msgid "Wlogout installed: SUPER + Backspace, SUPER + SHIFT + E and Waybar power share Lock | Logout | Shutdown | Reboot. Destructive actions require confirmation."
 msgstr ""
 
-#: common/config/hypr/lua/keybinds.lua:103 common/config/hypr/lua/keybinds.lua:32
+#: common/config/hypr/lua/keybinds.lua:104 common/config/hypr/lua/keybinds.lua:32
 msgid "Wlogout session menu"
 msgstr ""
 
@@ -1983,7 +2400,7 @@ msgstr ""
 msgid "XDG_RUNTIME_DIR must be an absolute directory."
 msgstr ""
 
-#: profiles/debian/install/deploy.py:531
+#: profiles/debian/install/deploy.py:532
 msgid "Zsh + Powerlevel10k validated. Reconnect your desktop session to refresh SHELL before opening Kitty."
 msgstr ""
 
@@ -2000,7 +2417,7 @@ msgstr ""
 msgid "apply requires exactly one image; other actions take no image"
 msgstr ""
 
-#: common/locale/surfaces.py:34
+#: common/locale/surfaces.py:43
 msgid "apps"
 msgstr ""
 
@@ -2059,7 +2476,7 @@ msgstr ""
 msgid "enabled"
 msgstr ""
 
-#: common/locale/surfaces.py:36
+#: common/locale/surfaces.py:45
 msgid "files"
 msgstr ""
 
@@ -2071,6 +2488,22 @@ msgstr ""
 #: common/theme/engine.py:548
 #, python-brace-format
 msgid "generation state fingerprint differs from persistent state; generation wallpaper: {path}; generation enabled: {generation}; persistent enabled: {persistent}; run {command}"
+msgstr ""
+
+#: common/local/bin/hyprixe-bluetooth:24
+msgid "hyprixe-bluetooth must be run by the session user."
+msgstr ""
+
+#: common/local/bin/hyprixe-bluetooth:37
+msgid "hyprixe-bluetooth: GTK 3 components or Hyprixe resources are unavailable."
+msgstr ""
+
+#: common/local/bin/hyprixe-bluetooth:40
+msgid "hyprixe-bluetooth: run this command inside the graphical session."
+msgstr ""
+
+#: common/local/bin/hyprixe-bluetooth:53 common/local/bin/hyprixe-bluetooth:56
+msgid "hyprixe-bluetooth: the user session bus is unavailable."
 msgstr ""
 
 #: common/local/bin/hyprixe-network:22
@@ -2120,7 +2553,7 @@ msgstr ""
 msgid "palette: {palette}"
 msgstr ""
 
-#: common/locale/surfaces.py:35
+#: common/locale/surfaces.py:44
 msgid "term"
 msgstr ""
 
@@ -2142,13 +2575,23 @@ msgstr ""
 msgid "wallpaper link: {status}"
 msgstr ""
 
-#: common/locale/surfaces.py:37
+#: common/locale/surfaces.py:46
 msgid "windows"
 msgstr ""
 
 #: common/config/hypr/scripts/ClipboardWatcher.sh:77
 #, python-brace-format
 msgid "wl-paste exited ({status}). Restarting."
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:463
+#, python-brace-format
+msgid "{entered} of 6 digits entered"
+msgstr ""
+
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:399
+#, python-brace-format
+msgid "{label}: {value}"
 msgstr ""
 
 #: common/local/bin/hyprixe-display:692
