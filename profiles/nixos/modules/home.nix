@@ -118,7 +118,7 @@ let
   sessionStartup = pkgs.runCommand "hyprixe-SessionStartup.sh" { } ''
     install -m755 ${hypr}/scripts/SessionStartup.sh "$out"
     patchShebangs --host "$out"
-    sed -i '2i HYPRIXE_SHELL_I18N=${hypr}/scripts/i18n.sh' "$out"
+    sed -i '2i HYPRIXE_SHELL_I18N=${locale.shell}' "$out"
     substituteInPlace "$out" \
       --replace-fail 'mkdir -p' '${lib.getExe' pkgs.coreutils "mkdir"} -p' \
       --replace-fail 'flock -n' '${lib.getExe' pkgs.util-linux "flock"} -n' \
@@ -213,6 +213,7 @@ in
       "hypr/lua/env.lua".text = sessionEnv;
       "hypr/UserConfigs/user_decorations.lua".text = userDecorations;
       "hypr/scripts/SessionStartup.sh".source = sessionStartup;
+      "hypr/scripts/i18n.sh".source = locale.shell;
     } // lib.optionalAttrs customXdg {
       "${xdgBootstrap}".source = xdgEnv;
     } // lib.optionalAttrs cursor.enable {

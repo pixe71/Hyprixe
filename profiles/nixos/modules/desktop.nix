@@ -130,10 +130,12 @@ let
   scripts = pkgs.runCommand "hyprixe-desktop-scripts" {
     nativeBuildInputs = [ pkgs.makeWrapper ];
   } ''
-    for script in LaunchApp LaunchTerminal RofiLauncher WindowSwitcher Wallpaper WallpaperDaemon i18n; do
+    for script in LaunchApp LaunchTerminal RofiLauncher WindowSwitcher Wallpaper WallpaperDaemon; do
       install -Dm755 "${hypr}/scripts/$script.sh" "$out/$script.sh"
     done
     patchShebangs --host "$out"
+    # Scripts can be invoked through Home Manager or from their store directory.
+    ln -s ${locale.shell} "$out/i18n.sh"
 
     substituteInPlace "$out/LaunchApp.sh" --replace-fail 'exec uwsm app' 'exec ${uwsm} app'
     substituteInPlace "$out/LaunchTerminal.sh" \

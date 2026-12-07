@@ -60,14 +60,16 @@ let
   scripts = pkgs.runCommand "hyprixe-session-app-scripts" {
     nativeBuildInputs = [ pkgs.makeWrapper ];
   } ''
-    for script in LockScreen PowerMenu ClipboardWatcher ClipManager ScreenShot i18n; do
+    for script in LockScreen PowerMenu ClipboardWatcher ClipManager ScreenShot; do
       install -Dm755 "${hypr}/scripts/$script.sh" "$out/$script.sh"
     done
     patchShebangs --host "$out"
+    # Wrapped scripts are run from this directory, next to the shared bridge.
+    ln -s ${locale.shell} "$out/i18n.sh"
     substituteInPlace "$out/LockScreen.sh" \
       --replace-fail ${shellArg lockConfig} ${shellArg lockConfigWithFallback} \
       --replace-fail 'uwsm app -- hyprlock' '${uwsm} app -- ${lib.getExe pkgs.hyprlock}' \
-      --replace-fail 'hyprixe-i18n lock' '${lib.getExe locale} lock'
+      --replace-fail 'hyprixe-i18n' '${lib.getExe locale}'
     wrapProgram "$out/LockScreen.sh" --prefix PATH : ${lib.makeBinPath [
       pkgs.util-linux pkgs.procps pkgs.coreutils
     ]}

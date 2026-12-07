@@ -359,7 +359,8 @@ def main():
         except UnicodeError: pass
     report(not secret_files, 'Secret-pattern scan (current files): ' + (', '.join(secret_files) if secret_files else 'no matches'))
     executable_paths = ['install.sh', 'uninstall.sh', 'verify.sh', str(source_path(ROOT, 'scripts/build-runtime.sh').relative_to(ROOT)), str(source_path(ROOT, '.local/bin/hyprixe-session').relative_to(ROOT))]
-    executable_paths += [str(p.relative_to(ROOT)) for p in (config / 'scripts').glob('*.sh')]
+    # i18n.sh is a sourced library. Only scripts invoked directly need execute permission.
+    executable_paths += [str(p.relative_to(ROOT)) for p in (config / 'scripts').glob('*.sh') if p.name != 'i18n.sh']
     executable_paths += [str(p.relative_to(ROOT)) for p in (config / 'UserScripts').glob('*.sh')]
     waybar_css = str(source_path(ROOT, '.config/hypr/waybar/style.css').relative_to(ROOT))
     if (ROOT / '.git').exists() and shutil.which('git'):

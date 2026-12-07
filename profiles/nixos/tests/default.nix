@@ -234,6 +234,13 @@ let
       test -x "$XDG_CONFIG_HOME/hypr/scripts/SessionStartup.sh"
       ${lib.getExe pkgs.bash} -n "$XDG_CONFIG_HOME/hypr/scripts/SessionStartup.sh"
       test -x "$XDG_CONFIG_HOME/hypr/scripts/Wallpaper.sh"
+      bridge="$XDG_CONFIG_HOME/hypr/scripts/i18n.sh"
+      test "$(readlink -f "$bridge")" = "${localePackage.shell}"
+      test -s "$HOME/.data-fixture/hyprixe/locale/fr/LC_MESSAGES/hyprixe.mo"
+      for script in RofiLauncher WindowSwitcher Wallpaper WallpaperDaemon ClipManager ClipboardWatcher ScreenShot; do
+        store=$(dirname "$(readlink -f "$XDG_CONFIG_HOME/hypr/scripts/$script.sh")")
+        cmp "$bridge" "$store/i18n.sh"
+      done
       grep -Fq 'is-active --quiet hyprixe-wallpaper.service &&' "$XDG_CONFIG_HOME/hypr/lua/startup.lua"
       for directive in Requisite After PartOf; do
         grep -Fxq "$directive=graphical-session.target" "$XDG_CONFIG_HOME/${target}"
@@ -380,6 +387,12 @@ in
 {
   checks = {
     inherit localization;
+    localized-scripts = import ./localized-scripts.nix {
+      inherit pkgs;
+      homeManager = home-manager;
+      home = enabledHome;
+      locale = localePackage;
+    };
     profile-disabled = profileDisabled;
     profile-enabled = profileEnabled;
     theme-engine = themeEngine;
