@@ -106,9 +106,14 @@
   "bluetooth": {
     "format": "",
     "format-connected": "",
-    "on-click": "blueman-manager",
+    "on-click": "\"$HOME/.local/bin/hyprixe-bluetooth\"",
     "format-disabled": "",
-    "tooltip-format": "Bluetooth: {status}",
+    "format-no-controller": "",
+    "tooltip-format": "Open Bluetooth settings",
+    "tooltip-format-disabled": "Bluetooth is blocked by the system.",
+    "tooltip-format-off": "Bluetooth is turned off.",
+    "tooltip-format-on": "Bluetooth is turned on.",
+    "tooltip-format-no-controller": "No Bluetooth adapter found.",
     "tooltip-format-connected": "Bluetooth: Connections: {num_connections}\n{device_enumerate}"
   },
   "pulseaudio": {

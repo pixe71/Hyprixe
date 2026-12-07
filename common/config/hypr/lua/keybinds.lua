@@ -39,6 +39,7 @@ bind("SUPER + SHIFT + F", w.fullscreen({ mode = "maximized" }))
 bind("SUPER + V", w.float({ action = "toggle" }))
 bind("SUPER + P", d.exec_cmd("hyprixe-display"), { description = hx("Display projection") })
 bind("SUPER + N", d.exec_cmd("hyprixe-network"), { description = hx("Network menu") })
+bind("SUPER + B", d.exec_cmd("hyprixe-bluetooth"), { description = hx("Bluetooth menu") })
 bind("SUPER + SHIFT + P", w.pseudo(), { description = hx("Toggle pseudotiling") })
 bind("SUPER + J", d.layout("togglesplit"))
 -- Lua uses the drag/resize dispatchers; opts.mouse is a legacy flag that

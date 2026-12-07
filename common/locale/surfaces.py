@@ -11,7 +11,8 @@ from hyprixe_i18n import _
 WAYBAR_MESSAGES = {
     'idle_inhibitor': ('tooltip-format-activated', 'tooltip-format-deactivated'),
     'network': ('tooltip-format-disconnected',),
-    'bluetooth': ('tooltip-format-connected',),
+    'bluetooth': ('tooltip-format', 'tooltip-format-disabled', 'tooltip-format-off', 'tooltip-format-on',
+                  'tooltip-format-no-controller', 'tooltip-format-connected'),
     'pulseaudio': ('format-muted',),
     'custom/power': ('tooltip-format',),
     'custom/traylauncher': ('tooltip-format',),

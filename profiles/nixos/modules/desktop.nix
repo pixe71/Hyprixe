@@ -33,8 +33,20 @@ let
     runtimeInputs = [ hyprland ];
     text = ''
       export HYPRIXE_NETWORK_RESOURCES=${../../../common/local/share/hyprixe/network}
+      export HYPRIXE_PANEL_RESOURCES=${../../../common/local/share/hyprixe/panels}
       export HYPRIXE_LOCALE_DIR=${locale}/share/hyprixe/locale
       exec ${networkPython} ${../../../common/local/bin/hyprixe-network} "$@"
+    '';
+  };
+  bluetoothPython = lib.getExe (import ../packages/gtk-python.nix { inherit pkgs; });
+  bluetoothMenu = pkgs.writeShellApplication {
+    name = "hyprixe-bluetooth";
+    runtimeInputs = [ hyprland ];
+    text = ''
+      export HYPRIXE_BLUETOOTH_RESOURCES=${../../../common/local/share/hyprixe/bluetooth}
+      export HYPRIXE_PANEL_RESOURCES=${../../../common/local/share/hyprixe/panels}
+      export HYPRIXE_LOCALE_DIR=${locale}/share/hyprixe/locale
+      exec ${bluetoothPython} ${../../../common/local/bin/hyprixe-bluetooth} "$@"
     '';
   };
   kitty = lib.getExe pkgs.kitty;
@@ -59,7 +71,9 @@ let
     backlight = bar.backlight // {
       on-click = ''"${lib.getExe theme.brightness}" --toggle'';
     };
-    bluetooth = removeAttrs bar.bluetooth [ "on-click" ];
+    bluetooth = bar.bluetooth // {
+      on-click = ''"${lib.getExe bluetoothMenu}"'';
+    };
     network = bar.network // {
       on-click = ''"${lib.getExe networkMenu}"'';
     };
@@ -173,6 +187,7 @@ in
   packages = [
     displayProjection
     networkMenu
+    bluetoothMenu
     pkgs.awww
     pkgs.kitty
     pkgs.jetbrains-mono

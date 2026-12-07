@@ -190,6 +190,7 @@ let
     assert enabled.services.displayManager.sddm.enable == baseline.services.displayManager.sddm.enable;
     assert enabled.services.displayManager.defaultSession == baseline.services.displayManager.defaultSession;
     assert enabled.networking.networkmanager.enable == baseline.networking.networkmanager.enable;
+    assert enabled.hardware.bluetooth.enable == baseline.hardware.bluetooth.enable;
     assert enabled.security.polkit.enable && enabled.xdg.portal.enable;
     assert enabled.security.pam.services ? hyprlock;
     assert !enabled.services.hypridle.enable && !enabled.programs.hyprlock.enable;
@@ -205,6 +206,7 @@ let
     assert lib.elem pkgs.awww enabledHome.home.packages;
     pkgs.runCommand "hyprixe-profile-enabled" { } ''
       export HOME='${enabledHome.home.activationPackage}/home-files'
+      ${enabledHome.home.path}/bin/hyprixe-bluetooth --help
       unset XDG_CONFIG_HOME
       source "$HOME/.config/uwsm/env-hyprland.d/50-hyprixe.sh"
       test "$XDG_CONFIG_HOME" = '${homeDirectory}/${configDirectory}'
@@ -284,6 +286,7 @@ let
         and ."wlr/taskbar"."on-click" == "activate"
         and (.backlight."on-click" | endswith("/bin/hyprixe-brightness-popup\" --toggle"))
         and (.network."on-click" | endswith("/bin/hyprixe-network\""))
+        and (.bluetooth."on-click" | endswith("/bin/hyprixe-bluetooth\""))
       ' "$bar/configs/Frosted-Glass"
       ${lib.getExe pkgs.jq} -e --slurp '
         (.[0]."modules-right" | index("backlight") != null)
@@ -313,8 +316,8 @@ let
       XDG_CACHE_HOME="$TMPDIR/rofi-cache" ${lib.getExe rofi} \
         -config "$XDG_CONFIG_HOME/hypr/rofi/config-display.rasi" \
         -theme-str "@import \"$projectionPalette\"" -dump-theme > "$TMPDIR/projection.rasi"
-      grep -Eq 'width:[[:space:]]+390px;' "$TMPDIR/projection.rasi"
-      ${lib.getExe pkgs.python3} -B - ${../../../common/theme} ${lib.getExe pkgs.kitty} \
+      grep -Eq 'width:[[:space:]]+390px[[:space:]]*;' "$TMPDIR/projection.rasi"
+      PYTHONPATH=${../../../common/locale} ${lib.getExe pkgs.python3} -B - ${../../../common/theme} ${lib.getExe pkgs.kitty} \
         "$XDG_CONFIG_HOME/kitty/kitty.conf" <<'PY'
     import subprocess
     import sys
@@ -361,6 +364,19 @@ let
     done
     touch "$out"
   '';
+  bluetooth = pkgs.runCommand "hyprixe-bluetooth-tests" {
+    nativeBuildInputs = [ gtkPython pkgs.dbus ];
+  } ''
+    export HOME="$TMPDIR/home"
+    mkdir -p "$HOME"
+    cd ${../../..}
+    hyprixe-gtk-python - <<'PY'
+    from gi.repository import Gio
+    assert Gio.DBusObjectManagerClient and Gio.TestDBus
+    PY
+    hyprixe-gtk-python -m unittest discover -s tests -p test_bluetooth.py
+    touch "$out"
+  '';
   localePackage = import ../packages/locale.nix { inherit pkgs; };
   localization = pkgs.runCommand "hyprixe-localization" {
     nativeBuildInputs = [ pkgs.python3 pkgs.gettext rofi ];
@@ -394,7 +410,7 @@ let
 in
 {
   checks = {
-    inherit localization;
+    inherit bluetooth localization;
     localized-scripts = import ./localized-scripts.nix {
       inherit pkgs;
       homeManager = home-manager;

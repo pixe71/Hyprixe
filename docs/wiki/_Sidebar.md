@@ -10,6 +10,7 @@
 - [Dynamic Wallpaper Theming](Dynamic-Theming)
 - [Desktop components](Desktop)
 - [Network](Network)
+- [Bluetooth](Bluetooth)
 - [Customization](Customization)
 
 **Maintenance**
