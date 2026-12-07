@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 from support import source_path, configure_imports, shell_bytes, write_mock
@@ -15,6 +16,7 @@ configure_imports()
 
 sys.path.insert(0, str(ROOT / 'scripts'))
 from rofi_compat import has_wayland_support
+from surfaces import rofi_theme
 
 
 def theme_blocks(text):
@@ -22,7 +24,7 @@ def theme_blocks(text):
             for name, body in re.findall(r'^([^{}\n]+)\s*\{\n(.*?)^\}', text, re.S | re.M)}
 
 
-@unittest.skipUnless(shutil.which('rofi') and has_wayland_support(), 'native Wayland Rofi parser required')
+@unittest.skipUnless(shutil.which('rofi'), 'native Rofi parser required')
 class SharedThemeTests(unittest.TestCase):
     def setUp(self):
         from theme_checks import resolved_config
@@ -30,6 +32,7 @@ class SharedThemeTests(unittest.TestCase):
         self.config = resolver.__enter__()
         self.addCleanup(resolver.__exit__, None, None, None)
 
+    @unittest.skipUnless(has_wayland_support(), 'native Wayland Rofi required')
     def test_all_active_menus_share_paint_search_selection_and_fonts(self):
         themes = {}
         for name in ('config-launcher', 'config-windows', 'config-clipboard', 'config-calc', 'config'):
@@ -69,6 +72,67 @@ class SharedThemeTests(unittest.TestCase):
         self.assertEqual(reference['button-applications']['background-color'], 'var(launcher-selection)')
         self.assertEqual(themes['config-clipboard']['window']['width'], '42.0000%')
         self.assertNotIn('wallpaper-panel', themes['config-clipboard']['mainbox']['children'])
+
+    def test_localized_menu_strings_with_the_shell_bridge(self):
+        helper = self.config / 'hyprixe-i18n'
+        source = source_path(ROOT, '.local/bin/hyprixe-i18n')
+        write_mock(helper, f'import runpy\nrunpy.run_path({str(source)!r}, run_name="__main__")\n')
+        bridge = source_path(ROOT, '.config/hypr/scripts/i18n.sh')
+        run_rofi = '''
+            set -e
+            source "$1"
+            mapfile -d '' -t translated < <(hx_rofi "$2")
+            [[ ${#translated[@]} == 2 && ${translated[0]} == -theme-str ]]
+            exec rofi -config "$3" "${translated[@]}" "$4"
+        '''
+        expected = {
+            'en_GB': (('Search…', 'Search windows…', 'Search clipboard', 'Calculate'),
+                      ('apps', 'term', 'files', 'windows')),
+            'fr_CA': (('Rechercher…', 'Rechercher une fenêtre…', 'Rechercher dans le presse-papiers', 'Calculer'),
+                      ('applications', 'terminal', 'fichiers', 'fenêtres')),
+            'es_MX': (('Buscar…', 'Buscar ventanas…', 'Buscar en el portapapeles', 'Calcular'),
+                      ('aplicaciones', 'terminal', 'archivos', 'ventanas')),
+            'de_DE': (('Suchen…', 'Fenster suchen…', 'Zwischenablage durchsuchen', 'Rechnen'),
+                      ('Apps', 'Terminal', 'Dateien', 'Fenster')),
+        }
+        menus = ('launcher', 'windows', 'clipboard', 'calc')
+        prefixes = ('', '', ' 📋 ', ' 🧮 ')
+        modes = ('drun', 'run', 'filebrowser', 'window')
+        icons = ('', '', '', '')
+        env = dict(os.environ, PATH=str(self.config) + os.pathsep + os.environ['PATH'],
+                   LC_ALL='en_US.UTF-8')
+        env.pop('HYPRIXE_LOCALE_DIR', None)
+        for language, (placeholders, titles) in expected.items():
+            env['LANGUAGE'] = language
+            for name, prefix, placeholder in zip(menus, prefixes, placeholders):
+                with self.subTest(language=language, menu=name):
+                    config = self.config / f'hypr/rofi/config-{name}.rasi'
+                    args = ['bash', '-c', run_rofi, 'test-rofi', bridge, name, config]
+                    result = subprocess.run([*args, '-dump-theme'], env=env, capture_output=True,
+                                            encoding='utf-8', timeout=15)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertEqual(theme_blocks(result.stdout)['entry']['placeholder'],
+                                     f'"{prefix}{placeholder}"')
+                    if name in ('launcher', 'windows'):
+                        settings = subprocess.run([*args, '-dump-config'], env=env, capture_output=True,
+                                                  encoding='utf-8', timeout=15)
+                        self.assertEqual(settings.returncode, 0, settings.stderr)
+                        for mode, icon, title in zip(modes, icons, titles):
+                            self.assertRegex(settings.stdout, rf'(?m)^\s*display-{mode}:\s*"{icon}\u2009 {title}";$')
+
+    def test_localized_rasi_strings_round_trip_special_characters(self):
+        placeholder = '« café "A", C:\\Réseau » ; { } # @\n\t🧮\v'
+        apps = 'L’outil "B" \\ fichiers'
+        with patch('surfaces._', side_effect=lambda message: {'Search…': placeholder, 'apps': apps}.get(message, message)):
+            overlay = rofi_theme('launcher')
+        args = ['rofi', '-config', str(self.config / 'hypr/rofi/config-launcher.rasi'), '-theme-str', overlay]
+        result = subprocess.run([*args, '-dump-theme'], capture_output=True, encoding='utf-8', timeout=15)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        # Rofi prints decoded strings verbatim, including their embedded quotes and whitespace.
+        self.assertRegex(result.stdout, rf'(?m)^\s*placeholder:\s*"{re.escape(placeholder)}";$')
+        settings = subprocess.run([*args, '-dump-config'], capture_output=True, encoding='utf-8', timeout=15)
+        self.assertEqual(settings.returncode, 0, settings.stderr)
+        self.assertRegex(settings.stdout, rf'(?m)^\s*display-drun:\s*"\u2009 {re.escape(apps)}";$')
 
 
 MOCK = r'''

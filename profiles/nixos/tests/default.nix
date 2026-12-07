@@ -363,11 +363,19 @@ let
   '';
   localePackage = import ../packages/locale.nix { inherit pkgs; };
   localization = pkgs.runCommand "hyprixe-localization" {
-    nativeBuildInputs = [ pkgs.python3 pkgs.gettext ];
+    nativeBuildInputs = [ pkgs.python3 pkgs.gettext rofi ];
+    LOCALE_ARCHIVE = "${pkgs.glibcLocales}/lib/locale/locale-archive";
   } ''
-    cd ${../../..}
+    export HOME="$TMPDIR/home"
+    mkdir -p "$HOME"
+    work="$TMPDIR/source"
+    cp -r ${../../..} "$work"
+    chmod -R u+rwX "$work"
+    cd "$work"
     python3 -B scripts/i18n.py check
     python3 -B -m unittest discover -s tests -p test_i18n.py
+    command -v rofi
+    python3 -B -m unittest discover -s tests -p test_rofi_menus.py -k localized
     test "$(env LANGUAGE=fr_CA LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 ${lib.getExe localePackage} text Network)" = "Réseau"
     test "$(env LANGUAGE=es_MX LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 ${lib.getExe localePackage} text Network)" = "Red"
     test "$(env LANGUAGE=de_DE LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 ${lib.getExe localePackage} text Network)" = "Netzwerk"

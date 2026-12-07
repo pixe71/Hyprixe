@@ -18,6 +18,8 @@ WAYBAR_MESSAGES = {
     'backlight': ('tooltip-format',),
     'battery': ('tooltip-format', 'tooltip-format-charging'),
 }
+
+
 def rofi_theme(surface):
     search = {
         'launcher': _('Search…'),
@@ -27,15 +29,25 @@ def rofi_theme(surface):
     }
 
     def quote(value):
-        return json.dumps(value, ensure_ascii=False)
+        # Rofi decodes C escapes with g_strcompress and expects UTF-8 text.
+        value = value.replace('\\', '\\\\').replace('"', '\\"').replace('\0', '\ufffd')
+        value = re.sub(r'[\x01-\x1f\x7f]', lambda char: f'\\{ord(char[0]):03o}', value)
+        return f'"{value}"'
 
-    rules = ['entry { placeholder: ' + quote(search[surface]) + '; }']
+    # Rofi 2.0's lexer can consume everything between the first and last
+    # quotes on one line as a single string.
+    rules = ['entry {', f'    placeholder: {quote(search[surface])};', '}']
     if surface in ('launcher', 'windows'):
-        rules.append('configuration { display-drun: ' + quote('  ' + _('apps'))
-                     + '; display-run: ' + quote('  ' + _('term'))
-                     + '; display-filebrowser: ' + quote('  ' + _('files'))
-                     + '; display-window: ' + quote('  ' + _('windows')) + '; }')
-    return ' '.join(rules)
+        labels = {
+            'display-drun': '  ' + _('apps'),
+            'display-run': '  ' + _('term'),
+            'display-filebrowser': '  ' + _('files'),
+            'display-window': '  ' + _('windows'),
+        }
+        rules.append('configuration {')
+        rules.extend(f'    {name}: {quote(label)};' for name, label in labels.items())
+        rules.append('}')
+    return '\n'.join(rules)
 
 
 def translate_waybar(config):
