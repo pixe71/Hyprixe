@@ -48,8 +48,9 @@ class PeakMeter:
         self.callback = pulse_c.PA_STREAM_REQUEST_CB_T(self.read)
         try:
             lib.stream_set_read_callback(handle, self.callback, None)
-            flags = (pulse_c.PA_STREAM_PEAK_DETECT | pulse_c.PA_STREAM_DONT_MOVE |
-                     pulse_c.PA_STREAM_ADJUST_LATENCY | pulse_c.PA_STREAM_DONT_INHIBIT_AUTO_SUSPEND)
+            # An explicitly enabled meter must wake an idle microphone. PipeWire
+            # 1.6 makes recordings with DONT_INHIBIT_AUTO_SUSPEND passive.
+            flags = pulse_c.PA_STREAM_PEAK_DETECT | pulse_c.PA_STREAM_DONT_MOVE | pulse_c.PA_STREAM_ADJUST_LATENCY
             attrs = pulse_c.PA_BUFFER_ATTR(fragsize=4, maxlength=2**32 - 1)
             lib.stream_connect_record(handle, source.name.encode(), attrs, flags)
         except lib.CallError:

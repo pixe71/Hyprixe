@@ -15,6 +15,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'common/local/share/hyprixe/audio'))
+TEST_MICROPHONE = 'hyprixe_test_mic'
 
 
 def wait(predicate, description, timeout=7):
@@ -82,6 +83,25 @@ class PipeWireLab:
         self.daemon('pipewire-pulse')
         wait(lambda: self.command('info', check=False).returncode == 0, 'pipewire-pulse did not answer')
 
+    def start_test_microphone(self):
+        config = Path(self.env['XDG_CONFIG_HOME']) / 'pipewire/pipewire.conf.d'
+        if configured := self.env.get('PIPEWIRE_CONFIG_DIR'):
+            shutil.copytree(configured, config.parent)
+            self.env['PIPEWIRE_CONFIG_DIR'] = str(config.parent)
+        config.mkdir(parents=True, exist_ok=True)
+        (config / '10-test-microphone.conf').write_text(f'''
+context.spa-libs = {{ audiotestsrc = audiotestsrc/libspa-audiotestsrc }}
+context.objects = [
+    {{ factory = adapter args = {{
+        factory.name = audiotestsrc
+        node.name = {TEST_MICROPHONE}
+        media.class = Audio/Source
+        audio.position = [ MONO ]
+    }} }}
+]
+''')
+        self.start()
+
     def command(self, *args, check=True):
         return subprocess.run(['pactl', *args], env=self.env, capture_output=True, text=True,
                               check=check, timeout=5)
@@ -97,14 +117,10 @@ class PipeWireLab:
 
 def exercise(lab):
     from audio_backend import AudioBackend, Request
-    from audio_model import INTERNAL_METER
-    from audio_streams import play_tone
-    import pulsectl
 
-    states, reports, peaks = [], [], []
+    states, reports = [], []
     backend = AudioBackend(lambda callback, *args: callback(*args), states.append,
-                           lambda request, error: reports.append((request, error)),
-                           lambda epoch, source, level: peaks.append((epoch, source, level)))
+                           lambda request, error: reports.append((request, error)), lambda *_: None)
     with patch.dict(os.environ, PULSE_SERVER=lab.env['PULSE_SERVER']):
         backend.start()
         try:
@@ -196,21 +212,6 @@ def exercise(lab):
             wait(lambda: any(s.target == playing.target and abs(max(s.volumes) - .39) < .02
                              for s in states[-1].streams), 'Application volume did not apply')
 
-            change('meter', mic)
-            with pulsectl.Pulse('Hyprixe test observer') as observer:
-                def meter_connected():
-                    return any(s.proplist.get('application.id') == INTERNAL_METER
-                               for s in observer.source_output_list())
-
-                wait(meter_connected, 'Microphone peak stream did not connect')
-                wait(lambda: any(source == mic.target for _, source, _ in peaks),
-                     'Microphone peak stream did not deliver samples')
-                play_tone(sink.name, 'left')
-                wait(lambda: any(source == mic.target and value > .001 for _, source, value in peaks),
-                     'Virtual microphone did not report peaks above silence')
-                send('meter', ())
-                wait(lambda: not meter_connected(), 'Microphone meter remained connected')
-
             lab.stop(playback)
             lab.stop(capture)
             wait(lambda: all(item.target != playing.target for item in states[-1].streams), 'Stream removal did not arrive')
@@ -242,6 +243,52 @@ def exercise(lab):
             assert not backend.thread.is_alive(), 'Audio backend did not close'
 
 
+def exercise_idle_meter(lab):
+    import pulsectl
+
+    from audio_backend import AudioBackend, Request
+    from audio_model import INTERNAL_METER
+
+    lab.start_test_microphone()
+    states, reports, peaks = [], [], []
+    with patch.dict(os.environ, PULSE_SERVER=lab.env['PULSE_SERVER']), pulsectl.Pulse('Meter observer') as observer:
+        source = wait(lambda: next((s for s in observer.source_list() if s.name == TEST_MICROPHONE), None),
+                      'Test microphone was not advertised')
+        observer.default_set(source)
+        wait(lambda: observer.source_info(source.index).state == 'suspended', 'Test microphone did not suspend')
+        assert not observer.source_output_list(), 'Another stream is already recording'
+
+        backend = AudioBackend(lambda callback, *args: callback(*args), states.append,
+                               lambda request, error: reports.append((request, error)),
+                               lambda *sample: peaks.append(sample))
+        backend.start()
+        try:
+            mic = wait(lambda: states and states[-1].default('input'), 'No default microphone')
+            assert mic.name == TEST_MICROPHONE and mic.target.index == source.index
+            start = Request(states[-1].epoch, 'meter', (mic.target,))
+            backend.submit(start)
+            wait(lambda: reports, 'Meter request did not complete')
+            assert reports[-1] == (start, None)
+            wait(lambda: sum(level > .01 for _, _, level in peaks) >= 3,
+                 'The microphone was still silent with the meter as its only recording stream')
+            assert all(epoch == start.epoch and target == mic.target and 0 <= level <= 1
+                       for epoch, target, level in peaks)
+            capture = observer.source_output_list()
+            assert len(capture) == 1
+            assert capture[0].source == source.index and capture[0].proplist.get('application.id') == INTERNAL_METER
+
+            stop = Request(start.epoch, 'meter', ())
+            backend.submit(stop)
+            wait(lambda: not observer.source_output_list(), 'Disabling the meter left a recording stream')
+            backend.submit(start)
+            wait(observer.source_output_list, 'Re-enabling the meter did not open a stream')
+        finally:
+            backend.close()
+            backend.thread.join(3)
+            assert not backend.thread.is_alive(), 'Audio backend did not close'
+            wait(lambda: not observer.source_output_list(), 'Closing the backend left a recording stream')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.parse_args()
@@ -252,7 +299,9 @@ def main():
             parser.error(f'{command} is required')
     with PipeWireLab() as lab:
         exercise(lab)
-    print('PipeWire: defaults, volumes, mute, balance, routing, peak-only capture, hotplug and reconnect passed.')
+    with PipeWireLab() as lab:
+        exercise_idle_meter(lab)
+    print('PipeWire: defaults, volumes, mute, balance, routing, idle microphone peaks, cleanup, hotplug and reconnect passed.')
 
 
 if __name__ == '__main__':

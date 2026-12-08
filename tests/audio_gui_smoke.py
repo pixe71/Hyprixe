@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render the real GTK audio panel with a simulated audio graph on Wayland."""
+"""Exercise the GTK audio panel on Wayland with virtual audio devices."""
 
 import argparse
 from dataclasses import replace
@@ -168,14 +168,65 @@ def run(output, language):
     return status
 
 
+def run_live_meter(output):
+    from unittest.mock import patch
+
+    import pulsectl
+
+    from audio_model import INTERNAL_METER
+    from audio_pipewire_smoke import PipeWireLab, TEST_MICROPHONE, wait
+
+    context = GLib.MainContext.default()
+
+    def redraw(predicate):
+        while context.pending():
+            context.iteration(False)
+        return predicate()
+
+    with PipeWireLab() as lab:
+        lab.start_test_microphone()
+        with patch.dict(os.environ, PULSE_SERVER=lab.env['PULSE_SERVER']), pulsectl.Pulse('GTK meter observer') as observer:
+            mic = wait(lambda: next((s for s in observer.source_list() if s.name == TEST_MICROPHONE), None),
+                       'Test microphone was not advertised')
+            observer.default_set(mic)
+            wait(lambda: observer.source_info(mic.index).state == 'suspended', 'Test microphone did not suspend')
+            app = Gtk.Application(application_id=application_id(os.environ, 'AudioMeterSmoke'))
+            assert app.register(None) and not app.get_is_remote()
+            panel = Panel(app, GtkLayerShell)
+            panel.present()
+            try:
+                wait(lambda: redraw(lambda: panel.state.default_input == TEST_MICROPHONE), 'No default microphone in GTK')
+                panel.select('input')
+                assert panel.meter_switch.get_sensitive() and not observer.source_output_list()
+                panel.meter_switch.set_active(True)
+                fraction = panel.meter.get_fraction
+                wait(lambda: redraw(lambda: fraction() > .2), 'GTK did not receive the microphone signal')
+                before = fraction()
+                capture = observer.source_output_list()
+                assert len(capture) == 1
+                assert capture[0].source == mic.index and capture[0].proplist.get('application.id') == INTERNAL_METER
+                lab.command('set-source-volume', TEST_MICROPHONE, '25%')
+                wait(lambda: redraw(lambda: .001 < fraction() < before * .8), 'The GTK meter did not update after the signal changed')
+                subprocess.run(['grim', str(output / 'live-meter.png')], check=True, timeout=5)
+            finally:
+                panel.window.destroy()
+                panel.backend.thread.join(3)
+                assert panel.closed and not panel.backend.thread.is_alive()
+                wait(lambda: not observer.source_output_list(), 'Closing the GTK panel left the microphone stream open')
+    return 0
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('output', type=Path)
     parser.add_argument('language', choices=('en', 'fr', 'es', 'de'))
+    parser.add_argument('--live-meter', action='store_true', help='Use isolated PipeWire services and a test signal.')
     args = parser.parse_args()
     if not GtkLayerShell.is_supported():
         parser.error('run this test in a Wayland session with layer shell')
     args.output.mkdir(parents=True, exist_ok=True)
+    if args.live_meter:
+        return run_live_meter(args.output)
     return run(args.output, args.language)
 
 
