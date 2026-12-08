@@ -6,17 +6,6 @@ graphical display. Under Hyprland, it opens near Waybar on the monitor under
 the pointer. Use **Tab** to move between controls, the arrow keys to adjust
 sliders, and **Escape** to close the panel.
 
-| Output | Input |
-| --- | --- |
-| ![Default output and volume controls](../screenshots/audio-output.png) | ![Default microphone and level meter](../screenshots/audio-input.png) |
-
-| Applications | Devices |
-| --- | --- |
-| ![Playback and recording mixer](../screenshots/audio-applications.png) | ![Device controls and active Bluetooth profile](../screenshots/audio-devices.png) |
-
-The screenshots show the GTK panel with example devices and application
-streams.
-
 ## Controls
 
 | Tab | Controls |
@@ -97,36 +86,3 @@ the panel. Hyprixe uses each peak only to update the indicator.
 - **There is no balance or port control.** The balance slider requires a
   two-channel device with separate left and right channels. Port controls
   appear when the audio server reports selectable ports.
-
-## Validation
-
-Run the model and backend tests from the repository root.
-
-```bash
-python3 -B -m unittest discover -s tests -p test_audio.py
-python3 -B scripts/i18n.py check
-```
-
-Run the following command as a regular user with PipeWire, WirePlumber,
-`pactl` and `pacat` installed. It starts isolated audio services and creates
-virtual outputs and inputs for routing, level detection and restart tests.
-
-```bash
-dbus-run-session -- python3 -B tests/audio_pipewire_smoke.py
-```
-
-For the GTK layout check, use a Wayland session with layer-shell support,
-`grim` and the target locale installed. Choose `en`, `fr`, `es` or `de` for
-the final argument. The checker displays simulated audio devices in the
-real panel and writes captures to the specified validation directory.
-
-```bash
-LC_ALL=en_US.UTF-8 LANGUAGE=de_DE python3 -B tests/audio_gui_smoke.py .validation/audio/de_DE de
-```
-
-Physical speakers, microphones, Bluetooth profiles and codecs, hot-plug
-behavior on hardware and positioning on multiple physical displays require
-testing in a desktop session. On a target machine, open the panel from the
-keyboard and Waybar, change the output and microphone, play both speaker
-test tones, move an active stream and switch a Bluetooth headset profile.
-Compare the values in the panel, Waybar and the volume notification.
