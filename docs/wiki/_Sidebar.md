@@ -9,6 +9,7 @@
 **Desktop**
 
 - [Desktop components](Desktop)
+- [Audio](Audio)
 - [Display projection](Display-Projection)
 - [Dynamic wallpaper theming](Dynamic-Theming)
 - [Customization](Customization)

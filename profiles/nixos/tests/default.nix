@@ -207,6 +207,7 @@ let
     pkgs.runCommand "hyprixe-profile-enabled" { } ''
       export HOME='${enabledHome.home.activationPackage}/home-files'
       ${enabledHome.home.path}/bin/hyprixe-bluetooth --help
+      ${enabledHome.home.path}/bin/hyprixe-audio --help
       unset XDG_CONFIG_HOME
       source "$HOME/.config/uwsm/env-hyprland.d/50-hyprixe.sh"
       test "$XDG_CONFIG_HOME" = '${homeDirectory}/${configDirectory}'
@@ -287,6 +288,7 @@ let
         and (.backlight."on-click" | endswith("/bin/hyprixe-brightness-popup\" --toggle"))
         and (.network."on-click" | endswith("/bin/hyprixe-network\""))
         and (.bluetooth."on-click" | endswith("/bin/hyprixe-bluetooth\""))
+        and (.pulseaudio."on-click" | endswith("/bin/hyprixe-audio\""))
       ' "$bar/configs/Frosted-Glass"
       ${lib.getExe pkgs.jq} -e --slurp '
         (.[0]."modules-right" | index("backlight") != null)
@@ -377,6 +379,24 @@ let
     hyprixe-gtk-python -m unittest discover -s tests -p test_bluetooth.py
     touch "$out"
   '';
+  audio = pkgs.runCommand "hyprixe-audio-tests" {
+    nativeBuildInputs = [
+      (pkgs.python3.withPackages (ps: [ ps.pulsectl ]))
+      pkgs.dbus
+      pkgs.pipewire
+      pkgs.wireplumber
+      pkgs.pulseaudio
+    ];
+    HYPRIXE_PULSE_SIMPLE = "${lib.getLib pkgs.libpulseaudio}/lib/libpulse-simple.so.0";
+  } ''
+    export HOME="$TMPDIR/home"
+    mkdir -p "$HOME"
+    cd ${../../..}
+    python3 -B -m unittest discover -s tests -p test_audio.py
+    dbus-run-session --config-file=${pkgs.dbus}/share/dbus-1/session.conf -- \
+      python3 -B tests/audio_pipewire_smoke.py
+    touch "$out"
+  '';
   localePackage = import ../packages/locale.nix { inherit pkgs; };
   localization = pkgs.runCommand "hyprixe-localization" {
     nativeBuildInputs = [ pkgs.python3 pkgs.gettext rofi ];
@@ -410,7 +430,7 @@ let
 in
 {
   checks = {
-    inherit bluetooth localization;
+    inherit audio bluetooth localization;
     localized-scripts = import ./localized-scripts.nix {
       inherit pkgs;
       homeManager = home-manager;

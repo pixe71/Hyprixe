@@ -49,6 +49,21 @@ let
       exec ${bluetoothPython} ${../../../common/local/bin/hyprixe-bluetooth} "$@"
     '';
   };
+  audioPython = lib.getExe (import ../packages/gtk-python.nix {
+    inherit pkgs;
+    extraPythonPackages = ps: [ ps.pulsectl ];
+  });
+  audioMenu = pkgs.writeShellApplication {
+    name = "hyprixe-audio";
+    runtimeInputs = [ hyprland pkgs.wireplumber pkgs.libnotify ];
+    text = ''
+      export HYPRIXE_AUDIO_RESOURCES=${../../../common/local/share/hyprixe/audio}
+      export HYPRIXE_PANEL_RESOURCES=${../../../common/local/share/hyprixe/panels}
+      export HYPRIXE_LOCALE_DIR=${locale}/share/hyprixe/locale
+      export HYPRIXE_PULSE_SIMPLE=${lib.getLib pkgs.libpulseaudio}/lib/libpulse-simple.so.0
+      exec ${audioPython} ${../../../common/local/bin/hyprixe-audio} "$@"
+    '';
+  };
   kitty = lib.getExe pkgs.kitty;
   kittyPalette = pkgs.writeShellScript "hyprixe-kitty-palette" ''
     palette=${lib.escapeShellArg "${theme.current}/kitty.conf"}
@@ -77,7 +92,9 @@ let
     network = bar.network // {
       on-click = ''"${lib.getExe networkMenu}"'';
     };
-    pulseaudio = removeAttrs bar.pulseaudio [ "on-click" "on-click-right" ];
+    pulseaudio = removeAttrs bar.pulseaudio [ "on-click-right" ] // {
+      on-click = ''"${lib.getExe audioMenu}"'';
+    };
   };
   barJson = pkgs.writeText "hyprixe-waybar.json" (builtins.toJSON barSettings);
   barJsonWithoutBacklight = pkgs.writeText "hyprixe-waybar-no-backlight.json" (builtins.toJSON (
@@ -188,6 +205,7 @@ in
     displayProjection
     networkMenu
     bluetoothMenu
+    audioMenu
     pkgs.awww
     pkgs.kitty
     pkgs.jetbrains-mono

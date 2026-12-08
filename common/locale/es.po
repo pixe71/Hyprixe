@@ -48,9 +48,13 @@ msgstr "CUENTA"
 msgid "Accent outside restrained chroma/lightness range: {role}"
 msgstr "Accento fuera del rango de croma/ligereza restringido: {role}"
 
-#: common/local/bin/hyprixe-display:363
+#: common/local/bin/hyprixe-display:363 common/local/share/hyprixe/audio/audio_ui.py:168 common/local/share/hyprixe/audio/audio_ui.py:435
 msgid "Active"
 msgstr "Activo"
+
+#: common/local/share/hyprixe/audio/audio_ui.py:337
+msgid "Active profile"
+msgstr "Perfil activo"
 
 #: profiles/debian/install/install.sh:137
 #, python-brace-format
@@ -61,7 +65,7 @@ msgstr "Se han añadido backports oficiales de Debian: {path}"
 msgid "Address"
 msgstr "Dirección"
 
-#: common/config/hypr/lua/keybinds.lua:103
+#: common/config/hypr/lua/keybinds.lua:104
 msgid "All windows (Rofi)"
 msgstr "Todas las ventanas (Rofi)"
 
@@ -72,6 +76,10 @@ msgstr "Permitir"
 #: common/local/share/hyprixe/bluetooth/bt_ui.py:210
 msgid "Allow incoming pairing"
 msgstr "Permitir solicitudes de emparejamiento entrantes"
+
+#: common/local/share/hyprixe/audio/audio_ui.py:343
+msgid "Allow volume above 100% (up to 150%)"
+msgstr "Permitir más del 100 % de volumen (hasta el 150 %)"
 
 #: common/local/share/hyprixe/bluetooth/bt_ui.py:457
 #, python-brace-format
@@ -99,21 +107,57 @@ msgstr "Hay otra operación Bluetooth en curso."
 msgid "Another application is searching for devices…"
 msgstr "Otra aplicación está buscando dispositivos…"
 
+#: common/local/share/hyprixe/audio/audio_ui.py:148
+msgid "Application volume"
+msgstr "Volumen de la aplicación"
+
+#: common/local/share/hyprixe/audio/audio_ui.py:18
+msgid "Applications"
+msgstr "Aplicaciones"
+
 #: common/local/share/hyprixe/network/ip_editor.py:118
 msgid "Apply"
 msgstr "Aplicar"
+
+#: common/local/share/hyprixe/audio/audio_ui.py:400
+msgid "Applying audio changes…"
+msgstr "Aplicando los cambios de audio…"
+
+#: common/local/share/hyprixe/audio/audio_ui.py:290
+msgid "Apps using this microphone"
+msgstr "Aplicaciones que usan este micrófono"
 
 #: common/local/bin/hyprixe-display:506
 msgid "At least one independent display must stay enabled."
 msgstr "Al menos una pantalla independiente debe mantenerse activada."
 
-#: common/local/share/hyprixe/bluetooth/bt_model.py:39
+#: common/local/share/hyprixe/audio/audio_ui.py:230
+msgid "Audio"
+msgstr "Audio"
+
+#: common/local/share/hyprixe/audio/audio_ui.py:304 common/local/share/hyprixe/bluetooth/bt_model.py:39
 msgid "Audio device"
 msgstr "Dispositivo de audio"
+
+#: common/local/share/hyprixe/audio/audio_ui.py:334
+msgid "Audio hardware"
+msgstr "Hardware de audio"
+
+#: common/config/hypr/lua/keybinds.lua:43
+msgid "Audio menu"
+msgstr "Menú de audio"
+
+#: common/local/share/hyprixe/audio/audio_ui.py:338
+msgid "Audio profile"
+msgstr "Perfil de audio"
 
 #: common/local/share/hyprixe/bluetooth/bt_model.py:16 common/local/share/hyprixe/bluetooth/bt_model.py:17 common/local/share/hyprixe/bluetooth/bt_model.py:18
 msgid "Audio remote control (AVRCP)"
 msgstr "Control remoto de audio (AVRCP)"
+
+#: common/local/share/hyprixe/audio/audio_ui.py:397
+msgid "Audio service unavailable. Waiting to reconnect…"
+msgstr "El servicio de audio no está disponible. Esperando la reconexión…"
 
 #: common/local/share/hyprixe/bluetooth/bt_model.py:15
 msgid "Audio sink (A2DP)"
@@ -170,6 +214,10 @@ msgstr "Falta o está corrompido: {saved}"
 #: profiles/debian/install/deploy.py:456
 msgid "Backup:"
 msgstr "El respaldo:"
+
+#: common/local/share/hyprixe/audio/audio_ui.py:320 common/local/share/hyprixe/audio/audio_ui.py:324
+msgid "Balance"
+msgstr "Balance"
 
 #: common/local/share/hyprixe/bluetooth/bt_ui.py:396
 msgid "Battery"
@@ -420,7 +468,7 @@ msgstr "Administrador de clipboard: no se ha instalado el comando {command}."
 msgid "Clipboard manager: rofi exited unexpectedly ({status})."
 msgstr "Gerente de clipboard: rofi salió inesperadamente ({status})."
 
-#: common/local/share/hyprixe/bluetooth/bt_ui.py:162
+#: common/local/share/hyprixe/audio/audio_ui.py:231 common/local/share/hyprixe/bluetooth/bt_ui.py:162
 msgid "Close"
 msgstr "Cerrar"
 
@@ -500,6 +548,10 @@ msgstr "Conectando con BlueZ…"
 msgid "Connecting to NetworkManager…"
 msgstr "Conectando con NetworkManager…"
 
+#: common/local/share/hyprixe/audio/audio_ui.py:396
+msgid "Connecting to the audio service…"
+msgstr "Conectando con el servicio de audio…"
+
 #: common/local/share/hyprixe/bluetooth/bt_ui.py:27 common/local/share/hyprixe/network/ui.py:379 common/local/share/hyprixe/network/ui.py:591 common/local/share/hyprixe/network/ui.py:632
 msgid "Connecting…"
 msgstr "Conectando…"
@@ -512,7 +564,7 @@ msgstr "Error de conexión"
 msgid "Connection timed out. Check the network or password."
 msgstr "Verifique la red o la contraseña."
 
-#: common/config/hypr/lua/keybinds.lua:106
+#: common/config/hypr/lua/keybinds.lua:107
 msgid "Copy screenshot of selected area"
 msgstr "Copiar una captura del área seleccionada"
 
@@ -569,6 +621,10 @@ msgstr "No pude iniciar la conexión."
 msgid "Current Dolphin files/metadata preserved in:"
 msgstr "Archivos/metadatos actuales de Dolphin conservados en:"
 
+#: common/local/share/hyprixe/audio/audio_ui.py:175
+msgid "Current device unavailable"
+msgstr "El dispositivo actual no está disponible"
+
 #: common/local/share/hyprixe/network/ip_editor.py:41
 msgid "DNS servers"
 msgstr "Servidores DNS"
@@ -576,6 +632,18 @@ msgstr "Servidores DNS"
 #: profiles/debian/install/interactive_shell.py:101
 msgid "Debian chsh is unavailable; login shell unchanged"
 msgstr "Debian chsh no está disponible; el shell de inicio de sesión no ha cambiado"
+
+#: common/local/share/hyprixe/audio/audio_ui.py:481
+msgid "Default"
+msgstr "Predeterminado"
+
+#: common/local/share/hyprixe/audio/audio_ui.py:269
+msgid "Default microphone"
+msgstr "Micrófono predeterminado"
+
+#: common/local/share/hyprixe/audio/audio_ui.py:269
+msgid "Default output"
+msgstr "Salida predeterminada"
 
 #: common/local/share/hyprixe/network/ui.py:225
 msgid "Details"
@@ -592,6 +660,18 @@ msgstr "Identificación del dispositivo"
 #: common/local/share/hyprixe/bluetooth/bt_model.py:30
 msgid "Device information"
 msgstr "Información del dispositivo"
+
+#: common/local/share/hyprixe/audio/audio_ui.py:316
+msgid "Device port"
+msgstr "Puerto del dispositivo"
+
+#: common/local/share/hyprixe/audio/audio_ui.py:312
+msgid "Device volume"
+msgstr "Volumen del dispositivo"
+
+#: common/local/share/hyprixe/audio/audio_ui.py:18
+msgid "Devices"
+msgstr "Dispositivos"
 
 #: common/local/share/hyprixe/network/ip_editor.py:23
 msgid "Disabled"
@@ -831,6 +911,10 @@ msgstr "Audio manos libres (HFP)"
 msgid "Hands-free gateway (HFP)"
 msgstr "Pasarela manos libres (HFP)"
 
+#: common/local/share/hyprixe/audio/audio_ui.py:335
+msgid "Hardware device"
+msgstr "Dispositivo físico"
+
 #: common/local/share/hyprixe/bluetooth/bt_model.py:37
 msgid "Headphones"
 msgstr "Auriculares"
@@ -855,6 +939,10 @@ msgstr "Red oculta"
 msgid "Hide password"
 msgstr "Ocultar contraseña"
 
+#: common/local/share/hyprixe/audio/audio_ui.py:340
+msgid "High-quality Bluetooth playback and the headset microphone may require different profiles."
+msgstr "La reproducción Bluetooth de alta calidad y el micrófono de los auriculares pueden requerir perfiles distintos."
+
 #: common/local/bin/hyprixe-display:582
 msgid "Host display rules restored. Waiting for a connected display."
 msgstr "Se restauraron las reglas de pantalla del equipo. Esperando una pantalla conectada."
@@ -862,6 +950,10 @@ msgstr "Se restauraron las reglas de pantalla del equipo. Esperando una pantalla
 #: common/local/share/hyprixe/bluetooth/bt_model.py:25 common/local/share/hyprixe/bluetooth/bt_model.py:32
 msgid "Human interface device"
 msgstr "Dispositivo de interfaz humana"
+
+#: common/local/share/hyprixe/audio/audio_ui.py:207
+msgid "Hyprixe Audio"
+msgstr "Hyprixe Audio"
 
 #: common/local/share/hyprixe/bluetooth/bt_ui.py:141
 msgid "Hyprixe Bluetooth"
@@ -923,6 +1015,10 @@ msgstr "IPv{family} · {field}: dirección inválida."
 msgid "IPv{number} mode"
 msgstr "Modo IPv{number}"
 
+#: common/local/share/hyprixe/audio/audio_ui.py:168 common/local/share/hyprixe/audio/audio_ui.py:435
+msgid "Idle"
+msgstr "Inactivo"
+
 #: common/config/hypr/waybar/configs/Frosted-Glass:79
 msgid "Idle enabled · automatic lock and sleep active"
 msgstr "Bloqueo y suspensión automáticos activos"
@@ -938,6 +1034,14 @@ msgstr "No hay retroceso inmediato. El temporizador de NetworkManager se mantien
 #: common/config/hypr/scripts/SessionStartup.sh:13
 msgid "Importing environment variables does not activate graphical-session.target."
 msgstr "Importar variables de entorno no activa la sesión gráfica. objetivo."
+
+#: common/local/share/hyprixe/audio/audio_ui.py:153
+msgid "Individual streams"
+msgstr "Flujos individuales"
+
+#: common/local/share/hyprixe/audio/audio_ui.py:18
+msgid "Input"
+msgstr "Entrada"
 
 #: common/config/hypr/scripts/ScreenShot.sh:61
 msgid "Install optional package swappy."
@@ -1157,6 +1261,18 @@ msgstr "Manual"
 msgid "Message access"
 msgstr "Acceso a mensajes"
 
+#: common/local/bin/hyprixe-audio:46
+msgid "Microphone"
+msgstr "Micrófono"
+
+#: common/local/share/hyprixe/audio/audio_ui.py:279
+msgid "Microphone gain"
+msgstr "Ganancia del micrófono"
+
+#: common/local/share/hyprixe/audio/audio_ui.py:287
+msgid "Microphone level"
+msgstr "Nivel del micrófono"
+
 #: common/local/bin/hyprixe-display:365
 msgid "Mirror two displays and turn off the others"
 msgstr "Duplicar dos pantallas y apagar las demás"
@@ -1193,7 +1309,15 @@ msgstr "Modo"
 msgid "Mouse"
 msgstr "Ratón"
 
-#: common/config/hypr/waybar/configs/Frosted-Glass:121
+#: common/local/share/hyprixe/audio/audio_ui.py:175
+msgid "Multiple devices"
+msgstr "Varios dispositivos"
+
+#: common/local/share/hyprixe/audio/audio_ui.py:108 common/local/share/hyprixe/audio/audio_ui.py:87
+msgid "Mute"
+msgstr "Silenciar"
+
+#: common/config/hypr/waybar/configs/Frosted-Glass:121 common/local/bin/hyprixe-audio:47
 msgid "Muted"
 msgstr "Silenciado"
 
@@ -1250,7 +1374,7 @@ msgstr "NetworkManager no está activo en este sistema."
 msgid "NetworkManager was unable to apply these settings to the interface."
 msgstr "NetworkManager no pudo aplicar estas configuraciones a la interfaz."
 
-#: common/config/hypr/lua/keybinds.lua:101
+#: common/config/hypr/lua/keybinds.lua:102
 msgid "Next window on current workspace"
 msgstr "Siguiente ventana del espacio de trabajo actual"
 
@@ -1267,6 +1391,18 @@ msgstr "No hay enchufe de Wayland en {path}."
 msgid "No Wi-Fi interface detected."
 msgstr "No se ha detectado interfaz Wi-Fi."
 
+#: common/local/share/hyprixe/audio/audio_ui.py:296
+msgid "No application audio streams."
+msgstr "No hay flujos de audio de aplicaciones."
+
+#: common/local/share/hyprixe/audio/audio_ui.py:427
+msgid "No applications using this microphone."
+msgstr "Ninguna aplicación está usando este micrófono."
+
+#: common/local/share/hyprixe/audio/audio_ui.py:402
+msgid "No audio devices available."
+msgstr "No hay dispositivos de audio disponibles."
+
 #: common/local/bin/hyprixe-brightness-popup:446
 msgid "No backlight device found."
 msgstr "No se encontró ningún dispositivo de retroiluminación."
@@ -1274,6 +1410,10 @@ msgstr "No se encontró ningún dispositivo de retroiluminación."
 #: common/local/bin/hyprixe-display:552
 msgid "No connected display could be re-enabled."
 msgstr "Ninguna pantalla conectada podría volver a activarse."
+
+#: common/local/share/hyprixe/audio/audio_ui.py:434
+msgid "No device selected."
+msgstr "No hay ningún dispositivo seleccionado."
 
 #: common/local/share/hyprixe/bluetooth/bt_ui.py:224 common/local/share/hyprixe/bluetooth/bt_ui.py:309
 msgid "No devices found."
@@ -1363,6 +1503,10 @@ msgstr "Abrir o cerrar el control de brillo de Hyprixe."
 msgid "Open the Hyprixe Bluetooth panel in the graphical user session."
 msgstr "Abrir el panel de Bluetooth de Hyprixe en la sesión gráfica."
 
+#: common/local/bin/hyprixe-audio:59
+msgid "Open the Hyprixe audio panel in the graphical user session."
+msgstr "Abrir el panel de audio de Hyprixe en la sesión gráfica."
+
 #: common/local/bin/hyprixe-network:19
 msgid "Open the Hyprixe network panel in the graphical user session."
 msgstr "Abra el panel de red de Hyprixe en la sesión gráfica del usuario."
@@ -1386,6 +1530,14 @@ msgstr "La interfaz original utiliza un enlace simbólico; restablezca ese enlac
 #: profiles/debian/install/interactive_shell.py:88
 msgid "Original login shell is no longer valid in /etc/shells"
 msgstr "El shell de inicio de sesión original ya no es válido en /etc/shells"
+
+#: common/local/share/hyprixe/audio/audio_ui.py:18
+msgid "Output"
+msgstr "Salida"
+
+#: common/local/share/hyprixe/audio/audio_ui.py:303
+msgid "Output and input devices"
+msgstr "Dispositivos de salida y entrada"
 
 #: profiles/debian/install/sddm_theme.py:590
 msgid "PASS: installed SDDM theme, exact wallpaper, disabled InputMethod and UWSM session entry"
@@ -1436,6 +1588,10 @@ msgstr "Contraseña"
 msgid "Path outside system root or containing traversal: "
 msgstr "Pista fuera de la raíz del sistema o que contenga un recorrido: "
 
+#: common/local/bin/hyprixe-audio:61
+msgid "Perform a multimedia-key action and report the resulting volume."
+msgstr "Ejecutar la acción de una tecla multimedia y mostrar el volumen resultante."
+
 #: common/theme/engine.py:491
 #, python-brace-format
 msgid "Persistent theme state is invalid; preserve/repair {path}"
@@ -1453,6 +1609,14 @@ msgstr "Teléfono"
 #, python-brace-format
 msgid "Planned interactive shell for {account_username}: {account_before} -> {account_after}. Bash scripts remain Bash."
 msgstr "Planificado shell interactivo para {account_username}: {account_before} -> {account_after}."
+
+#: common/local/share/hyprixe/audio/audio_ui.py:167
+msgid "Playback"
+msgstr "Reproducción"
+
+#: common/local/share/hyprixe/audio/audio_ui.py:315
+msgid "Port"
+msgstr "Puerto"
 
 #: common/sddm/themes/hyprixe-frosted/Main.qml:289
 msgid "Power"
@@ -1478,7 +1642,7 @@ msgstr "Conservar archivos/metadatos de visualización de Dolphin modificados an
 msgid "Previous display layout restored."
 msgstr "Se restauró la disposición anterior."
 
-#: common/config/hypr/lua/keybinds.lua:102
+#: common/config/hypr/lua/keybinds.lua:103
 msgid "Previous window on current workspace"
 msgstr "Ventana anterior del espacio de trabajo actual"
 
@@ -1506,6 +1670,10 @@ msgstr "RESTORE concha de inicio de sesión:"
 #: common/config/wlogout/layout:22
 msgid "Reboot"
 msgstr "Reiniciar"
+
+#: common/local/share/hyprixe/audio/audio_ui.py:167
+msgid "Recording"
+msgstr "Grabación"
 
 #: common/local/share/hyprixe/network/ui.py:190
 msgid "Refresh networks"
@@ -1672,11 +1840,11 @@ msgstr "SESIÓN"
 msgid "Save for future connections"
 msgstr "Guardar para futuras conexiones"
 
-#: common/config/hypr/lua/keybinds.lua:107
+#: common/config/hypr/lua/keybinds.lua:108
 msgid "Save full screenshot"
 msgstr "Guardar una captura de toda la pantalla"
 
-#: common/config/hypr/lua/keybinds.lua:108
+#: common/config/hypr/lua/keybinds.lua:109
 msgid "Save screenshot of selected area"
 msgstr "Guardar una captura del área seleccionada"
 
@@ -1780,6 +1948,10 @@ msgstr "Sesión"
 msgid "Session confirmation failed: "
 msgstr "Confirmación de sesión fallida: "
 
+#: common/local/share/hyprixe/audio/audio_ui.py:283
+msgid "Show microphone level"
+msgstr "Mostrar el nivel del micrófono"
+
 #: common/config/hypr/waybar/configs/Frosted-Glass:148
 msgid "Show or hide the system tray"
 msgstr "Mostrar u ocultar la bandeja del sistema"
@@ -1827,6 +1999,10 @@ msgstr "Se requiere un directorio de puesta en escena"
 #: common/local/share/hyprixe/bluetooth/bt_ui.py:303
 msgid "Stop searching"
 msgstr "Detener la búsqueda"
+
+#: common/local/share/hyprixe/audio/audio_ui.py:150
+msgid "Stream device"
+msgstr "Dispositivo del flujo"
 
 #: common/theme/engine.py:254
 msgid "Surface hierarchy is not ordered"
@@ -1879,6 +2055,14 @@ msgstr "No coincidencia de las imágenes instantáneas del sistema"
 msgid "Temporary connection. The saved profile is preserved."
 msgstr "La conexión temporal. El perfil guardado se conserva."
 
+#: common/local/share/hyprixe/audio/audio_ui.py:328
+msgid "Test left"
+msgstr "Probar el canal izquierdo"
+
+#: common/local/share/hyprixe/audio/audio_ui.py:329
+msgid "Test right"
+msgstr "Probar el canal derecho"
+
 #: common/local/share/hyprixe/bluetooth/bt_ui.py:49 common/local/share/hyprixe/bluetooth/bt_ui.py:50
 msgid "The Bluetooth operation timed out."
 msgstr "Se agotó el tiempo de espera de la operación Bluetooth."
@@ -1894,6 +2078,10 @@ msgstr "Se perdió la conexión con el servicio Bluetooth."
 #: common/local/bin/hyprixe-display:392
 msgid "The Hyprixe Rofi palette is missing."
 msgstr "La paleta Hyprixe Rofi está desaparecida."
+
+#: profiles/debian/install/check-deps.py:56
+msgid "The Hyprixe audio panel requires python3-pulsectl and libpulse."
+msgstr "El panel de audio de Hyprixe requiere python3-pulsectl y libpulse."
 
 #: common/local/bin/hyprixe-display:935
 msgid "The Hyprland session socket is unavailable."
@@ -1918,6 +2106,18 @@ msgstr "La configuración activa ha cambiado durante la vista previa."
 #: common/local/share/hyprixe/network/ip_transaction.py:90
 msgid "The active connection changed. Reopen the editor."
 msgstr "La conexión activa cambió, vuelva a abrir el editor."
+
+#: common/local/share/hyprixe/audio/audio_ui.py:20
+msgid "The audio device, stream or selection is no longer available."
+msgstr "El dispositivo de audio, el flujo o la selección ya no está disponible."
+
+#: common/local/share/hyprixe/audio/audio_ui.py:22
+msgid "The audio service could not apply this change."
+msgstr "El servicio de audio no pudo aplicar este cambio."
+
+#: common/local/share/hyprixe/audio/audio_ui.py:21
+msgid "The audio service restarted. Select the device or stream again."
+msgstr "El servicio de audio se reinició. Vuelve a seleccionar el dispositivo o flujo."
 
 #: common/local/share/hyprixe/network/ip_transaction.py:174
 msgid "The checkpoint expired before confirmation."
@@ -2091,7 +2291,7 @@ msgstr "Este tipo de seguridad requiere un perfil configurado en NetworkManager.
 msgid "Time expired. NetworkManager is restoring the previous settings."
 msgstr "Se agotó el tiempo. NetworkManager está restaurando los ajustes anteriores."
 
-#: common/config/hypr/lua/keybinds.lua:43
+#: common/config/hypr/lua/keybinds.lua:44
 msgid "Toggle pseudotiling"
 msgstr "Alternar el mosaico simulado"
 
@@ -2156,6 +2356,10 @@ msgstr "Rollo desconocido de la plantilla semántica: {role}"
 #: common/local/share/hyprixe/network/ui.py:32
 msgid "Unknown state"
 msgstr "Estado desconocido"
+
+#: common/local/share/hyprixe/audio/audio_ui.py:108
+msgid "Unmute"
+msgstr "Reactivar el sonido"
 
 #: common/theme/engine.py:284
 #, python-brace-format
@@ -2241,6 +2445,10 @@ msgstr "Nombre de usuario"
 #: common/local/share/hyprixe/bluetooth/bt_ui.py:209
 msgid "Visible to nearby devices"
 msgstr "Visible para dispositivos cercanos"
+
+#: common/local/bin/hyprixe-audio:46 common/local/share/hyprixe/audio/audio_ui.py:279
+msgid "Volume"
+msgstr "Volumen"
 
 #: common/theme/engine.py:806 common/theme/engine.py:847
 msgid "WARNING: "
@@ -2381,7 +2589,7 @@ msgstr "Ventanas"
 msgid "Wlogout installed: SUPER + Backspace, SUPER + SHIFT + E and Waybar power share Lock | Logout | Shutdown | Reboot. Destructive actions require confirmation."
 msgstr "Wlogout instalado: SUPER + Backspace, SUPER + SHIFT + E y Power Sharing de Waybar Bloqueo  ⁇  Logout  ⁇  Cierre  ⁇  Reinicio. Acciones destructivas requieren confirmación."
 
-#: common/config/hypr/lua/keybinds.lua:104 common/config/hypr/lua/keybinds.lua:32
+#: common/config/hypr/lua/keybinds.lua:105 common/config/hypr/lua/keybinds.lua:32
 msgid "Wlogout session menu"
 msgstr "Menú de sesión de Wlogout"
 
@@ -2491,6 +2699,22 @@ msgstr "los archivos de generación, metadatos o sumas de verificación son inv�
 #, python-brace-format
 msgid "generation state fingerprint differs from persistent state; generation wallpaper: {path}; generation enabled: {generation}; persistent enabled: {persistent}; run {command}"
 msgstr "Impresión digital del estado de generación difiere del estado persistente; papel pintado de generación: {path}; generación habilitada: {generation}; persistente habilitada: {persistent}; ejecución {command}"
+
+#: common/local/bin/hyprixe-audio:64
+msgid "hyprixe-audio must be run by the session user."
+msgstr "Solo el usuario de la sesión puede ejecutar hyprixe-audio."
+
+#: common/local/bin/hyprixe-audio:80
+msgid "hyprixe-audio: GTK 3, libpulse or Hyprixe resources are unavailable."
+msgstr "hyprixe-audio: GTK 3, libpulse o los recursos de Hyprixe no están disponibles."
+
+#: common/local/bin/hyprixe-audio:83
+msgid "hyprixe-audio: run this command inside the graphical session."
+msgstr "hyprixe-audio: ejecuta este comando desde la sesión gráfica."
+
+#: common/local/bin/hyprixe-audio:95 common/local/bin/hyprixe-audio:98
+msgid "hyprixe-audio: the user session bus is unavailable."
+msgstr "hyprixe-audio: el bus de la sesión de usuario no está disponible."
 
 #: common/local/bin/hyprixe-bluetooth:24
 msgid "hyprixe-bluetooth must be run by the session user."
