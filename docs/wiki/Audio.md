@@ -61,8 +61,8 @@ session policy and persistence.
 Debian 13 uses PipeWire 1.4.2 and WirePlumber 0.5.8. The NixOS profile
 currently pins PipeWire 1.6.6 and WirePlumber 0.5.14. Fedora 45 was tested
 with PipeWire 1.6.12 and WirePlumber 0.5.19. All three profiles provide
-pulsectl 24.12.0. A background client receives libpulse events, sends asynchronous
-requests from GTK and reconnects when the server restarts. WirePlumber
+pulsectl 24.12.0. A background client receives libpulse events, sends
+asynchronous requests from GTK and reconnects when the server restarts. WirePlumber
 retains the session's routing and device policy.
 [PipeWire PulseAudio protocol](https://docs.pipewire.org/page_module_protocol_pulse.html)
 [libpulse introspection API](https://www.freedesktop.org/software/pulseaudio/doxygen/introspect.html)

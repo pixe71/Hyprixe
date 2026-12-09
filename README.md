@@ -257,7 +257,6 @@ architecture evolves.
 
 - [x] Debian 13 support
 - [x] NixOS 26.05 support on `x86_64-linux`
-- [ ] Complete session and hardware validation for the Fedora Linux 45 preview
 - [x] Core + Profiles architecture
 - [x] Native and VMware installation profiles
 - [x] Frosted Glass desktop theme
@@ -281,6 +280,7 @@ architecture evolves.
 - [ ] Improve installation and update workflows
 - [ ] Continue strengthening automated tests and physical-machine validation
 - [ ] Improve documentation and troubleshooting guides
+- [ ] Complete physical hardware validation for the Fedora Linux 45 preview
 
 ### 🧭 Future
 
