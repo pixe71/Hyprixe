@@ -1,7 +1,7 @@
-{ pkgs, extraBuildInputs ? [ ] }:
+{ pkgs, extraBuildInputs ? [ ], extraPythonPackages ? (_: [ ]) }:
 
 let
-  python = pkgs.python3.withPackages (ps: [ ps.pillow ps.pygobject3 ]);
+  python = pkgs.python3.withPackages (ps: [ ps.pillow ps.pygobject3 ] ++ extraPythonPackages ps);
 in
 pkgs.runCommand "hyprixe-gtk-python" {
   nativeBuildInputs = [ pkgs.wrapGAppsHook3 pkgs.gobject-introspection ];

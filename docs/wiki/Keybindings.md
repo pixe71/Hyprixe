@@ -11,6 +11,7 @@ Number-row shortcuts refer to physical key positions, not shifted symbols.
 | `SUPER + E` | Dolphin |
 | `SUPER + Space` | Rofi application launcher |
 | `SUPER + P` | [Display projection](Display-Projection.md) |
+| `SUPER + A` | [Audio panel](Audio.md) |
 | `SUPER + N` | [Network panel](Network.md) |
 | `SUPER + B` | [Bluetooth panel](Bluetooth.md) |
 | `SUPER + CTRL + V` | Clipboard history |
@@ -80,6 +81,7 @@ area selection does not take a different screenshot.
 
 Hardware must expose the corresponding keys and controls. Media/audio bindings
 also work while locked.
+The [audio panel](Audio.md) follows changes made by the volume and mute keys.
 
 The canonical configuration is `common/config/hypr/lua/keybinds.lua`; personal
 replacements belong in `UserConfigs/user_keybinds.lua`. Disable the existing
