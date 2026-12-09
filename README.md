@@ -264,6 +264,7 @@ architecture evolves.
 - [ ] Improve installation and update workflows
 - [ ] Continue strengthening automated tests and physical-machine validation
 - [ ] Improve documentation and troubleshooting guides
+- [ ] Fedora profiles
 
 ### 🧭 Future
 
