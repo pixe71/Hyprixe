@@ -136,26 +136,3 @@ The SDDM transaction uses separate root-owned backups.
 The [Fedora profile audit](../../profiles/fedora/README.md#validation-scope)
 records the tested versions and checks from a real Hyprland session started
 by SDDM in the Fedora 45 QEMU/KVM guest.
-
-### Fedora screenshots
-
-The captures show the installed Hyprixe session and greeter in that VM.
-
-- [Hyprland desktop](../screenshots/fedora-hyprixe-desktop.png)
-- [SDDM Frosted Glass greeter](../screenshots/fedora-hyprixe-sddm.png)
-- [SDDM with the synchronized wallpaper and palette after reboot](../screenshots/fedora-hyprixe-sddm-dynamic.png)
-- [Audio meter with a test tone](../screenshots/fedora-hyprixe-audio-meter.png)
-- [Display projection confirmation](../screenshots/fedora-hyprixe-projection.png)
-
-For a physical test, install from a fresh Fedora 45 account first. Check
-that the original login sessions still work. In the UWSM session, exercise
-Waybar, launcher search, clipboard, calculator and projection. Test an
-external output and rollback for an unconfirmed display change. Test
-Wi-Fi and profile edits with NetworkManager, Bluetooth discovery and
-pairing, and the shared audio controls. Verify microphone
-metering with other recording apps closed. Change the wallpaper, check
-the palette and notifications, lock and unlock, then sign in again after
-a reboot. Repeat the principal UI checks in English, French, Spanish and
-German. Finally, preview and restore an update. Use `getenforce` and the
-system and user journals to check permission failures with enforcing
-mode active.
