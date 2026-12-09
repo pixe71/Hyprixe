@@ -29,7 +29,7 @@ from keybind_checks import check_native_config, check_session_keybinds
 from terminal_checks import check_source as check_terminal_source, check_installed as check_terminal_installed
 from wlogout_checks import check_source as check_wlogout_source, check_installed as check_wlogout_installed
 from shell_checks import check_source as check_shell_source, check_installed as check_shell_installed
-from sddm_theme import SystemTheme, source_payload as sddm_payload, FILES as SDDM_FILES, THEME as SDDM_THEME
+from sddm_deployment import source_payload as sddm_payload, FILES as SDDM_FILES, THEME as SDDM_THEME
 from session_diagnostics import collect as collect_session_diagnostics
 from dolphin_checks import check_source as check_dolphin_source, check_installed as check_dolphin_installed, check_runtime as check_dolphin_runtime, check_session as check_dolphin_session
 from theme_checks import check_source as check_theme_source, check_installed as check_theme_installed, resolved_config
@@ -54,6 +54,36 @@ def run(command, message, **kwargs):
     if r.returncode:
         print(r.stdout + r.stderr)
     return r
+
+
+def git_index_modes(root, expected):
+    command = ['git', 'ls-files', '--stage', '-z', '--', *expected]
+    try:
+        index = subprocess.run(command, cwd=root, capture_output=True, text=True, errors='surrogateescape')
+    except OSError as error:
+        print(_('Could not run git ls-files: {error}').format(error=error))
+        return {}
+    if index.returncode:
+        print(_('git ls-files failed with exit code {code}.').format(code=index.returncode))
+        if index.stderr:
+            print(index.stderr.rstrip())
+        return {}
+
+    modes = {}
+    for record in index.stdout.split('\0'):
+        if record:
+            fields, name = record.split('\t', 1)
+            mode, _object_id, stage = fields.split()
+            if stage == '0':
+                modes[name] = mode
+    for name, mode in expected.items():
+        actual = modes.get(name)
+        if actual is None:
+            print(_('Git index entry is missing or unresolved: {path}').format(path=name))
+        elif actual != mode:
+            print(_('Incorrect Git index mode for {path}. Expected {expected}, found {actual}.').format(
+                path=name, expected=mode, actual=actual))
+    return modes
 
 
 def feature_binary(executable):
@@ -131,7 +161,9 @@ def check_original_assets(root):
 
 def check_sddm(root, installed=False):
     try:
-        sddm_payload(root)
+        lrelease = next((str(tool) for tool in (Path('/usr/lib/qt6/bin/lrelease'),
+                                                Path('/usr/lib64/qt6/bin/lrelease')) if tool.is_file()), None)
+        sddm_payload(root, lrelease or shutil.which('lrelease6'))
         theme = source_path(root, 'sddm/themes') / SDDM_THEME
         metadata = configparser.ConfigParser(interpolation=None)
         metadata.read(theme / 'metadata.desktop')
@@ -163,6 +195,8 @@ def check_sddm(root, installed=False):
     else:
         print('SKIPPED: Qt 6 qmllint unavailable (optional: qt6-declarative-dev-tools)')
     if installed:
+        from profiles.debian.install.sddm_theme import SystemTheme
+
         try:
             failures = SystemTheme(repo=root).check_installed()
         except (OSError, ValueError, configparser.Error) as exc:
@@ -367,16 +401,19 @@ def main():
             if secrets.search(p.read_text()): secret_files.append(str(p.relative_to(ROOT)))
         except UnicodeError: pass
     report(not secret_files, 'Secret-pattern scan (current files): ' + (', '.join(secret_files) if secret_files else 'no matches'))
-    executable_paths = ['install.sh', 'uninstall.sh', 'verify.sh', str(source_path(ROOT, 'scripts/build-runtime.sh').relative_to(ROOT)), str(source_path(ROOT, '.local/bin/hyprixe-session').relative_to(ROOT))]
+    executable_paths = ['install.sh', 'uninstall.sh', 'verify.sh',
+                        source_path(ROOT, 'scripts/build-runtime.sh').relative_to(ROOT).as_posix(),
+                        source_path(ROOT, '.local/bin/hyprixe-session').relative_to(ROOT).as_posix()]
     # i18n.sh is a sourced library. Only scripts invoked directly need execute permission.
-    executable_paths += [str(p.relative_to(ROOT)) for p in (config / 'scripts').glob('*.sh') if p.name != 'i18n.sh']
-    executable_paths += [str(p.relative_to(ROOT)) for p in (config / 'UserScripts').glob('*.sh')]
-    waybar_css = str(source_path(ROOT, '.config/hypr/waybar/style.css').relative_to(ROOT))
-    if (ROOT / '.git').exists() and shutil.which('git'):
-        index = subprocess.run(['git', 'ls-files', '-s', '--', *executable_paths, waybar_css], cwd=ROOT, capture_output=True, text=True)
-        modes = {line.split('\t', 1)[1]: line.split()[0] for line in index.stdout.splitlines()}
-        report(index.returncode == 0 and all(modes.get(name) == '100755' for name in executable_paths), 'Executable entrypoints and active scripts recorded as 100755 in Git')
-        report(index.returncode == 0 and modes.get(waybar_css) == '100644', 'Waybar style.css recorded as a regular file in Git (not a CSS-text symlink)')
+    executable_paths += [p.relative_to(ROOT).as_posix() for p in (config / 'scripts').glob('*.sh') if p.name != 'i18n.sh']
+    executable_paths += [p.relative_to(ROOT).as_posix() for p in (config / 'UserScripts').glob('*.sh')]
+    waybar_css = source_path(ROOT, '.config/hypr/waybar/style.css').relative_to(ROOT).as_posix()
+    if (ROOT / '.git').exists():
+        expected = dict.fromkeys(executable_paths, '100755')
+        expected[waybar_css] = '100644'
+        modes = git_index_modes(ROOT, expected)
+        report(all(modes.get(name) == '100755' for name in executable_paths), 'Executable entrypoints and active scripts recorded as 100755 in Git')
+        report(modes.get(waybar_css) == '100644', 'Waybar style.css recorded as a regular file in Git (not a CSS-text symlink)')
     else:
         report(all(os.access(ROOT / name, os.X_OK) for name in executable_paths),
                'Source entrypoints and active scripts are executable on disk')

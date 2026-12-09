@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'scripts'))
 from source_layout import ROOT, configure_imports, detect_profile
 
 configure_imports()
-import deploy
+import deployment
 import dolphin_config
 from hyprixe_i18n import _
 
@@ -50,7 +50,7 @@ def keyboard_settings():
 
 
 def platform_payload(home, roots, mode, runtime=None):
-    files = deploy.payload(roots, mode, runtime, home=home, platform=SCOPE)
+    files = deployment.payload(roots, mode, runtime, home=home, platform=SCOPE, scheme=dolphin_config.SCHEME_ID)
     hypr = roots['config'] / 'hypr'
     waybar = hypr / 'waybar/configs/Frosted-Glass'
     bar = json.loads(files[waybar][0])
@@ -70,13 +70,13 @@ def platform_payload(home, roots, mode, runtime=None):
 
 def transactions(home, roots):
     base = roots['state'] / 'hyprixe/backups'
-    deploy.guard(base / '.check', home)
+    deployment.guard(base / '.check', home)
     entries = []
     for backup in sorted(base.glob('*'), reverse=True):
         manifest_path = backup / 'manifest.json'
         if backup.is_symlink() or manifest_path.is_symlink() or not manifest_path.is_file():
             continue
-        document = deploy.read_manifest(backup)
+        document = deployment.read_manifest(backup)
         if document.get('scope') == SCOPE and document.get('home') == str(home):
             entries.append((backup, document))
     return entries
@@ -85,7 +85,7 @@ def transactions(home, roots):
 def planned_files(home, roots, mode, runtime, reinstall):
     # Refuse symlinked destination roots before reading the shared payload.
     for name in ('config', 'data', 'state'):
-        deploy.guard(roots[name] / '.check', home)
+        deployment.guard(roots[name] / '.check', home)
     owned = {}
     for _backup, manifest in transactions(home, roots):
         if manifest.get('restored'):
@@ -99,8 +99,8 @@ def planned_files(home, roots, mode, runtime, reinstall):
                 config / 'dolphinrc', config / 'qt6ct/qt6ct.conf'}
     changes, conflicts = {}, []
     for path, (content, mode_bits) in platform_payload(home, roots, mode, runtime).items():
-        deploy.guard(path, home)
-        current = deploy.digest(path)
+        deployment.guard(path, home)
+        current = deployment.digest(path)
         wanted = hashlib.sha256(content).hexdigest() if content is not None else None
         # A Fedora upgrade keeps the keyboard and other local overrides as
         # initialized by the user or by the first installation.
@@ -123,7 +123,7 @@ def planned_files(home, roots, mode, runtime, reinstall):
 @contextmanager
 def locked(home, roots):
     path = roots['state'] / 'hyprixe/deployment.lock'
-    deploy.guard(path, home)
+    deployment.guard(path, home)
     path.parent.mkdir(parents=True, exist_ok=True)
     descriptor = os.open(path, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
     with os.fdopen(descriptor, 'r+') as lock:
@@ -143,7 +143,7 @@ def restore(home, roots, args):
     if not active:
         raise ValueError(_('No unrestored backup found'))
     for path, _manifest in active if args.all else active[:1]:
-        deploy.restore(path, home, dry=args.dry_run)
+        deployment.restore(path, home, dry=args.dry_run)
 
 
 def main():
@@ -169,7 +169,7 @@ def main():
     preview = args.dry_run or getattr(args, 'preflight', False) or getattr(args, 'list', False)
     if not preview and os.geteuid() == 0:
         raise ValueError(_('Run the Fedora installer as your desktop user. DNF and the optional SDDM theme use sudo separately.'))
-    home, roots = deploy.locations()
+    home, roots = deployment.locations()
     with nullcontext() if preview else locked(home, roots):
         if args.action == 'restore':
             restore(home, roots, args)
@@ -178,7 +178,7 @@ def main():
             dolphin_config.ensure_closed()
         files = planned_files(home, roots, args.mode, args.runtime, args.reinstall)
         if not args.preflight:
-            deploy.install(home, roots, args.mode, args.dry_run, custom_files=files, scope=SCOPE)
+            deployment.install(home, roots, args.mode, args.dry_run, custom_files=files, scope=SCOPE)
 
 
 if __name__ == '__main__':

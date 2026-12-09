@@ -1,10 +1,6 @@
 """Dolphin-only paint and color selection; layout keys are never changed."""
 
-from pathlib import Path as _Path
-import sys as _sys
-_sys.path.insert(0, str(_Path(__file__).resolve().parents[3] / "scripts"))
-from source_layout import ROOT as REPOSITORY_ROOT, source_path, configure_imports, shell_bytes
-configure_imports()
+from source_layout import source_path
 from hyprixe_i18n import _
 import configparser
 import base64

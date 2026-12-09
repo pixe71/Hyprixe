@@ -203,12 +203,12 @@ class SystemThemeTests(unittest.TestCase):
 
     def test_write_failure_rolls_back_system_changes(self):
         self.write('/etc/sddm.conf', '[Theme]\nCurrent=debian\n')
-        original_atomic = sddm.atomic
+        original_atomic = sddm.sddm_deployment.atomic
         def fail_once(path, data, mode=0o600):
             if str(path).endswith('/theme.conf'):
                 raise OSError('simulated disk failure')
             return original_atomic(path, data, mode)
-        with patch.object(sddm, 'atomic', side_effect=fail_once):
+        with patch.object(sddm.sddm_deployment, 'atomic', side_effect=fail_once):
             with self.assertRaisesRegex(OSError, 'disk failure'):
                 self.theme.install()
         self.assertEqual(self.theme.path('/etc/sddm.conf').read_text(), '[Theme]\nCurrent=debian\n')

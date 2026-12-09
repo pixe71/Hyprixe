@@ -36,10 +36,15 @@ needs an explicit declared integration/override.
 ## Deployment and session
 
 On Debian and Fedora, `scripts/source_layout.py` maps canonical sources to
-HOME/XDG paths for transactional deployment, checksums and backups. Fedora
-adds an ownership check for pre-existing files and retains user overrides.
-The RPM and APT installers also share the pinned runtime build recipes. On NixOS, the
-NixOS and Home Manager modules consume the same sources through Flake
+HOME/XDG paths. The file transactions, Dolphin settings, Zsh runtime checks
+and pinned build recipes live in `common/tools/`. The SDDM theme transaction
+engine lives in `common/sddm/`. Debian binds its login-shell migration and
+linked SDDM backups to the shared transaction engine. Fedora provides RPM
+selection, ownership checks for pre-existing files, and SELinux labeling
+for its separate SDDM transaction. Both profiles retain the existing backup
+formats.
+
+NixOS and Home Manager consume the same desktop sources through Flake
 generations. The per-user theme cache and preferences stay writable.
 
 The shared session contract is:

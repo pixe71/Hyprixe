@@ -21,11 +21,11 @@ msgstr ""
 msgid "A display projection worker is still listening outside its service."
 msgstr ""
 
-#: profiles/debian/install/sddm_theme.py:418
+#: common/sddm/sddm_deployment.py:368
 msgid "A higher-priority SDDM setting prevents Hyprixe theme selection"
 msgstr ""
 
-#: profiles/debian/install/sddm_theme.py:420
+#: common/sddm/sddm_deployment.py:370
 msgid "A higher-priority SDDM setting prevents InputMethod from being disabled"
 msgstr ""
 
@@ -89,11 +89,11 @@ msgstr ""
 msgid "Allow {device} to use {service}?"
 msgstr ""
 
-#: profiles/debian/install/deploy.py:394
+#: common/tools/deployment.py:347
 msgid "Already up to date; no additional backup created."
 msgstr ""
 
-#: profiles/debian/install/deploy.py:548
+#: profiles/debian/install/deploy.py:176
 msgid "Also deploy the system SDDM theme through sudo"
 msgstr ""
 
@@ -196,20 +196,20 @@ msgstr ""
 msgid "Backlight device unavailable."
 msgstr ""
 
-#: profiles/debian/install/deploy.py:556
+#: profiles/debian/install/deploy.py:184
 msgid "Backup ID (default: most recent unrestored transaction)"
 msgstr ""
 
-#: profiles/debian/install/deploy.py:247
+#: common/tools/deployment.py:198
 msgid "Backup belongs to a different HOME"
 msgstr ""
 
-#: profiles/debian/install/deploy.py:276
+#: common/tools/deployment.py:227
 #, python-brace-format
 msgid "Backup is missing or corrupt: {saved}"
 msgstr ""
 
-#: profiles/debian/install/deploy.py:457
+#: common/tools/deployment.py:410
 msgid "Backup:"
 msgstr ""
 
@@ -400,7 +400,7 @@ msgstr ""
 msgid "Changing Bluetooth power…"
 msgstr ""
 
-#: profiles/debian/install/interactive_shell.py:109
+#: profiles/debian/install/interactive_shell.py:59
 #, python-brace-format
 msgid "Changing login shell for {user_pw_name}: {user_pw_shell} -> {target}"
 msgstr ""
@@ -478,7 +478,7 @@ msgstr ""
 msgid "Close (Esc)"
 msgstr ""
 
-#: profiles/debian/install/dolphin_config.py:64
+#: common/tools/dolphin_config.py:60
 msgid "Close all Dolphin windows/processes before updating its theme or restoring its interface; otherwise Dolphin may overwrite preferences on exit."
 msgstr ""
 
@@ -490,11 +490,11 @@ msgstr ""
 msgid "Comma-separated addresses"
 msgstr ""
 
-#: profiles/debian/install/deploy.py:562
+#: profiles/debian/install/deploy.py:190
 msgid "Component-only installation cannot deploy another component or SDDM"
 msgstr ""
 
-#: profiles/debian/install/deploy.py:564
+#: profiles/debian/install/deploy.py:192
 msgid "Component-only installation must not change the login shell"
 msgstr ""
 
@@ -611,6 +611,11 @@ msgstr ""
 msgid "Could not remove this saved profile."
 msgstr ""
 
+#: scripts/verify.py:64
+#, python-brace-format
+msgid "Could not run git ls-files: {error}"
+msgstr ""
+
 #: common/local/share/hyprixe/network/ip_transaction.py:182
 msgid "Could not save the profile. Reload it before trying again."
 msgstr ""
@@ -619,7 +624,7 @@ msgstr ""
 msgid "Could not start the connection. Try again."
 msgstr ""
 
-#: profiles/debian/install/deploy.py:317
+#: common/tools/deployment.py:270
 msgid "Current Dolphin files/metadata preserved in:"
 msgstr ""
 
@@ -631,7 +636,7 @@ msgstr ""
 msgid "DNS servers"
 msgstr ""
 
-#: profiles/debian/install/interactive_shell.py:108
+#: profiles/debian/install/interactive_shell.py:58
 msgid "Debian chsh is unavailable; login shell unchanged"
 msgstr ""
 
@@ -724,7 +729,7 @@ msgstr ""
 msgid "Duplicate"
 msgstr ""
 
-#: profiles/debian/install/deploy.py:625 profiles/debian/install/sddm_theme.py:634 profiles/fedora/install/fedora_deploy.py:188 profiles/fedora/install/fedora_sddm.py:98 profiles/fedora/install/fedora_verify.py:127 profiles/fedora/install/fedora_verify.py:135
+#: profiles/debian/install/deploy.py:253 profiles/debian/install/sddm_theme.py:132 profiles/fedora/install/fedora_deploy.py:188 profiles/fedora/install/fedora_sddm.py:98 profiles/fedora/install/fedora_verify.py:127 profiles/fedora/install/fedora_verify.py:135
 msgid "ERROR:"
 msgstr ""
 
@@ -848,7 +853,7 @@ msgstr ""
 msgid "Existing SDDM settings override the Hyprixe theme. Review the administrator configuration first."
 msgstr ""
 
-#: profiles/debian/install/sddm_theme.py:349
+#: common/sddm/sddm_deployment.py:299
 msgid "Existing hyprixe-theme account is not the dedicated non-login receiver"
 msgstr ""
 
@@ -862,12 +867,12 @@ msgstr ""
 msgid "Existing unmanaged files need to be moved before installation:\n{paths}"
 msgstr ""
 
-#: profiles/debian/install/deploy.py:105
+#: common/tools/deployment.py:91
 #, python-brace-format
 msgid "Expected a file, found a directory: {path}"
 msgstr ""
 
-#: profiles/debian/install/sddm_theme.py:166
+#: common/sddm/sddm_deployment.py:113
 msgid "Expected an absolute system path without traversal"
 msgstr ""
 
@@ -884,7 +889,7 @@ msgstr ""
 msgid "External dependency source: {repository}"
 msgstr ""
 
-#: profiles/debian/install/sddm_theme.py:598
+#: profiles/debian/install/sddm_theme.py:96
 msgid "FAIL:"
 msgstr ""
 
@@ -905,11 +910,11 @@ msgstr ""
 msgid "Fedora RPM plan: {packages}"
 msgstr ""
 
-#: scripts/verify.py:389
+#: scripts/verify.py:426
 msgid "Fedora RPM runtime, SELinux, UWSM and deployed translations"
 msgstr ""
 
-#: scripts/verify.py:326
+#: scripts/verify.py:360
 msgid "Fedora SDDM theme, Qt 6 translations and UWSM session"
 msgstr ""
 
@@ -917,11 +922,11 @@ msgstr ""
 msgid "Fedora profile deployed. Log in to the Hyprland (uwsm-managed) session."
 msgstr ""
 
-#: profiles/debian/install/deploy.py:295
+#: common/tools/deployment.py:246
 msgid "Files changed since installation; save your edits first. Nothing restored:\n"
 msgstr ""
 
-#: profiles/debian/install/deploy.py:288
+#: common/tools/deployment.py:239
 msgid "Filesystem no longer supports the saved Dolphin view metadata"
 msgstr ""
 
@@ -961,7 +966,12 @@ msgstr ""
 msgid "Generic attribute service"
 msgstr ""
 
-#: profiles/debian/install/deploy.py:82
+#: scripts/verify.py:82
+#, python-brace-format
+msgid "Git index entry is missing or unresolved: {path}"
+msgstr ""
+
+#: common/tools/deployment.py:68
 msgid "HOME must be an absolute canonical path"
 msgstr ""
 
@@ -1066,7 +1076,7 @@ msgstr ""
 msgid "Hyprland returned an invalid display list."
 msgstr ""
 
-#: profiles/debian/install/deploy.py:447
+#: common/tools/deployment.py:400
 msgid "INSTALLED"
 msgstr ""
 
@@ -1105,6 +1115,11 @@ msgstr ""
 msgid "Importing environment variables does not activate graphical-session.target."
 msgstr ""
 
+#: scripts/verify.py:84
+#, python-brace-format
+msgid "Incorrect Git index mode for {path}. Expected {expected}, found {actual}."
+msgstr ""
+
 #: common/local/share/hyprixe/audio/audio_ui.py:153
 msgid "Individual streams"
 msgstr ""
@@ -1133,7 +1148,7 @@ msgstr ""
 msgid "Install python3 to preview the deployment."
 msgstr ""
 
-#: profiles/debian/install/sddm_theme.py:114
+#: profiles/debian/install/sddm_theme.py:58
 msgid "Install qt6-l10n-tools to build the Hyprixe SDDM translations."
 msgstr ""
 
@@ -1187,11 +1202,11 @@ msgstr ""
 msgid "Insufficient text contrast: {role}"
 msgstr ""
 
-#: profiles/debian/install/deploy.py:547
+#: profiles/debian/install/deploy.py:175
 msgid "Internal: directory containing staged runtime binaries"
 msgstr ""
 
-#: profiles/debian/install/deploy.py:549
+#: profiles/debian/install/deploy.py:177
 msgid "Internal: validate staged Zsh setup and migrate the invoking login shell last"
 msgstr ""
 
@@ -1200,7 +1215,7 @@ msgstr ""
 msgid "Invalid CSS colour declarations: {name}"
 msgstr ""
 
-#: profiles/debian/install/deploy.py:282
+#: common/tools/deployment.py:233
 msgid "Invalid Dolphin view-metadata record"
 msgstr ""
 
@@ -1225,19 +1240,19 @@ msgstr ""
 msgid "Invalid Rasi colours"
 msgstr ""
 
-#: profiles/debian/install/sddm_theme.py:441
+#: common/sddm/sddm_deployment.py:391
 msgid "Invalid SDDM backup manifest"
 msgstr ""
 
-#: profiles/debian/install/sddm_theme.py:243
+#: common/sddm/sddm_deployment.py:193
 msgid "Invalid SDDM backup/state object: "
 msgstr ""
 
-#: profiles/debian/install/sddm_theme.py:237
+#: common/sddm/sddm_deployment.py:187
 msgid "Invalid SDDM state path"
 msgstr ""
 
-#: profiles/debian/install/sddm_theme.py:307
+#: common/sddm/sddm_deployment.py:257
 msgid "Invalid SDDM sync authorization"
 msgstr ""
 
@@ -1245,12 +1260,12 @@ msgstr ""
 msgid "Invalid Wi-Fi password. Check its length."
 msgstr ""
 
-#: profiles/debian/install/deploy.py:240
+#: common/tools/deployment.py:190
 #, python-brace-format
 msgid "Invalid backup manifest: {path}"
 msgstr ""
 
-#: profiles/debian/install/deploy.py:343
+#: common/tools/deployment.py:296
 msgid "Invalid backup path"
 msgstr ""
 
@@ -1270,7 +1285,7 @@ msgstr ""
 msgid "Invalid persistent wallpaper path"
 msgstr ""
 
-#: profiles/debian/install/sddm_theme.py:537
+#: common/sddm/sddm_deployment.py:487
 msgid "Invalid root-owned SDDM sync authorization"
 msgstr ""
 
@@ -1290,6 +1305,10 @@ msgstr ""
 #: common/theme/engine.py:245
 #, python-brace-format
 msgid "Invisible accent/border: {role}"
+msgstr ""
+
+#: common/sddm/sddm_deployment.py:161
+msgid "Keep /usr/share/wayland-sessions in the SDDM Wayland session directories."
 msgstr ""
 
 #: common/local/bin/hyprixe-display:614 common/local/share/hyprixe/network/ui.py:707
@@ -1320,15 +1339,15 @@ msgstr ""
 msgid "Log out"
 msgstr ""
 
-#: profiles/debian/install/interactive_shell.py:93
+#: profiles/debian/install/interactive_shell.py:43
 msgid "Login shell changed since installation; save that change before restore"
 msgstr ""
 
-#: profiles/debian/install/interactive_shell.py:91
+#: profiles/debian/install/interactive_shell.py:41
 msgid "Login-shell backup belongs to a different account/HOME; nothing changed"
 msgstr ""
 
-#: profiles/debian/install/interactive_shell.py:71
+#: profiles/debian/install/interactive_shell.py:21
 msgid "Login-shell migration requires the invoking non-root account and its real HOME"
 msgstr ""
 
@@ -1372,7 +1391,7 @@ msgstr ""
 msgid "Missing Fedora SDDM Qt 6 greeter or translation tools."
 msgstr ""
 
-#: profiles/debian/install/sddm_theme.py:125
+#: profiles/debian/install/sddm_theme.py:68
 msgid "Missing SDDM Qt 6 dependencies: "
 msgstr ""
 
@@ -1381,7 +1400,7 @@ msgstr ""
 msgid "Missing deployed translation catalog: {language}"
 msgstr ""
 
-#: profiles/debian/install/sddm_theme.py:79
+#: common/sddm/sddm_deployment.py:59
 #, python-brace-format
 msgid "Missing or symlinked SDDM theme source: {path}"
 msgstr ""
@@ -1396,7 +1415,7 @@ msgstr ""
 msgid "Missing screenshot dependency: {command}"
 msgstr ""
 
-#: profiles/debian/install/sddm_theme.py:470
+#: common/sddm/sddm_deployment.py:420
 #, python-brace-format
 msgid "Missing/corrupt SDDM backup file: {name}"
 msgstr ""
@@ -1547,11 +1566,11 @@ msgstr ""
 msgid "No sessions found. Check the SDDM session installation."
 msgstr ""
 
-#: profiles/debian/install/sddm_theme.py:626
+#: profiles/debian/install/sddm_theme.py:124
 msgid "No unrestored SDDM backup found"
 msgstr ""
 
-#: profiles/debian/install/deploy.py:615 profiles/fedora/install/fedora_deploy.py:144 profiles/fedora/install/fedora_sddm.py:90
+#: profiles/debian/install/deploy.py:243 profiles/fedora/install/fedora_deploy.py:144 profiles/fedora/install/fedora_sddm.py:90
 msgid "No unrestored backup found"
 msgstr ""
 
@@ -1575,19 +1594,19 @@ msgstr ""
 msgid "Not trusted"
 msgstr ""
 
-#: scripts/verify.py:218
+#: scripts/verify.py:252
 msgid "On Fedora, install bash, jq, util-linux and python3-pillow for the Python running verify.sh."
 msgstr ""
 
-#: profiles/debian/install/sddm_theme.py:607
+#: profiles/debian/install/sddm_theme.py:105
 msgid "Only SDDM system installation/restoration requires sudo"
 msgstr ""
 
-#: profiles/debian/install/deploy.py:550
+#: profiles/debian/install/deploy.py:178
 msgid "Only deploy Dolphin-specific Kvantum paint, association and KDE color selection"
 msgstr ""
 
-#: profiles/debian/install/deploy.py:551
+#: profiles/debian/install/deploy.py:179
 msgid "Only deploy Waybar configuration, helper and Debian logo glyph"
 msgstr ""
 
@@ -1635,7 +1654,7 @@ msgstr ""
 msgid "Original interface uses a symlink; restore that saved link explicitly instead of guessing its contents"
 msgstr ""
 
-#: profiles/debian/install/interactive_shell.py:95
+#: profiles/debian/install/interactive_shell.py:45
 msgid "Original login shell is no longer valid in /etc/shells"
 msgstr ""
 
@@ -1647,7 +1666,7 @@ msgstr ""
 msgid "Output and input devices"
 msgstr ""
 
-#: profiles/debian/install/sddm_theme.py:601
+#: profiles/debian/install/sddm_theme.py:99
 msgid "PASS: installed SDDM theme, exact wallpaper, disabled InputMethod and UWSM session entry"
 msgstr ""
 
@@ -1679,7 +1698,7 @@ msgstr ""
 msgid "Pairing…"
 msgstr ""
 
-#: profiles/debian/install/deploy.py:103
+#: common/tools/deployment.py:89
 #, python-brace-format
 msgid "Parent is a symlink or not a directory: {parent}"
 msgstr ""
@@ -1692,7 +1711,7 @@ msgstr ""
 msgid "Password"
 msgstr ""
 
-#: profiles/debian/install/sddm_theme.py:172
+#: common/sddm/sddm_deployment.py:119
 msgid "Path outside system root or containing traversal: "
 msgstr ""
 
@@ -1713,7 +1732,7 @@ msgstr ""
 msgid "Phone"
 msgstr ""
 
-#: profiles/debian/install/deploy.py:508
+#: profiles/debian/install/deploy.py:136
 #, python-brace-format
 msgid "Planned interactive shell for {account_username}: {account_before} -> {account_after}. Bash scripts remain Bash."
 msgstr ""
@@ -1742,7 +1761,7 @@ msgstr ""
 msgid "Presentation mode · automatic lock and sleep paused"
 msgstr ""
 
-#: profiles/debian/install/deploy.py:559
+#: profiles/debian/install/deploy.py:187
 msgid "Preserve changed Dolphin files/view metadata before restoring their originals"
 msgstr ""
 
@@ -1762,20 +1781,20 @@ msgstr ""
 msgid "Printer"
 msgstr ""
 
-#: profiles/debian/install/deploy.py:385
+#: common/tools/deployment.py:338
 #, python-brace-format
 msgid "Profile {profile}: {len_changes} files to change"
 msgstr ""
 
-#: profiles/debian/install/deploy.py:326
+#: common/tools/deployment.py:279
 msgid "RESTORE"
 msgstr ""
 
-#: profiles/debian/install/deploy.py:390
+#: common/tools/deployment.py:343
 msgid "RESTORE (backed up) Dolphin view metadata:"
 msgstr ""
 
-#: profiles/debian/install/deploy.py:321
+#: common/tools/deployment.py:274
 msgid "RESTORE login shell:"
 msgstr ""
 
@@ -1791,7 +1810,7 @@ msgstr ""
 msgid "Refresh networks"
 msgstr ""
 
-#: profiles/debian/install/sddm_theme.py:226
+#: common/sddm/sddm_deployment.py:176
 #, python-brace-format
 msgid "Refusing SDDM target outside the allowed paths: {path}"
 msgstr ""
@@ -1833,7 +1852,7 @@ msgstr ""
 msgid "Removing device…"
 msgstr ""
 
-#: profiles/debian/install/interactive_shell.py:103
+#: profiles/debian/install/interactive_shell.py:53
 msgid "Requested login shell is not valid in /etc/shells"
 msgstr ""
 
@@ -1841,11 +1860,11 @@ msgstr ""
 msgid "Required Hyprland configuration missing."
 msgstr ""
 
-#: profiles/debian/install/deploy.py:176
+#: common/tools/deployment.py:128
 msgid "Required Kitty configuration missing: .config/kitty/kitty.conf"
 msgstr ""
 
-#: profiles/debian/install/deploy.py:174
+#: common/tools/deployment.py:126
 #, python-brace-format
 msgid "Required Waybar file missing: {source}"
 msgstr ""
@@ -1858,12 +1877,16 @@ msgstr ""
 msgid "Restore"
 msgstr ""
 
-#: profiles/debian/install/deploy.py:552
+#: profiles/debian/install/deploy.py:180
 msgid "Restore only interface changes introduced by 9259fa5 from an existing backup"
 msgstr ""
 
 #: common/local/bin/hyprixe-display:614
 msgid "Restore previous layout"
+msgstr ""
+
+#: common/tools/deployment.py:250
+msgid "Restore this backup through its platform profile."
 msgstr ""
 
 #: profiles/debian/install/dolphin_interface.py:105
@@ -1884,7 +1907,7 @@ msgstr ""
 msgid "Root /: {percent}% used\n{used:.1f} / {total:.1f} GiB\nCPU temperature unavailable"
 msgstr ""
 
-#: scripts/verify.py:229
+#: scripts/verify.py:263
 msgid "Run installed-layout checks on Debian 13 or Fedora 45."
 msgstr ""
 
@@ -1904,7 +1927,7 @@ msgstr ""
 msgid "Runtime state must stay outside the Nix store"
 msgstr ""
 
-#: profiles/debian/install/deploy.py:305
+#: common/tools/deployment.py:258
 msgid "SAVE current Dolphin changes before restore:"
 msgstr ""
 
@@ -1912,32 +1935,32 @@ msgstr ""
 msgid "SDDM Frosted Glass installed with a separate system backup. SDDM was not restarted."
 msgstr ""
 
-#: profiles/debian/install/sddm_theme.py:367
+#: common/sddm/sddm_deployment.py:317
 msgid "SDDM INSTALL (backed up)"
 msgstr ""
 
-#: profiles/debian/install/sddm_theme.py:478
+#: common/sddm/sddm_deployment.py:428
 msgid "SDDM RESTORE"
 msgstr ""
 
-#: profiles/debian/install/sddm_theme.py:297
+#: profiles/debian/install/sddm_theme.py:79
 msgid "SDDM [Wayland] SessionDir excludes the Debian UWSM session directory. Keep /usr/share/wayland-sessions available."
 msgstr ""
 
-#: profiles/debian/install/sddm_theme.py:465
+#: common/sddm/sddm_deployment.py:415
 #, python-brace-format
 msgid "SDDM file changed since installation; save your edits first. Nothing restored: {path}"
 msgstr ""
 
-#: profiles/debian/install/sddm_theme.py:600
+#: profiles/debian/install/sddm_theme.py:98
 msgid "SDDM installation validation failed"
 msgstr ""
 
-#: profiles/debian/install/deploy.py:496
+#: profiles/debian/install/deploy.py:124
 msgid "SDDM system backup linked to user transaction:"
 msgstr ""
 
-#: profiles/debian/install/sddm_theme.py:232
+#: common/sddm/sddm_deployment.py:182
 #, python-brace-format
 msgid "SDDM target must be a regular file: {path}"
 msgstr ""
@@ -1946,12 +1969,12 @@ msgstr ""
 msgid "SDDM theme changes require sudo."
 msgstr ""
 
-#: profiles/debian/install/sddm_theme.py:331
+#: common/sddm/sddm_deployment.py:281
 #, python-brace-format
 msgid "SDDM theme directory must be traversable by the greeter: {parent}"
 msgstr ""
 
-#: profiles/debian/install/sddm_theme.py:430
+#: common/sddm/sddm_deployment.py:380
 #, python-brace-format
 msgid "SDDM theme installed. System backup: {backup}"
 msgstr ""
@@ -1960,7 +1983,7 @@ msgstr ""
 msgid "SDDM virtual keyboard disabled through [General] InputMethod=; the physical keyboard stays enabled."
 msgstr ""
 
-#: profiles/debian/install/sddm_theme.py:112
+#: profiles/debian/install/sddm_theme.py:56
 msgid "SDDM with its Qt 6 greeter must already be installed. This installer does not replace your display manager."
 msgstr ""
 
@@ -2059,7 +2082,7 @@ msgstr ""
 msgid "Security type"
 msgstr ""
 
-#: scripts/verify.py:210
+#: scripts/verify.py:244
 msgid "See profiles/nixos/README.md for installed-session checks on NixOS."
 msgstr ""
 
@@ -2067,7 +2090,7 @@ msgstr ""
 msgid "Select \"Hyprland (uwsm-managed)\" in SDDM, then log in again."
 msgstr ""
 
-#: scripts/verify.py:205
+#: scripts/verify.py:239
 msgid "Select a distribution profile or use automatic detection."
 msgstr ""
 
@@ -2161,37 +2184,37 @@ msgstr ""
 msgid "SwayNC: CSS reload failed"
 msgstr ""
 
-#: profiles/debian/install/sddm_theme.py:240
+#: common/sddm/sddm_deployment.py:190
 #, python-brace-format
 msgid "Symlinked SDDM backup/state path: {parent}"
 msgstr ""
 
-#: profiles/debian/install/sddm_theme.py:157
+#: common/sddm/sddm_deployment.py:104
 msgid "Symlinked system root: "
 msgstr ""
 
-#: profiles/debian/install/sddm_theme.py:194
+#: common/sddm/sddm_deployment.py:141
 #, python-brace-format
 msgid "Symlinked/non-directory SDDM parent: {parent}"
 msgstr ""
 
-#: profiles/debian/install/sddm_theme.py:278
+#: common/sddm/sddm_deployment.py:228
 msgid "Symlinked/non-regular SDDM configuration: "
 msgstr ""
 
-#: profiles/debian/install/sddm_theme.py:575
+#: common/sddm/sddm_deployment.py:525
 msgid "System palette configuration mismatch"
 msgstr ""
 
-#: profiles/debian/install/sddm_theme.py:160
+#: common/sddm/sddm_deployment.py:107
 msgid "System root must be a directory"
 msgstr ""
 
-#: profiles/debian/install/sddm_theme.py:155
+#: common/sddm/sddm_deployment.py:102
 msgid "System root must be an absolute canonical path"
 msgstr ""
 
-#: profiles/debian/install/sddm_theme.py:572
+#: common/sddm/sddm_deployment.py:522
 msgid "System snapshot checksum mismatch"
 msgstr ""
 
@@ -2295,7 +2318,7 @@ msgstr ""
 msgid "The display projection service changed during startup."
 msgstr ""
 
-#: profiles/debian/install/interactive_shell.py:60
+#: common/tools/shell_runtime.py:56
 msgid "The installed Nerd symbol font is not selected by fontconfig; check fc-cache/XDG_DATA_HOME"
 msgstr ""
 
@@ -2319,7 +2342,7 @@ msgstr ""
 msgid "The network or Wi-Fi interface is no longer available."
 msgstr ""
 
-#: profiles/debian/install/interactive_shell.py:79
+#: profiles/debian/install/interactive_shell.py:29
 msgid "The original shell must be valid and listed in /etc/shells to support restoration"
 msgstr ""
 
@@ -2367,7 +2390,7 @@ msgstr ""
 msgid "The profile, interface or checkpoint has changed."
 msgstr ""
 
-#: profiles/debian/install/interactive_shell.py:77
+#: profiles/debian/install/interactive_shell.py:27
 msgid "The real Zsh executable must be executable and listed in /etc/shells"
 msgstr ""
 
@@ -2383,7 +2406,7 @@ msgstr ""
 msgid "The type of security no longer corresponds to this access point."
 msgstr ""
 
-#: profiles/debian/install/sddm_theme.py:74
+#: common/sddm/sddm_deployment.py:54
 msgid "Theme must not force a virtual keyboard: "
 msgstr ""
 
@@ -2399,7 +2422,7 @@ msgstr ""
 msgid "This Bluetooth operation is not supported."
 msgstr ""
 
-#: profiles/debian/install/sddm_theme.py:443
+#: common/sddm/sddm_deployment.py:393
 msgid "This SDDM backup belongs to another installing user"
 msgstr ""
 
@@ -2419,7 +2442,7 @@ msgstr ""
 msgid "This access point is no longer available. Refresh the list."
 msgstr ""
 
-#: profiles/debian/install/deploy.py:249
+#: common/tools/deployment.py:200
 msgid "This backup has already been restored"
 msgstr ""
 
@@ -2476,11 +2499,11 @@ msgstr ""
 msgid "Unexpected built Wallust version"
 msgstr ""
 
-#: profiles/debian/install/sddm_theme.py:558
+#: common/sddm/sddm_deployment.py:508
 msgid "Unexpected system snapshot owner"
 msgstr ""
 
-#: profiles/debian/install/sddm_theme.py:554
+#: common/sddm/sddm_deployment.py:504
 msgid "Unexpected system theme pointer"
 msgstr ""
 
@@ -2510,19 +2533,19 @@ msgstr ""
 msgid "Unresolved template token: {name}"
 msgstr ""
 
-#: profiles/debian/install/sddm_theme.py:355
+#: common/sddm/sddm_deployment.py:305
 msgid "Unsafe Hyprixe system state parent"
 msgstr ""
 
-#: profiles/debian/install/sddm_theme.py:247
+#: common/sddm/sddm_deployment.py:197
 msgid "Unsafe SDDM backup/state owner: "
 msgstr ""
 
-#: profiles/debian/install/sddm_theme.py:562
+#: common/sddm/sddm_deployment.py:512
 msgid "Unsafe system snapshot directory"
 msgstr ""
 
-#: profiles/debian/install/deploy.py:98
+#: common/tools/deployment.py:84
 #, python-brace-format
 msgid "Unsafe target: {path}"
 msgstr ""
@@ -2531,7 +2554,7 @@ msgstr ""
 msgid "Unsafe theme lock"
 msgstr ""
 
-#: profiles/debian/install/sddm_theme.py:568
+#: common/sddm/sddm_deployment.py:518
 msgid "Unsafe/missing copied SDDM file: "
 msgstr ""
 
@@ -2539,7 +2562,7 @@ msgstr ""
 msgid "Unsupported Linux distribution. See the installation guides in docs/wiki/."
 msgstr ""
 
-#: profiles/debian/install/deploy.py:92
+#: common/tools/deployment.py:78
 #, python-brace-format
 msgid "Unsupported XDG path: {path}"
 msgstr ""
@@ -2567,7 +2590,7 @@ msgstr ""
 msgid "Usage: {command}[native|vmware] [--no-packages] [--dry-run] [--waybar-only | --dolphin-only [--restore-dolphin-interface] [--interface-backup=ID]]"
 msgstr ""
 
-#: profiles/debian/install/deploy.py:610
+#: profiles/debian/install/deploy.py:238
 msgid "Use a backup ID from --list"
 msgstr ""
 
@@ -2583,7 +2606,7 @@ msgstr ""
 msgid "Use all displays as one desktop"
 msgstr ""
 
-#: profiles/debian/install/sddm_theme.py:435
+#: common/sddm/sddm_deployment.py:385
 msgid "Use an SDDM backup ID from --list"
 msgstr ""
 
@@ -2766,7 +2789,7 @@ msgstr ""
 msgid "XDG paths must be absolute and canonical"
 msgstr ""
 
-#: profiles/debian/install/deploy.py:89
+#: common/tools/deployment.py:75
 #, python-brace-format
 msgid "XDG {name} must be an absolute subdirectory of HOME: {path}"
 msgstr ""
@@ -2779,11 +2802,11 @@ msgstr ""
 msgid "XDG_RUNTIME_DIR must be an absolute directory."
 msgstr ""
 
-#: profiles/debian/install/deploy.py:533
+#: profiles/debian/install/deploy.py:161
 msgid "Zsh + Powerlevel10k validated. Reconnect your desktop session to refresh SHELL before opening Kitty."
 msgstr ""
 
-#: profiles/debian/install/interactive_shell.py:52
+#: common/tools/shell_runtime.py:48
 msgid "Zsh startup failed; login shell unchanged. Check .zshenv/.zprofile/ZDOTDIR and plugins: "
 msgstr ""
 
@@ -2829,7 +2852,7 @@ msgstr ""
 msgid "cache: {status}"
 msgstr ""
 
-#: profiles/debian/install/interactive_shell.py:112
+#: profiles/debian/install/interactive_shell.py:62
 msgid "chsh did not set the requested login shell"
 msgstr ""
 
@@ -2871,6 +2894,11 @@ msgstr ""
 #: common/theme/engine.py:548
 #, python-brace-format
 msgid "generation state fingerprint differs from persistent state; generation wallpaper: {path}; generation enabled: {generation}; persistent enabled: {persistent}; run {command}"
+msgstr ""
+
+#: scripts/verify.py:67
+#, python-brace-format
+msgid "git ls-files failed with exit code {code}."
 msgstr ""
 
 #: common/local/bin/hyprixe-audio:64

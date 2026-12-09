@@ -5,8 +5,8 @@ currently a preview. The [installation guide](../../docs/wiki/Fedora-Installatio
 covers repository consent, deployment, recovery and hardware checks.
 
 The profile selects Fedora RPMs, runs the shared runtime capability checks
-and renders distribution-specific integration. It uses the existing file
-transaction engine with a Fedora ownership check. User changes and
+and renders distribution-specific integration. It uses the file and SDDM
+transaction engines in `common/` with Fedora ownership and SELinux checks. User changes and
 unmanaged configuration require review before replacement. The shared
 desktop, theme, panels and gettext catalogs come from `common/`.
 

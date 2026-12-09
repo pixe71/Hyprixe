@@ -11,7 +11,7 @@ import sys
 from fedora_deploy import require_fedora
 from fedora_verify import selinux_enforcing, uwsm_session
 from hyprixe_i18n import _
-from sddm_theme import CONFIG, SystemTheme, source_payload
+from sddm_deployment import CONFIG, SystemTheme, source_payload
 
 
 class FedoraTheme(SystemTheme):

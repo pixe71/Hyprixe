@@ -225,7 +225,7 @@ class DolphinDeploymentTests(unittest.TestCase):
             if str(path).endswith(dolphin_interface.MARKER):
                 raise OSError('fixture disk failure')
             return real_atomic(path, *args)
-        with patch('deploy.atomic', side_effect=fail_marker):
+        with patch.object(deploy.deployment, 'atomic', side_effect=fail_marker):
             with self.assertRaisesRegex(OSError, 'fixture disk failure'):
                 self.apply_migration()
         self.assertEqual({p: p.read_bytes() for p in self.originals}, before)

@@ -5,7 +5,7 @@ action=$1
 shift
 repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
 export PYTHONDONTWRITEBYTECODE=1
-export PYTHONPATH="$repo/scripts:$repo/common/tools:$repo/common/compat:$repo/common/locale:$repo/profiles/debian/install${PYTHONPATH:+:$PYTHONPATH}"
+export PYTHONPATH="$repo/scripts:$repo/common/tools:$repo/common/compat:$repo/common/locale${PYTHONPATH:+:$PYTHONPATH}"
 export HYPRIXE_I18N_SOURCE="$repo/common/local/bin/hyprixe-i18n"
 # shellcheck source=/dev/null
 source "$repo/common/config/hypr/scripts/i18n.sh"

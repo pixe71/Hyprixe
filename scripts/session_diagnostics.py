@@ -12,7 +12,7 @@ import platform
 import shlex
 import subprocess
 from session_checks import SESSION_UNITS
-from sddm_theme import SystemTheme
+from sddm_deployment import SystemTheme
 
 
 def collect(environ=None, runner=None):

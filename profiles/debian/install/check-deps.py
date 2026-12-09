@@ -15,7 +15,7 @@ from rofi_launcher import has_display_countdown, has_launcher_actions, has_launc
 from dolphin_checks import runtime_errors as dolphin_runtime_errors
 from terminal_checks import runtime_errors as terminal_runtime_errors, config_errors as terminal_config_errors
 from wlogout_checks import runtime_errors as wlogout_runtime_errors
-from interactive_shell import dependencies as shell_dependencies
+from shell_runtime import dependencies as shell_dependencies
 from hyprland_version import assess
 from wallust import compatible as wallust_compatible
 from hyprixe_i18n import _
@@ -91,7 +91,7 @@ if not kvantum:
 errors.extend(dolphin_runtime_errors())
 errors.extend(terminal_runtime_errors())
 errors.extend(wlogout_runtime_errors())
-errors.extend(shell_dependencies())
+errors.extend(shell_dependencies('debian'))
 if shutil.which('kitty'):
     errors.extend(terminal_config_errors(source_path(REPOSITORY_ROOT, '.config/kitty/kitty.conf')))
 for error in errors:

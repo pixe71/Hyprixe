@@ -12,7 +12,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 BACKEND = 'profiles/debian/install'
-BACKEND_FILES = ('deploy.py', 'dolphin_config.py', 'dolphin_interface.py',
+BACKEND_FILES = ('deploy.py', 'dolphin_interface.py',
                  'interactive_shell.py', 'sddm_theme.py', 'check-deps.py',
                  'build-runtime.sh', 'apt-build-deps.py')
 COMPAT_FILES = ('waybar_compat.py', 'rofi_compat.py', 'rofi_launcher.py', 'waybar-lua-ipc.hpp')
@@ -27,6 +27,7 @@ PREFIXES = {
     'profiles/vmware/packages.txt': 'profiles/debian/packages/vmware.txt',
     '.config/hypr/scripts/Polkit.sh': 'profiles/debian/config/hypr/scripts/Polkit.sh',
     'scripts/shell_assets.py': 'common/tools/shell_assets.py',
+    'scripts/dolphin_config.py': 'common/tools/dolphin_config.py',
     'scripts/shell-sources.json': 'common/assets/shell-sources.json',
     **{'scripts/' + name: BACKEND + '/' + name for name in BACKEND_FILES},
     **{'scripts/' + name: 'common/compat/' + name for name in COMPAT_FILES},
@@ -94,7 +95,7 @@ def source_path(root, relative):
 
 
 def configure_imports():
-    paths = [str(ROOT / path) for path in ('scripts', 'common/tools', 'common/compat', 'common/theme', 'common/sddm', 'common/locale', BACKEND)]
+    paths = [str(ROOT / path) for path in ('scripts', 'common/tools', 'common/compat', 'common/theme', 'common/sddm', 'common/locale', '.')]
     for path in reversed(paths):
         if path not in sys.path:
             sys.path.insert(0, path)

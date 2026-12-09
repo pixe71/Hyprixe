@@ -66,7 +66,7 @@ class InstallPolicyTests(unittest.TestCase):
                 stack.enter_context(patch(name, return_value=True))
             for name in ('dolphin_checks.runtime_errors', 'terminal_checks.runtime_errors',
                          'terminal_checks.config_errors', 'wlogout_checks.runtime_errors',
-                         'interactive_shell.dependencies'):
+                         'shell_runtime.dependencies'):
                 stack.enter_context(patch(name, return_value=[]))
             stack.enter_context(patch('shutil.which', side_effect=lambda c: '/bin/' + c))
             stack.enter_context(patch('wallust.compatible', return_value=True))

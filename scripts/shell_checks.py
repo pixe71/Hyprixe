@@ -10,7 +10,7 @@ import re
 import shutil
 import subprocess
 
-import interactive_shell
+import shell_runtime
 import shell_assets
 from hyprixe_i18n import _
 
@@ -53,12 +53,12 @@ def check_installed(report, platform='debian'):
         ('config', 'XDG_CONFIG_HOME', '.config'), ('data', 'XDG_DATA_HOME', '.local/share'),
         ('state', 'XDG_STATE_HOME', '.local/state'))}
     try:
-        errors = interactive_shell.dependencies(platform)
+        errors = shell_runtime.dependencies(platform)
         if errors:
             raise ValueError('; '.join(errors))
         user = pwd.getpwuid(os.getuid())
         binary = shutil.which('zsh')
-        if platform == 'debian' and (not interactive_shell.allowed_shell(user.pw_shell)
+        if platform == 'debian' and (not shell_runtime.allowed_shell(user.pw_shell)
                                      or Path(user.pw_shell).resolve() != Path(binary).resolve()):
             raise ValueError('Account login shell is not Zsh; complete ./install.sh native and reconnect')
         for name in ('.zshrc', '.p10k.zsh'):
@@ -77,8 +77,8 @@ def check_installed(report, platform='debian'):
         command = json.loads(selected.stdout) if selected.returncode == 0 else []
         if selected.stderr.strip() or len(command) != 1 or Path(command[0]).resolve() != Path(user.pw_shell).resolve():
             raise ValueError('Kitty still resolves another shell in this environment; reconnect the desktop session to refresh SHELL')
-        interactive_shell.font_ready()
-        interactive_shell.startup(home, roots, terminal=platform == 'fedora')
+        shell_runtime.font_ready()
+        shell_runtime.startup(home, roots, terminal=platform == 'fedora')
         if platform == 'fedora':
             report(True, _('Installed Zsh: pinned Powerlevel10k, plugins and font.'))
         else:

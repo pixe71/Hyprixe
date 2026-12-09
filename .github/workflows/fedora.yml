@@ -11,7 +11,10 @@ jobs:
       - name: Install source check dependencies
         run: dnf -y install git bash jq util-linux python3 python3-pillow gettext lua ShellCheck
       - uses: actions/checkout@v4
+      - name: Trust the checked-out workspace in the container
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - name: Resolve Fedora RPMs
+        shell: bash
         run: |
           mapfile -t rpm_names < <(cat profiles/fedora/packages/{runtime,sddm,vmware,audio}.txt)
           dnf --repo=fedora --repo=updates repoquery --available --queryformat "%{name}\n" "${rpm_names[@]}" > /tmp/hyprixe-rpms

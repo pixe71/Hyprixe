@@ -316,7 +316,7 @@ class DebianEquivalenceTests(unittest.TestCase):
                 (stage / name).write_bytes(b'#!/bin/sh\nexit 0\n')
             for name, expected in fixture['cases'].items():
                 xdg, hardware, scope = name.split('/')
-                with self.subTest(case=name), patch.dict(os.environ, HOME=str(home)), patch.object(deploy.shutil, 'which', side_effect=lambda name: '/usr/bin/' + name):
+                with self.subTest(case=name), patch.dict(os.environ, HOME=str(home)), patch('deployment.shutil.which', side_effect=lambda name: '/usr/bin/' + name):
                     roots = self.roots(home, xdg == 'custom')
                     payload = deploy.payload(roots, hardware, home=home,
                             runtime=stage if scope == 'runtime' else None,

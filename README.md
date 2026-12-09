@@ -11,7 +11,7 @@ Hyprixe shares one desktop configuration across **Debian 13 Trixie**,
 | --- | --- | --- |
 | ![Home](docs/screenshots/screenshot1.png) | ![Rofi launcher](docs/screenshots/screenshot2.png) | ![Wlogout](docs/screenshots/screenshot3.png) |
 
-[Fedora VM screenshots](docs/wiki/Fedora-Installation.md#fedora-screenshots)
+[Fedora VM validation](docs/wiki/Fedora-Installation.md#validation-and-hardware-checks)
 
 ## Overview
 

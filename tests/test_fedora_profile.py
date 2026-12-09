@@ -3,6 +3,8 @@ import contextlib
 import io
 import os
 from pathlib import Path
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -14,7 +16,7 @@ from fedora_deploy import SCOPE, keyboard_settings, planned_files, restore, tran
 from fedora_verify import selinux_enforcing, uwsm_session
 from profile_checks import duplication_errors, registry
 from source_layout import detect_profile
-import deploy
+import deployment
 
 
 class FedoraProfileTests(unittest.TestCase):
@@ -30,7 +32,44 @@ class FedoraProfileTests(unittest.TestCase):
 
     def install(self, mode='native', dry=False, reinstall=False):
         with contextlib.redirect_stdout(io.StringIO()):
-            return deploy.install(self.home, self.roots, mode, dry, custom_files=self.plan(mode, reinstall), scope=SCOPE)
+            return deployment.install(self.home, self.roots, mode, dry, custom_files=self.plan(mode, reinstall), scope=SCOPE)
+
+    def test_backend_deploys_and_restores_without_other_profiles(self):
+        repository = self.home / 'source'
+        for directory in ('common', 'scripts', 'profiles/fedora'):
+            shutil.copytree(ROOT / directory, repository / directory, ignore=shutil.ignore_patterns('__pycache__'))
+        probe = """
+import argparse
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path.cwd() / 'profiles/fedora/install'))
+from fedora_deploy import SCOPE, deployment, planned_files, restore
+from fedora_sddm import FedoraTheme
+
+home = Path(sys.argv[1])
+home.mkdir()
+roots = {name: home / name for name in ('config', 'data', 'cache', 'state')}
+files = planned_files(home, roots, 'native', None, False)
+deployment.install(home, roots, 'native', custom_files=files, scope=SCOPE)
+assert (roots['config'] / 'hypr/hyprland.lua').is_file()
+restore(home, roots, argparse.Namespace(list=False, backup=None, all=False, dry_run=False))
+assert not (roots['config'] / 'hypr/hyprland.lua').exists()
+
+system = Path(sys.argv[2])
+system.mkdir()
+theme = FedoraTheme(root=system)
+identifier = theme.install()
+_, manifest = theme.read(identifier)
+assert manifest['format'] == 1
+assert theme.effective_theme()[0] == 'hyprixe-frosted'
+theme.restore(identifier)
+assert not theme.effective_theme()[0]
+assert all('/profiles/debian' not in path for path in sys.path)
+"""
+        result = subprocess.run([sys.executable, '-I', '-B', '-c', probe, str(self.home / 'desktop'),
+                                 str(self.home / 'system')], cwd=repository, capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_detects_only_traditional_fedora_45(self):
         path, marker = self.home / 'os-release', self.home / 'ostree-booted'

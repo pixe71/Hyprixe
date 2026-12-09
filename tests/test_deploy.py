@@ -274,7 +274,7 @@ esac
                 failed = True
                 raise OSError('simulated disk failure')
             real_atomic(path, data, mode)
-        with patch.object(deploy, 'atomic', failing):
+        with patch.object(deploy.deployment, 'atomic', failing):
             with self.assertRaisesRegex(OSError, 'disk failure'):
                 self.install()
         self.assertEqual(old.read_text(), 'old config')
