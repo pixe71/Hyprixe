@@ -1,6 +1,7 @@
 """Audit the actual Lua registry without executing a user's window actions.
 
-Hyprland 0.55.2/0.56.2 exports __lua callbacks, not their bodies, in binds JSON.
+Hyprland exports Lua callback references in binds JSON. Recent releases
+include a dispatcher constructor label for bindings that use one directly.
 Lua keycode binds also have key='' and keycode=0 there. Descriptions identify
 our rows; retained HL.Keybind handles provide display_key and enabled state.
 """
@@ -20,6 +21,7 @@ from hyprland_errors import parse_config_errors
 
 PREFIX = 'Hyprixe | '
 MODIFIERS = {'SHIFT': 1, 'CTRL': 4, 'ALT': 8, 'SUPER': 64}
+LUA_DISPATCHER = re.compile(r'(?:__lua|HL\.Dispatcher\([a-z][a-z0-9_]*\)|function: 0x[1-9a-fA-F][0-9a-fA-F]*)')
 
 
 @dataclass(frozen=True)
@@ -40,7 +42,7 @@ class Binding:
 def expected_bindings():
     """Independent contract for all shipped shortcuts, including physical keys."""
     result = [Binding('SUPER + ' + key) for key in
-              ('Return', 'Backspace', 'E', 'Space', 'Q', 'L', 'F', 'SHIFT + F', 'V', 'P', 'N', 'B', 'SHIFT + P', 'J',
+              ('Return', 'Backspace', 'E', 'Space', 'Q', 'L', 'F', 'SHIFT + F', 'V', 'P', 'N', 'B', 'A', 'SHIFT + P', 'J',
                'mouse:272', 'mouse:273')]
     for direction in ('left', 'right', 'up', 'down'):
         result += [Binding('SUPER + ' + direction), Binding('SUPER + SHIFT + ' + direction),
@@ -62,7 +64,7 @@ EXPECTED = expected_bindings()
 SCRIPTS = ('LaunchTerminal.sh', 'LaunchApp.sh', 'RofiLauncher.sh', 'LockScreen.sh',
            'WindowSwitcher.sh', 'ClipManager.sh', 'ScreenShot.sh')
 COMMANDS = ('hyprctl', 'jq', 'rofi', 'uwsm', 'kitty', 'dolphin', 'hyprlock', 'wlogout', 'hyprixe-session', 'hyprixe-display',
-            'hyprixe-network', 'hyprixe-bluetooth',
+            'hyprixe-network', 'hyprixe-bluetooth', 'hyprixe-audio',
             'flock', 'pgrep', 'cliphist', 'wl-copy', 'grim', 'slurp', 'wpctl',
             'playerctl', 'brightnessctl', 'systemctl', 'xdg-user-dir', 'notify-send')
 
@@ -111,13 +113,16 @@ conflict-free and are reported rather than silently accepted.
             continue
         row = matches[0]
         conditions = {
-            'modmask': spec.mask, 'submap': '', 'dispatcher': '__lua',
+            'modmask': spec.mask, 'submap': '',
             'repeat': spec.repeating, 'locked': spec.locked, 'release': False,
             'mouse': False, 'non_consuming': False, 'catch_all': False,
         }
         for name, value in conditions.items():
             if row.get(name) != value:
                 errors.append(f'{spec.chord}: {name}={row.get(name)!r}, expected {value!r}')
+        dispatcher = row.get('dispatcher')
+        if not LUA_DISPATCHER.fullmatch(str(dispatcher)):
+            errors.append(f'{spec.chord}: dispatcher={dispatcher!r}, expected a Lua dispatcher')
         key = str(row.get('key', ''))
         if spec.key.startswith('code:'):
             # Both empty fields are the upstream Lua JSON representation.

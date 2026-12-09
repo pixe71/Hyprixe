@@ -36,7 +36,7 @@ def select(tests, profiles, group):
 
 def python_profile_groups(profiles, selected=None):
     return [name for name, data in profiles.items()
-            if (selected is None or name == selected) and data['status'] == 'supported' and data.get('tests')]
+            if (selected is None or name == selected) and data['status'] != 'planned' and data.get('tests')]
 
 
 def main():

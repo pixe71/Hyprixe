@@ -12,6 +12,7 @@ import subprocess
 
 import interactive_shell
 import shell_assets
+from hyprixe_i18n import _
 
 KITTY_SHELL_PROBE = '''import json,sys
 from kitty.config import load_config
@@ -46,18 +47,19 @@ def check_source(report, root):
         report(False, 'Zsh source: ' + str(exc))
 
 
-def check_installed(report):
+def check_installed(report, platform='debian'):
     home = Path.home()
     roots = {key: Path(os.environ.get(env, home / default)) for key, env, default in (
         ('config', 'XDG_CONFIG_HOME', '.config'), ('data', 'XDG_DATA_HOME', '.local/share'),
         ('state', 'XDG_STATE_HOME', '.local/state'))}
     try:
-        errors = interactive_shell.dependencies()
+        errors = interactive_shell.dependencies(platform)
         if errors:
             raise ValueError('; '.join(errors))
         user = pwd.getpwuid(os.getuid())
         binary = shutil.which('zsh')
-        if not interactive_shell.allowed_shell(user.pw_shell) or Path(user.pw_shell).resolve() != Path(binary).resolve():
+        if platform == 'debian' and (not interactive_shell.allowed_shell(user.pw_shell)
+                                     or Path(user.pw_shell).resolve() != Path(binary).resolve()):
             raise ValueError('Account login shell is not Zsh; complete ./install.sh native and reconnect')
         for name in ('.zshrc', '.p10k.zsh'):
             if not (home / name).is_file():
@@ -76,7 +78,10 @@ def check_installed(report):
         if selected.stderr.strip() or len(command) != 1 or Path(command[0]).resolve() != Path(user.pw_shell).resolve():
             raise ValueError('Kitty still resolves another shell in this environment; reconnect the desktop session to refresh SHELL')
         interactive_shell.font_ready()
-        interactive_shell.startup(home, roots)
-        report(True, 'Installed Zsh: account shell, pinned Powerlevel10k/gitstatus, Nerd symbols, plugins and silent zsh -lic startup')
+        interactive_shell.startup(home, roots, terminal=platform == 'fedora')
+        if platform == 'fedora':
+            report(True, _('Installed Zsh: pinned Powerlevel10k, plugins and font.'))
+        else:
+            report(True, 'Installed Zsh: account shell, pinned Powerlevel10k/gitstatus, Nerd symbols, plugins and silent zsh -lic startup')
     except (OSError, ValueError, KeyError, subprocess.SubprocessError) as exc:
         report(False, 'Installed interactive shell: ' + str(exc))

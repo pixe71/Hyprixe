@@ -66,9 +66,11 @@ NetworkManager. Profiles that delegate storage of their secrets to a
 keyring use the session's secret agent.
 
 On Debian, installing the profile provides NetworkManager and the
-`gir1.2-nm-1.0` library. On NixOS, the Home Manager profile provides the
-graphical client and libnm. The host chooses its network manager and can
-set `networking.networkmanager.enable` as appropriate. The panel shows
+`gir1.2-nm-1.0` library. The Fedora preview uses the
+`NetworkManager-libnm` and `NetworkManager-wifi` RPMs alongside
+NetworkManager. On NixOS, the Home Manager profile provides the graphical
+client and libnm. The host chooses its network manager and can set
+`networking.networkmanager.enable` as appropriate. The panel shows
 a status message if NetworkManager is unavailable or no Wi-Fi adapter
 is present. Interfaces managed by another service remain under its control.
 

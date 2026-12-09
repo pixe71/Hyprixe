@@ -27,6 +27,7 @@ bluez
 pipewire-audio
 wireplumber
 pavucontrol
+python3-pulsectl
 polkit-kde-agent-1
 xdg-desktop-portal-gtk
 xdg-utils

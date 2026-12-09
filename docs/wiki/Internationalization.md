@@ -1,75 +1,69 @@
-# Internationalisation
+# Internationalization
 
-Hyprixe utilise la langue de la session sur Debian et NixOS. L’anglais
-(`en`) est la langue source et sert de repli. Le français (`fr`),
-l’espagnol (`es`) et l’allemand (`de`) utilisent des catalogues GNU gettext.
+Hyprixe uses the session language on Debian, NixOS and the Fedora preview.
+English (`en`) is the source and fallback language. French (`fr`), Spanish
+(`es`) and German (`de`) use GNU gettext catalogs.
 
-## Langue de la session
+## Session language
 
-`LC_ALL`, puis `LC_MESSAGES`, puis `LANG` déterminent la locale des messages.
-Pour une locale ordinaire, `LANGUAGE` permet d’indiquer une liste de langues
-par ordre de préférence, par exemple `fr_CA:fr:en`. Les locales explicites
-`C`, `C.UTF-8` et `POSIX` sélectionnent la langue source. Hyprixe cherche d’abord la
-variante régionale exacte, puis la langue de base. Ainsi `fr_CA.UTF-8`
-et `fr_FR.UTF-8` utilisent `fr` si elles n’ont pas leur propre catalogue.
-Un message sans traduction utilise le texte anglais après épuisement de la
-liste de préférences.
+`LC_ALL`, `LC_MESSAGES` and `LANG`, in that order, determine the message
+locale. For a regular locale, `LANGUAGE` can set a preference list such as
+`fr_CA:fr:en`. The explicit `C`, `C.UTF-8` and `POSIX` locales select
+English. Hyprixe tries the exact regional variant followed by the base
+language. For example, `fr_CA.UTF-8` and `fr_FR.UTF-8` use `fr` when they
+have no regional catalog. A message falls back to English after the
+preference list is exhausted.
 
-Les nouveaux processus lisent leur environnement au lancement. Pour appliquer
-une nouvelle langue à tout le bureau, reconnectez-vous à la session. UWSM
-transmet les variables de langue définies aux services de la session, dont
-Waybar et le worker de projection. Hyprixe ne change aucun réglage régional
-du système. La page de connexion SDDM suit la locale de son greeter Qt,
-disponible avant le choix de l’utilisateur. Le formatage natif des dates
-continue de suivre les réglages régionaux de l’application.
+Processes read their environment at launch. Sign out and sign back in to
+apply a new language to the entire desktop. UWSM passes the session locale
+variables to services including Waybar and the projection worker. Hyprixe
+preserves the system's regional settings. The SDDM login screen follows the
+Qt greeter locale available before the user signs in. Applications continue
+to format dates according to their own locale settings.
 
-## Audit des textes
+## User-facing strings
 
-| Surface | Origine et intégration |
+| Surface | Integration |
 | --- | --- |
-| Gestionnaire réseau et éditeur IP | Les libellés, aides, états et erreurs du panneau GTK utilisent gettext. Les compteurs utilisent les pluriels du catalogue. |
-| Projection et confirmations Rofi | Le worker traduit les modes, listes, questions et notifications. Le patch Rofi reçoit les libellés du décompte et conserve le délai monotone existant. |
-| Lanceur, fenêtres, calculatrice, presse-papiers | Une petite surcouche Rasi localise les libellés au lancement. Les dispositions, raccourcis et thèmes restent ceux de Hyprixe. |
-| Waybar et luminosité | Un adaptateur traduit les formats Hyprixe depuis le JSON. Les infobulles de température et le panneau de luminosité utilisent gettext. |
-| Verrouillage, menu de session et captures | Les adaptateurs préparent le texte de Hyprlock et Wlogout dans le répertoire d’exécution XDG. Les scripts traduisent les messages et notifications, y compris les décomptes de capture. |
-| Thème et fond d’écran | Les commandes, états, avertissements et erreurs affichés par les outils Hyprixe utilisent le même catalogue. |
-| Raccourcis Hyprland | Lua charge les descriptions localisées. Les accords de touches et préfixes utilisés par le diagnostic gardent leur forme stable. |
-| Installation Debian et connexion SDDM | Les messages de déploiement sont dans le catalogue. Le thème SDDM utilise `qsTr` et des fichiers Qt `QM` dérivés des mêmes PO. |
+| Network panel and IP editor | GTK labels, help text, states and errors use gettext. Counters use catalog plural forms. |
+| Projection and Rofi confirmations | The worker translates modes, lists, questions and notifications. The patched Rofi receives the countdown labels and uses the existing monotonic deadline. |
+| Launcher, window switcher, calculator and clipboard | A Rasi overlay supplies translated labels at launch. |
+| Waybar and brightness | An adapter translates Hyprixe formats from JSON. Temperature tooltips and the brightness panel use gettext. |
+| Lock screen, session menu and screenshots | Adapters render Hyprlock and Wlogout text under the XDG runtime directory. Scripts translate messages, notifications and screenshot countdowns. |
+| Themes and wallpapers | Hyprixe tools use the shared catalog for visible actions, states, warnings and errors. |
+| Hyprland shortcuts | Lua loads translated descriptions. Key chords and the prefixes used by diagnostics keep their stable form. |
+| Installation and SDDM login | Installer messages use the shared catalog. The SDDM theme uses `qsTr` and Qt `QM` files generated from the same PO files. |
 
-Les noms de programmes, SSID, identifiants de profil, chemins et données
-renvoyées par le système restent tels que fournis. Rofi, GTK, Waybar,
-NetworkManager, Polkit et les autres composants externes gèrent leur propre
-texte avec leurs traductions et leurs locales installées. Waybar peut aussi
-charger directement un fichier personnel JSONC ou à inclusions, selon ses
-propres règles.
+Program names, SSIDs, profile identifiers, paths and data returned by the
+system retain their original values. Rofi, GTK, Waybar, NetworkManager,
+Polkit and other dependencies handle their own text. Waybar can also load a
+personal JSONC configuration or one with includes using its native parser.
 
-## Catalogues et installation
+## Catalogs and installation
 
-`common/locale/hyprixe.pot` recense les messages avec leurs références aux
-fichiers sources. Les fichiers `fr.po`, `es.po` et `de.po` contiennent les
-traductions. Le programme utilise le texte source pour l’anglais, sans
-catalogue anglais distinct.
+`common/locale/hyprixe.pot` lists messages and their source references.
+`fr.po`, `es.po` and `de.po` contain translations. English uses the source
+text directly.
 
-Debian compile les PO et installe les MO et les adaptateurs sous
-`${XDG_DATA_HOME:-$HOME/.local/share}/hyprixe/locale`. Home Manager installe
-les mêmes ressources depuis le Nix Store et leur donne un emplacement XDG.
-Les configurations générées au lancement vivent sous `XDG_RUNTIME_DIR`.
-L’installation complète Debian reconstruit Rofi si le binaire installé ne
-comprend pas les libellés localisés du décompte.
+Debian and Fedora build MO catalogs from the PO files and install them with
+the adapters under `${XDG_DATA_HOME:-$HOME/.local/share}/hyprixe/locale`.
+Home Manager exposes the same resources from the Nix Store at the XDG
+location. Configurations generated at launch live under `XDG_RUNTIME_DIR`.
+Debian and Fedora can build the patched Rofi when the installed version
+lacks localized countdown support.
 
-## Contribuer
+## Contributing
 
-1. Écrivez le message source en anglais. Utilisez `_()` en Python, `hx`
-   en Bash et en Lua, et `qsTr()` en QML. Ajoutez les nouvelles clés de
-   configuration statique dans l’adaptateur concerné.
-2. Gardez les variables nommées dans le message entier, par exemple
-   `{path}`. Conservez leurs formats, ainsi que les variables propres aux
-   composants comme `$ATTEMPTS`. Utilisez `ngettext()` ou `hx_count` pour
-   une quantité.
-3. Actualisez le modèle et les PO, puis renseignez les traductions. Lisez
-   les références des messages pour choisir la traduction adaptée au contexte.
-4. Lancez les contrôles de complétude, de variables et de syntaxe. GNU
-   `msgfmt` est également utilisé pour vérifier les formats lorsqu’il est disponible.
+1. Write the source message in English. Use `_()` in Python, `hx` in Bash
+   and Lua, and `qsTr()` in QML. Register new static configuration keys in
+   the corresponding adapter.
+2. Keep named placeholders such as `{path}` inside the complete message.
+   Preserve formats and component variables such as `$ATTEMPTS`. Use
+   `ngettext()` or `hx_count` for quantities.
+3. Extract the template, update the PO files and add translations. Use the
+   source references to find the context of each message.
+4. Check completeness, placeholders and syntax. The checker also uses GNU
+   `msgfmt` to validate formats when available.
 
 ```bash
 python3 -B scripts/i18n.py extract
@@ -79,18 +73,18 @@ python3 -B scripts/i18n.py check
 python3 -B -m unittest discover -s tests -p test_i18n.py
 ```
 
-Pour ajouter l’italien, créez son PO et renseignez ses traductions.
+For example, to add Italian, create its PO file and fill in its translations.
 
 ```bash
 python3 -B scripts/i18n.py add-language it --plural-forms 'nplurals=2; plural=(n != 1);'
 ```
 
-Les profils découvrent les nouveaux catalogues automatiquement. La CI
-exécute les contrôles du catalogue et les tests de repli. Sur NixOS,
-`nix build .#checks.x86_64-linux.localization` vérifie également le paquet.
+Profiles discover new catalogs automatically. CI checks the catalogs and runs
+the fallback tests. On NixOS, `nix build .#checks.x86_64-linux.localization`
+also checks the packaged catalogs.
 
-Dans une session Wayland de test, vous pouvez ouvrir le panneau GTK avec un
-backend simulé, sans toucher au réseau de la machine.
+In a test Wayland session, open the GTK panel with a simulated backend to
+inspect a translation without changing the host's network.
 
 ```bash
 LANGUAGE=de_DE LANG=de_DE.UTF-8 python3 -B tests/network_gui_smoke.py

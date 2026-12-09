@@ -16,6 +16,7 @@ import sys
 import tempfile
 import xml.etree.ElementTree as ET
 from source_layout import detect_profile
+from hyprixe_i18n import _
 from profile_checks import check_sources
 from run_tests import missing_test_dependencies, python_profile_groups
 from waybar_compat import has_lua_workspace_ipc, has_wlr_taskbar
@@ -200,18 +201,21 @@ def main():
     parser.add_argument('--diagnostics', action='store_true', help='Print read-only login journals, service timings, clients, layers and autostarts')
     parser.add_argument('--dolphin', action='store_true', help='Check only Dolphin source, deployed paint and Qt/Kvantum runtime')
     parser.add_argument('--waybar', action='store_true', help='Check only Waybar source and installed layout/runtime')
-    parser.add_argument('--profile', choices=('debian', 'nixos'), help='Platform integration; detected automatically on Debian 13/NixOS')
+    parser.add_argument('--profile', choices=('debian', 'fedora', 'nixos'),
+                        help=_('Select a distribution profile or use automatic detection.'))
     args = parser.parse_args()
     selected = args.profile or detect_profile()
     if selected == 'nixos' and (args.dependencies or args.session or args.sddm or args.waybar
                                 or args.dolphin or args.diagnostics):
-        parser.error('Installed-layout checks in verify.sh target Debian; see profiles/nixos/README.md for NixOS session diagnostics')
+        parser.error(_('See profiles/nixos/README.md for installed-session checks on NixOS.'))
     if not (args.waybar or args.dolphin):
         missing = missing_test_dependencies()
         if missing:
             report(False, 'Missing Core test dependencies: ' + ', '.join(missing))
             if selected == 'nixos':
                 print('Run: nix develop -c ./verify.sh --profile nixos')
+            elif selected == 'fedora':
+                print(_('On Fedora, install bash, jq, util-linux and python3-pillow for the Python running verify.sh.'))
             else:
                 print('On Debian 13, install bash, jq, util-linux and python3-pil for the Python running verify.sh.')
             print(f'RESULT: {failed} failed check(s)')
@@ -222,14 +226,14 @@ def main():
     elif not selected:
         print('No platform detected; checking Core and all Python profile regressions')
         if args.dependencies or args.session or args.sddm or args.waybar or args.dolphin:
-            parser.error('Installed-layout checks require Debian 13; use source checks here')
+            parser.error(_('Run installed-layout checks on Debian 13 or Fedora 45.'))
     print('COMMON TESTS: shared configuration and desktop behaviour')
     if args.waybar:
         if args.dolphin or args.sddm or args.diagnostics:
             parser.error('--waybar cannot check another component')
         check_waybar_source(report, ROOT)
         check_taskbar(ROOT)
-        check_waybar_installed(report)
+        check_waybar_installed(report, selected or 'debian')
         if args.session:
             check_session(report)
         print(f'RESULT: {failed} failed check(s)')
@@ -239,7 +243,7 @@ def main():
             parser.error('--dolphin is a component-only check; run session/SDDM/diagnostic checks separately')
         check_dolphin_source(report, ROOT)
         check_dolphin_installed(report)
-        check_dolphin_runtime(report)
+        check_dolphin_runtime(report, selected or 'debian')
         if args.session:
             check_session(report)
             check_dolphin_session(report)
@@ -271,7 +275,8 @@ def main():
         print('SKIPPED: Lua compiler and load test unavailable')
     check_native_config(report, ROOT)
     python_helpers = {source_path(ROOT, '.local/bin/' + name) for name in
-                      ('hyprixe-session', 'hyprixe-brightness-popup', 'hyprixe-network', 'hyprixe-bluetooth')}
+                      ('hyprixe-session', 'hyprixe-brightness-popup', 'hyprixe-network',
+                       'hyprixe-bluetooth', 'hyprixe-audio')}
     for p in files:
         if p.suffix == '.py' or p in python_helpers:
             try: ast.parse(p.read_text(), str(p))
@@ -316,7 +321,11 @@ def main():
     check_dolphin_source(report, ROOT)
     check_taskbar(ROOT)
     check_waybar_source(report, ROOT)
-    check_sddm(ROOT, installed=args.sddm or args.dependencies)
+    if selected == 'fedora' and args.sddm:
+        run([sys.executable, str(ROOT / 'profiles/fedora/install/fedora_sddm.py'), 'check'],
+            _('Fedora SDDM theme, Qt 6 translations and UWSM session'))
+    else:
+        check_sddm(ROOT, installed=selected != 'fedora' and (args.sddm or args.dependencies))
     ordering = check_source_order(source_path(ROOT, '.config/systemd/user'))
     report(not ordering, 'UWSM service ordering: wallpaper before Waybar/notifications' +
            (': ' + '; '.join(ordering) if ordering else ''))
@@ -375,14 +384,18 @@ def main():
         report(css.is_file() and not css.is_symlink(), 'Waybar style.css is a regular file on disk')
     if args.dependencies:
         check_theme_installed(report)
-        run(['python3', str(source_path(ROOT, 'scripts/check-deps.py'))], 'Installed runtime dependencies')
+        if selected == 'fedora':
+            run([sys.executable, str(ROOT / 'profiles/fedora/install/fedora_verify.py'), '--runtime', '--installed'],
+                _('Fedora RPM runtime, SELinux, UWSM and deployed translations'))
+        else:
+            run(['python3', str(source_path(ROOT, 'scripts/check-deps.py'))], 'Installed runtime dependencies')
         check_terminal_installed(report)
         check_rofi_installed(report)
-        check_shell_installed(report)
-        check_wlogout_installed(report, ROOT)
-        check_waybar_installed(report)
+        check_shell_installed(report, selected or 'debian')
+        check_wlogout_installed(report, ROOT, selected or 'debian')
+        check_waybar_installed(report, selected or 'debian')
         check_dolphin_installed(report)
-        check_dolphin_runtime(report)
+        check_dolphin_runtime(report, selected or 'debian')
     elif selected != 'nixos':
         print('SKIPPED: installed graphical dependencies (use --dependencies on target)')
         print('SKIPPED: Wallust installed/current wallpaper/generated palette checks (use --dependencies on target)')
@@ -390,8 +403,8 @@ def main():
         print('LIVE SESSION TESTS: installed compositor and UWSM state')
         if not args.dependencies:
             check_terminal_installed(report)
-            check_shell_installed(report)
-            check_wlogout_installed(report, ROOT)
+            check_shell_installed(report, selected or 'debian')
+            check_wlogout_installed(report, ROOT, selected or 'debian')
         check_session(report)
         check_dolphin_session(report)
         check_session_keybinds(report, ROOT)

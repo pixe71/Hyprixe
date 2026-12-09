@@ -10,15 +10,37 @@ import shutil
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
+from hyprixe_i18n import _
 
 ACTIONS = ('lock', 'logout', 'shutdown', 'reboot')
 
 
-def runtime_errors():
+def fedora_svg_available():
+    # Fedora GdkPixbuf can decode SVG through Glycin without a legacy loader file.
+    try:
+        import gi
+
+        gi.require_version('GdkPixbuf', '2.0')
+        from gi.repository import GdkPixbuf, GLib
+    except (ImportError, ValueError):
+        return False
+    icon = source_path(REPOSITORY_ROOT, '.config/wlogout/icons/lock.svg')
+    try:
+        GdkPixbuf.Pixbuf.new_from_file_at_scale(str(icon), 24, 24, True)
+    except GLib.Error:
+        return False
+    return True
+
+
+def runtime_errors(platform='debian'):
     errors = []
     if not shutil.which('wlogout'):
-        errors.append('Wlogout missing; install the Debian wlogout package')
-    if not list(Path('/usr/lib').glob('*/gdk-pixbuf-2.0/*/loaders/libpixbufloader[_-]svg.so')):
+        errors.append(_('Missing required dependency: {command}').format(command='wlogout')
+                      if platform == 'fedora' else 'Wlogout missing; install the Debian wlogout package')
+    if platform == 'fedora':
+        if not fedora_svg_available():
+            errors.append(_('GdkPixbuf could not load Wlogout SVG icons.'))
+    elif not list(Path('/usr/lib').glob('*/gdk-pixbuf-2.0/*/loaders/libpixbufloader[_-]svg.so')):
         errors.append('Wlogout SVG icon loader missing; install librsvg2-common')
     return errors
 
@@ -107,7 +129,7 @@ def check_source(report, root):
     print('SKIPPED: Wlogout physical input, hover, toggle and Hyprland blur need interactive testing')
 
 
-def check_installed(report, root):
+def check_installed(report, root, platform='debian'):
     config = Path(os.environ.get('XDG_CONFIG_HOME', Path.home() / '.config'))
     try:
         cache = Path(os.environ.get('XDG_CACHE_HOME', Path.home() / '.cache')) / 'hyprixe/theme/current'
@@ -129,7 +151,7 @@ def check_installed(report, root):
                    if not shutil.which(name)]
         if missing:
             raise ValueError('Wlogout/action commands missing: ' + ', '.join(missing))
-        errors = runtime_errors()
+        errors = runtime_errors(platform)
         if errors:
             raise ValueError('; '.join(errors))
     except (OSError, ValueError, ET.ParseError) as exc:

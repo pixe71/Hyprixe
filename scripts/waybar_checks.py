@@ -8,6 +8,7 @@ from pathlib import Path
 import shutil
 import subprocess
 from waybar_compat import has_click_drawer, has_lua_workspace_ipc, has_safe_backlight, has_wlr_taskbar
+from hyprixe_i18n import _
 
 LEFT = ['group/traygroup', 'hyprland/workspaces', 'wlr/taskbar']
 CENTER = ['custom/temperature', 'memory', 'cpu', 'custom/distro', 'clock#time', 'clock#date', 'idle_inhibitor']
@@ -69,7 +70,7 @@ def check_source(report, repo):
         report(True, 'Waybar layout: native tray drawer, four workspaces, centered Debian, adaptive sensor and automatic backlight/battery')
 
 
-def check_installed(report):
+def check_installed(report, platform='debian'):
     home = Path.home()
     root = Path(os.environ.get('XDG_CONFIG_HOME', home / '.config')) / 'hypr/waybar'
     try:
@@ -88,9 +89,11 @@ def check_installed(report):
            'Installed Waybar supports Lua workspace IPC, taskbar and native click drawer')
     report(has_safe_backlight(binary), 'Installed Waybar supports the backlight scroll floor and silent hardware omission')
     try:
-        font = subprocess.run(['fc-match', '-f', '%{family}', 'Hyprixe Debian:charset=f306'],
+        family, glyph = ('Symbols Nerd Font Mono', 'f30a') if platform == 'fedora' else ('Hyprixe Debian', 'f306')
+        font = subprocess.run(['fc-match', '-f', '%{family}', f'{family}:charset={glyph}'],
                               capture_output=True, text=True, timeout=10)
-        report(font.returncode == 0 and font.stdout == 'Hyprixe Debian', 'Debian logo glyph resolves with its isolated font family')
+        report(font.returncode == 0 and family in font.stdout.split(','),
+               _('Distribution logo glyph resolves with its intended font family'))
     except (OSError, subprocess.TimeoutExpired) as exc:
-        report(False, 'Debian logo font: ' + str(exc))
+        report(False, _('Distribution logo font: {error}').format(error=exc))
     print('SKIPPED: tray clicks, idle inhibition, real sensors/backlight/battery and visual balance require a live desktop test')

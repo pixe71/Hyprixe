@@ -119,8 +119,8 @@
   "pulseaudio": {
     "format": " {volume}%",
     "format-muted": " Muted",
-    "on-click": "pavucontrol",
-    "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
+    "on-click": "\"$HOME/.local/bin/hyprixe-audio\"",
+    "on-click-right": "\"$HOME/.local/bin/hyprixe-audio\" --media-action mute"
   },
   "custom/power": {
     "format": "",

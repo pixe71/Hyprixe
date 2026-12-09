@@ -35,6 +35,8 @@ PROJECTION_COMMAND = '.local/bin/hyprixe-display'
 NETWORK_COMMAND = '.local/bin/hyprixe-network'
 NETWORK_RESOURCES = ('backend.py', 'model.py', 'ui.py', 'ip_config.py', 'ip_editor.py', 'ip_transaction.py')
 BLUETOOTH_COMMAND = '.local/bin/hyprixe-bluetooth'
+AUDIO_COMMAND = '.local/bin/hyprixe-audio'
+AUDIO_RESOURCES = ('audio_model.py', 'audio_backend.py', 'audio_streams.py', 'audio_ui.py')
 PANEL_RESOURCES = ('bluetooth/bt_agent.py', 'bluetooth/bt_backend.py', 'bluetooth/bt_model.py',
                    'bluetooth/bt_ui.py', 'panels/hyprixe_gtk.py', 'panels/hyprixe_panel.py')
 LOCALE_COMMAND = '.local/bin/hyprixe-i18n'
@@ -181,8 +183,9 @@ class CoreProfileTests(unittest.TestCase):
             shutil.copyfile(ROOT / 'flake.nix', root / 'flake.nix')
             shutil.copyfile(ROOT / 'flake.lock', root / 'flake.lock')
             (root / 'tests').mkdir()
-            for module in profile_metadata('debian')['tests']:
-                (root / 'tests' / (module + '.py')).write_text('# metadata fixture\n')
+            for profile in ('debian', 'fedora'):
+                for module in profile_metadata(profile)['tests']:
+                    (root / 'tests' / (module + '.py')).write_text('# metadata fixture\n')
             path = root / 'profiles/nixos/profile.json'
             data = json.loads(path.read_text())
             path.write_text(json.dumps({**data, 'status': 'unknown'}))
@@ -226,10 +229,12 @@ class CoreProfileTests(unittest.TestCase):
         profiles = registry(ROOT)
         common = {t.id() for t in select(tests, profiles, 'common')}
         debian = {t.id() for t in select(tests, profiles, 'debian')}
+        fedora = {t.id() for t in select(tests, profiles, 'fedora')}
         self.assertFalse(common & debian)
-        self.assertEqual(common | debian, {t.id() for t in tests})
+        self.assertFalse(fedora & (common | debian))
+        self.assertEqual(common | debian | fedora, {t.id() for t in tests})
         self.assertFalse(list(select(tests, profiles, 'nixos')))
-        self.assertEqual(python_profile_groups(profiles), ['debian'])
+        self.assertEqual(python_profile_groups(profiles), ['debian', 'fedora'])
         self.assertEqual(python_profile_groups(profiles, 'debian'), ['debian'])
         self.assertEqual(python_profile_groups(profiles, 'nixos'), [])
         # A failure in any required group is propagated by the runner/verifier.
@@ -280,6 +285,8 @@ class DebianEquivalenceTests(unittest.TestCase):
             if scope in ('full', 'runtime', 'waybar') else set()
         bluetooth = {BLUETOOTH_COMMAND, *(data_prefix + 'hyprixe/' + name for name in PANEL_RESOURCES)} \
             if scope in ('full', 'runtime', 'waybar') else set()
+        audio = {AUDIO_COMMAND, *(data_prefix + 'hyprixe/audio/' + name for name in AUDIO_RESOURCES)} \
+            if scope in ('full', 'runtime', 'waybar') else set()
         projection = {PROJECTION_COMMAND, *(config_prefix + name for name in PROJECTION_CONFIGS)} \
             if scope in ('full', 'runtime') else set()
         localization = ({LOCALE_COMMAND, config_prefix + WAYBAR_SERVICE,
@@ -290,7 +297,8 @@ class DebianEquivalenceTests(unittest.TestCase):
             localization.add(config_prefix + LOCALE_SCRIPT)
         for name in set(actual) - set(expected):
             self.assertTrue(name in localization or name in projection or name in popup or name in network or
-                            name in bluetooth or name in wallpapers or name.startswith(data_prefix + 'hyprixe/theme/') or
+                            name in bluetooth or name in audio or name in wallpapers or
+                            name.startswith(data_prefix + 'hyprixe/theme/') or
                             name in ('.local/bin/hyprixe-theme', '.local/bin/hyprixe-login-theme-sync',
                                      config_prefix + 'swaync/style.css', config_prefix + 'hypr/waybar/colors.css'),
                             'Unexpected runtime destination: ' + name)
@@ -324,6 +332,9 @@ class DebianEquivalenceTests(unittest.TestCase):
                     network.append((home / BLUETOOTH_COMMAND, BLUETOOTH_COMMAND, 0o755))
                     network.extend((roots['data'] / 'hyprixe' / name, '.local/share/hyprixe/' + name, 0o644)
                                    for name in PANEL_RESOURCES)
+                    network.append((home / AUDIO_COMMAND, AUDIO_COMMAND, 0o755))
+                    network.extend((roots['data'] / 'hyprixe/audio' / name, '.local/share/hyprixe/audio/' + name, 0o644)
+                                   for name in AUDIO_RESOURCES)
                     for target, source, mode in network:
                         if scope in ('full', 'runtime', 'waybar'):
                             self.assertEqual(payload.get(target), (source_path(ROOT, source).read_bytes(), mode), target)
@@ -363,6 +374,18 @@ class DebianEquivalenceTests(unittest.TestCase):
                             bluetooth_binding = b'bind("SUPER + B", d.exec_cmd("hyprixe-bluetooth"), { description = "Bluetooth menu" })\n'
                             self.assertEqual(data.count(bluetooth_binding), 1)
                             data = data.replace(bluetooth_binding, b'')
+                            audio_binding = b'bind("SUPER + A", d.exec_cmd("hyprixe-audio"), { description = "Audio menu" })\n'
+                            self.assertEqual(data.count(audio_binding), 1)
+                            data = data.replace(audio_binding, b'')
+                            for action, old in (
+                                (b'raise', b'wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+'),
+                                (b'lower', b'wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-'),
+                                (b'mute', b'wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle'),
+                                (b'mic-mute', b'wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle'),
+                            ):
+                                command = b'"hyprixe-audio --media-action ' + action + b'"'
+                                self.assertEqual(data.count(command), 1)
+                                data = data.replace(command, b'"' + old + b'"')
                             self.assertEqual(data.count(bindings), 1)
                             self.assertIn(b'HYPRIXE_KEYBINDS_REVISION = 4', data)
                             data = data.replace(bindings, b'bind("SUPER + P", w.pseudo())')
@@ -388,6 +411,11 @@ class DebianEquivalenceTests(unittest.TestCase):
                             bar['network']['tooltip-format-disconnected'] = 'Réseau hors ligne'
                             bar['bluetooth']['tooltip-format-connected'] = 'Bluetooth: {num_connections} connecté(s)\n{device_enumerate}'
                             bar['pulseaudio']['format-muted'] = ' Muet'
+                            self.assertEqual(bar['pulseaudio']['on-click'], '"$HOME/.local/bin/hyprixe-audio"')
+                            self.assertEqual(bar['pulseaudio']['on-click-right'],
+                                             '"$HOME/.local/bin/hyprixe-audio" --media-action mute')
+                            bar['pulseaudio']['on-click'] = 'pavucontrol'
+                            bar['pulseaudio']['on-click-right'] = 'wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle'
                             bar['custom/traylauncher']['tooltip-format'] = 'Afficher / masquer le tray'
                             bar['battery']['tooltip-format'] = 'Batterie: {capacity}% · {time}'
                             bar['battery']['tooltip-format-charging'] = 'Charge: {capacity}% · {time}'
@@ -399,6 +427,10 @@ class DebianEquivalenceTests(unittest.TestCase):
                                             b'namespace = "^hyprixe-network$" }, blur = true, ignore_alpha = 0 })\n')
                             bluetooth_rule = (b'hl.layer_rule({ name = "frosted-bluetooth", match = { '
                                               b'namespace = "^hyprixe-bluetooth$" }, blur = true, ignore_alpha = 0 })\n')
+                            audio_rule = (b'hl.layer_rule({ name = "frosted-audio", match = { '
+                                          b'namespace = "^hyprixe-audio$" }, blur = true, ignore_alpha = 0 })\n')
+                            self.assertTrue(data.endswith(audio_rule), 'Expected the scoped audio blur rule')
+                            data = data.removesuffix(audio_rule)
                             self.assertTrue(data.endswith(bluetooth_rule), 'Expected the scoped Bluetooth blur rule')
                             data = data.removesuffix(bluetooth_rule)
                             self.assertTrue(data.endswith(network_rule), 'Expected the scoped network blur rule')

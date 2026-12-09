@@ -37,8 +37,8 @@ adapters, stopping discovery or closing the panel releases only that session.
 Closing the panel also unregisters the agent. The panel resynchronizes when
 BlueZ restarts or an adapter disappears.
 
-The panel runs as the user who owns the graphical session. On Debian, BlueZ
-is a profile dependency. On NixOS, the host controls service activation
+The panel runs as the user who owns the graphical session. The Debian and
+Fedora profiles include BlueZ. On NixOS, the host controls service activation
 through `hardware.bluetooth.enable`. If the service is unavailable, an adapter
 is blocked or permissions are insufficient, the panel shows the status
 reported by the system.
@@ -46,10 +46,7 @@ reported by the system.
 ## Audio
 
 The services advertised by a headset, headphones or a speaker identify
-profiles such as A2DP, HFP and HSP. The available profiles and the active
-profile depend on the audio device that PipeWire creates and WirePlumber
-manages. An integration could look up that device by its Bluetooth address,
-read the PipeWire parameters `EnumProfile` and `Profile`, then apply the index
-the user selects. `wpctl set-profile` already accepts a PipeWire device ID
-and a profile index. Select the active profile in the session's audio controls.
-[Managing profiles in WirePlumber](https://pipewire.pages.freedesktop.org/wireplumber/man/wpctl.html)
+profiles such as A2DP, HFP and HSP. Once the device is connected, open
+**Devices** in the [audio panel](Audio.md#bluetooth-audio) to see the profiles
+and codec variants offered by PipeWire and WirePlumber. Select a playback
+profile for listening or a headset profile to use a supported microphone.

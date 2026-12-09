@@ -23,11 +23,11 @@ msgstr "Un servidor DNS no es reconocido por NetworkManager."
 msgid "A display projection worker is still listening outside its service."
 msgstr "Un trabajador de proyección de pantalla sigue escuchando fuera de su servicio."
 
-#: profiles/debian/install/sddm_theme.py:408
+#: profiles/debian/install/sddm_theme.py:418
 msgid "A higher-priority SDDM setting prevents Hyprixe theme selection"
 msgstr "Una configuración de SDDM de mayor prioridad impide la selección de temas Hyprixe"
 
-#: profiles/debian/install/sddm_theme.py:410
+#: profiles/debian/install/sddm_theme.py:420
 msgid "A higher-priority SDDM setting prevents InputMethod from being disabled"
 msgstr "Una configuración de SDDM de mayor prioridad evita que InputMethod sea desactivado"
 
@@ -48,9 +48,13 @@ msgstr "CUENTA"
 msgid "Accent outside restrained chroma/lightness range: {role}"
 msgstr "Accento fuera del rango de croma/ligereza restringido: {role}"
 
-#: common/local/bin/hyprixe-display:363
+#: common/local/bin/hyprixe-display:363 common/local/share/hyprixe/audio/audio_ui.py:168 common/local/share/hyprixe/audio/audio_ui.py:435
 msgid "Active"
 msgstr "Activo"
+
+#: common/local/share/hyprixe/audio/audio_ui.py:337
+msgid "Active profile"
+msgstr "Perfil activo"
 
 #: profiles/debian/install/install.sh:137
 #, python-brace-format
@@ -61,7 +65,7 @@ msgstr "Se han añadido backports oficiales de Debian: {path}"
 msgid "Address"
 msgstr "Dirección"
 
-#: common/config/hypr/lua/keybinds.lua:103
+#: common/config/hypr/lua/keybinds.lua:104
 msgid "All windows (Rofi)"
 msgstr "Todas las ventanas (Rofi)"
 
@@ -73,6 +77,10 @@ msgstr "Permitir"
 msgid "Allow incoming pairing"
 msgstr "Permitir solicitudes de emparejamiento entrantes"
 
+#: common/local/share/hyprixe/audio/audio_ui.py:343
+msgid "Allow volume above 100% (up to 150%)"
+msgstr "Permitir más del 100 % de volumen (hasta el 150 %)"
+
 #: common/local/share/hyprixe/bluetooth/bt_ui.py:457
 #, python-brace-format
 msgid "Allow {device} to pair?"
@@ -83,11 +91,11 @@ msgstr "¿Permitir el emparejamiento de {device}?"
 msgid "Allow {device} to use {service}?"
 msgstr "¿Permitir que {device} use {service}?"
 
-#: profiles/debian/install/deploy.py:393
+#: profiles/debian/install/deploy.py:394
 msgid "Already up to date; no additional backup created."
 msgstr "Ya está actualizado, no se ha creado ninguna copia de seguridad adicional."
 
-#: profiles/debian/install/deploy.py:547
+#: profiles/debian/install/deploy.py:548
 msgid "Also deploy the system SDDM theme through sudo"
 msgstr "También despliegue el tema SDDM del sistema a través de sudo"
 
@@ -99,21 +107,57 @@ msgstr "Hay otra operación Bluetooth en curso."
 msgid "Another application is searching for devices…"
 msgstr "Otra aplicación está buscando dispositivos…"
 
+#: common/local/share/hyprixe/audio/audio_ui.py:148
+msgid "Application volume"
+msgstr "Volumen de la aplicación"
+
+#: common/local/share/hyprixe/audio/audio_ui.py:18
+msgid "Applications"
+msgstr "Aplicaciones"
+
 #: common/local/share/hyprixe/network/ip_editor.py:118
 msgid "Apply"
 msgstr "Aplicar"
+
+#: common/local/share/hyprixe/audio/audio_ui.py:400
+msgid "Applying audio changes…"
+msgstr "Aplicando los cambios de audio…"
+
+#: common/local/share/hyprixe/audio/audio_ui.py:290
+msgid "Apps using this microphone"
+msgstr "Aplicaciones que usan este micrófono"
 
 #: common/local/bin/hyprixe-display:506
 msgid "At least one independent display must stay enabled."
 msgstr "Al menos una pantalla independiente debe mantenerse activada."
 
-#: common/local/share/hyprixe/bluetooth/bt_model.py:39
+#: common/local/share/hyprixe/audio/audio_ui.py:230
+msgid "Audio"
+msgstr "Audio"
+
+#: common/local/share/hyprixe/audio/audio_ui.py:304 common/local/share/hyprixe/bluetooth/bt_model.py:39
 msgid "Audio device"
 msgstr "Dispositivo de audio"
+
+#: common/local/share/hyprixe/audio/audio_ui.py:334
+msgid "Audio hardware"
+msgstr "Hardware de audio"
+
+#: common/config/hypr/lua/keybinds.lua:43
+msgid "Audio menu"
+msgstr "Menú de audio"
+
+#: common/local/share/hyprixe/audio/audio_ui.py:338
+msgid "Audio profile"
+msgstr "Perfil de audio"
 
 #: common/local/share/hyprixe/bluetooth/bt_model.py:16 common/local/share/hyprixe/bluetooth/bt_model.py:17 common/local/share/hyprixe/bluetooth/bt_model.py:18
 msgid "Audio remote control (AVRCP)"
 msgstr "Control remoto de audio (AVRCP)"
+
+#: common/local/share/hyprixe/audio/audio_ui.py:397
+msgid "Audio service unavailable. Waiting to reconnect…"
+msgstr "El servicio de audio no está disponible. Esperando la reconexión…"
 
 #: common/local/share/hyprixe/bluetooth/bt_model.py:15
 msgid "Audio sink (A2DP)"
@@ -154,22 +198,26 @@ msgstr "Volver"
 msgid "Backlight device unavailable."
 msgstr "Disponible el dispositivo de retroiluminación."
 
-#: profiles/debian/install/deploy.py:555
+#: profiles/debian/install/deploy.py:556
 msgid "Backup ID (default: most recent unrestored transaction)"
 msgstr "Identificación de copia de seguridad (por defecto: transacción no restaurada más reciente)"
 
-#: profiles/debian/install/deploy.py:246
+#: profiles/debian/install/deploy.py:247
 msgid "Backup belongs to a different HOME"
 msgstr "El respaldo pertenece a otro hogar ."
 
-#: profiles/debian/install/deploy.py:275
+#: profiles/debian/install/deploy.py:276
 #, python-brace-format
 msgid "Backup is missing or corrupt: {saved}"
 msgstr "Falta o está corrompido: {saved}"
 
-#: profiles/debian/install/deploy.py:456
+#: profiles/debian/install/deploy.py:457
 msgid "Backup:"
 msgstr "El respaldo:"
+
+#: common/local/share/hyprixe/audio/audio_ui.py:320 common/local/share/hyprixe/audio/audio_ui.py:324
+msgid "Balance"
+msgstr "Balance"
 
 #: common/local/share/hyprixe/bluetooth/bt_ui.py:396
 msgid "Battery"
@@ -260,15 +308,19 @@ msgstr "Brillo"
 msgid "Brightness: {percent}%"
 msgstr "Brillo: {percent}%"
 
-#: profiles/debian/install/build-runtime.sh:58
+#: profiles/fedora/install/install.sh:67
+msgid "Build the pinned runtime components that fail the capability checks."
+msgstr "Compilar las versiones fijadas de los componentes que no superen las comprobaciones de compatibilidad."
+
+#: common/tools/build-desktop-runtime.sh:43
 msgid "Building Rofi 2.0.0 with native Wayland and Hyprixe launcher and display confirmation support."
 msgstr "Construir Rofi 2.0.0 con lanzador nativo Wayland y Hyprixe y soporte de confirmación de visualización."
 
-#: profiles/debian/install/build-runtime.sh:32
+#: common/tools/build-desktop-runtime.sh:17
 msgid "Building Wallust 3.5.1 (SHA-256 checked release, locked Cargo dependencies)."
 msgstr "Construcción de Wallust 3.5.1 (SHA-256 liberación verificada, dependencias de carga bloqueadas)."
 
-#: profiles/debian/install/build-runtime.sh:38
+#: common/tools/build-desktop-runtime.sh:23
 msgid "Building awww v0.12.1 (pinned upstream commit)."
 msgstr "Construir aww v0.12.1 (compromiso en aguas arriba)."
 
@@ -350,7 +402,7 @@ msgstr "No puedo detener el trabajador de proyección de pantalla anterior."
 msgid "Changing Bluetooth power…"
 msgstr "Cambiando el estado de Bluetooth…"
 
-#: profiles/debian/install/interactive_shell.py:102
+#: profiles/debian/install/interactive_shell.py:109
 #, python-brace-format
 msgid "Changing login shell for {user_pw_name}: {user_pw_shell} -> {target}"
 msgstr "Cambiar el shell de inicio de sesión para {user_pw_name}: {user_pw_shell} -> {target}"
@@ -420,7 +472,7 @@ msgstr "Administrador de clipboard: no se ha instalado el comando {command}."
 msgid "Clipboard manager: rofi exited unexpectedly ({status})."
 msgstr "Gerente de clipboard: rofi salió inesperadamente ({status})."
 
-#: common/local/share/hyprixe/bluetooth/bt_ui.py:162
+#: common/local/share/hyprixe/audio/audio_ui.py:231 common/local/share/hyprixe/bluetooth/bt_ui.py:162
 msgid "Close"
 msgstr "Cerrar"
 
@@ -428,7 +480,7 @@ msgstr "Cerrar"
 msgid "Close (Esc)"
 msgstr "Cerrar (Esc)"
 
-#: profiles/debian/install/dolphin_config.py:63
+#: profiles/debian/install/dolphin_config.py:64
 msgid "Close all Dolphin windows/processes before updating its theme or restoring its interface; otherwise Dolphin may overwrite preferences on exit."
 msgstr "Cierra todas las ventanas/procesos de Dolphin antes de actualizar su tema o restaurar su interfaz; de lo contrario, Dolphin puede sobrescribir las preferencias en la salida."
 
@@ -440,11 +492,11 @@ msgstr "Cerrar ventana"
 msgid "Comma-separated addresses"
 msgstr "Direcciones separadas por comas"
 
-#: profiles/debian/install/deploy.py:561
+#: profiles/debian/install/deploy.py:562
 msgid "Component-only installation cannot deploy another component or SDDM"
 msgstr "La instalación de solo componentes no puede desplegar otro componente o SDDM"
 
-#: profiles/debian/install/deploy.py:563
+#: profiles/debian/install/deploy.py:564
 msgid "Component-only installation must not change the login shell"
 msgstr "La instalación solo de componentes no debe cambiar la cáscara de inicio de sesión"
 
@@ -500,6 +552,10 @@ msgstr "Conectando con BlueZ…"
 msgid "Connecting to NetworkManager…"
 msgstr "Conectando con NetworkManager…"
 
+#: common/local/share/hyprixe/audio/audio_ui.py:396
+msgid "Connecting to the audio service…"
+msgstr "Conectando con el servicio de audio…"
+
 #: common/local/share/hyprixe/bluetooth/bt_ui.py:27 common/local/share/hyprixe/network/ui.py:379 common/local/share/hyprixe/network/ui.py:591 common/local/share/hyprixe/network/ui.py:632
 msgid "Connecting…"
 msgstr "Conectando…"
@@ -512,7 +568,7 @@ msgstr "Error de conexión"
 msgid "Connection timed out. Check the network or password."
 msgstr "Verifique la red o la contraseña."
 
-#: common/config/hypr/lua/keybinds.lua:106
+#: common/config/hypr/lua/keybinds.lua:107
 msgid "Copy screenshot of selected area"
 msgstr "Copiar una captura del área seleccionada"
 
@@ -565,17 +621,33 @@ msgstr "No pude guardar el perfil, vuelve a cargarlo antes de volver a intentarl
 msgid "Could not start the connection. Try again."
 msgstr "No pude iniciar la conexión."
 
-#: profiles/debian/install/deploy.py:316
+#: profiles/debian/install/deploy.py:317
 msgid "Current Dolphin files/metadata preserved in:"
 msgstr "Archivos/metadatos actuales de Dolphin conservados en:"
+
+#: common/local/share/hyprixe/audio/audio_ui.py:175
+msgid "Current device unavailable"
+msgstr "El dispositivo actual no está disponible"
 
 #: common/local/share/hyprixe/network/ip_editor.py:41
 msgid "DNS servers"
 msgstr "Servidores DNS"
 
-#: profiles/debian/install/interactive_shell.py:101
+#: profiles/debian/install/interactive_shell.py:108
 msgid "Debian chsh is unavailable; login shell unchanged"
 msgstr "Debian chsh no está disponible; el shell de inicio de sesión no ha cambiado"
+
+#: common/local/share/hyprixe/audio/audio_ui.py:481
+msgid "Default"
+msgstr "Predeterminado"
+
+#: common/local/share/hyprixe/audio/audio_ui.py:269
+msgid "Default microphone"
+msgstr "Micrófono predeterminado"
+
+#: common/local/share/hyprixe/audio/audio_ui.py:269
+msgid "Default output"
+msgstr "Salida predeterminada"
 
 #: common/local/share/hyprixe/network/ui.py:225
 msgid "Details"
@@ -592,6 +664,18 @@ msgstr "Identificación del dispositivo"
 #: common/local/share/hyprixe/bluetooth/bt_model.py:30
 msgid "Device information"
 msgstr "Información del dispositivo"
+
+#: common/local/share/hyprixe/audio/audio_ui.py:316
+msgid "Device port"
+msgstr "Puerto del dispositivo"
+
+#: common/local/share/hyprixe/audio/audio_ui.py:312
+msgid "Device volume"
+msgstr "Volumen del dispositivo"
+
+#: common/local/share/hyprixe/audio/audio_ui.py:18
+msgid "Devices"
+msgstr "Dispositivos"
 
 #: common/local/share/hyprixe/network/ip_editor.py:23
 msgid "Disabled"
@@ -617,9 +701,22 @@ msgstr "Proyección de pantalla"
 msgid "Displays changed. Hyprland display rules were restored."
 msgstr "Las pantallas cambiaron, las reglas de exhibición de Hyprland fueron restauradas."
 
+#: scripts/waybar_checks.py:98
+#, python-brace-format
+msgid "Distribution logo font: {error}"
+msgstr "Fuente del logotipo de la distribución: {error}"
+
+#: scripts/waybar_checks.py:96
+msgid "Distribution logo glyph resolves with its intended font family"
+msgstr "El glifo del logotipo de la distribución usa la familia tipográfica prevista"
+
 #: profiles/debian/install/install.sh:111
 msgid "Dolphin Kvantum paint installed. Interface, other Qt themes and desktop/session configuration were preserved."
 msgstr "Se ha instalado la pintura Dolphin Kvantum. se han conservado la interfaz, otros temas Qt y la configuración de escritorio/sesión."
+
+#: scripts/dolphin_checks.py:89
+msgid "Dolphin must link to Qt 6 Widgets."
+msgstr "Dolphin debe estar enlazado con Qt 6 Widgets."
 
 #: profiles/debian/install/install.sh:109
 msgid "Dolphin-only preview complete; no configuration changed."
@@ -629,7 +726,7 @@ msgstr "Previsión de solo delfines completa; no se ha cambiado la configuració
 msgid "Duplicate"
 msgstr "Duplicar"
 
-#: profiles/debian/install/deploy.py:624 profiles/debian/install/sddm_theme.py:623
+#: profiles/debian/install/deploy.py:625 profiles/debian/install/sddm_theme.py:634 profiles/fedora/install/fedora_deploy.py:188 profiles/fedora/install/fedora_sddm.py:98 profiles/fedora/install/fedora_verify.py:127 profiles/fedora/install/fedora_verify.py:135
 msgid "ERROR:"
 msgstr "El error:"
 
@@ -685,7 +782,7 @@ msgstr "ERROR: se requiere una configuración de fuente (fc-cache)."
 msgid "ERROR: interface restoration requires --dolphin-only --restore-dolphin-interface."
 msgstr "ERROR: la restauración de la interfaz requiere... sólo delfines... restablecer la interfaz delfines."
 
-#: profiles/debian/install/install.sh:158 profiles/debian/install/install.sh:47 profiles/debian/install/install.sh:57 profiles/debian/install/install.sh:84 profiles/debian/install/uninstall.sh:7
+#: profiles/debian/install/install.sh:158 profiles/debian/install/install.sh:47 profiles/debian/install/install.sh:57 profiles/debian/install/install.sh:84 profiles/debian/install/uninstall.sh:7 profiles/fedora/install/install.sh:40
 msgid "ERROR: python3 is required."
 msgstr "Se requiere python3."
 
@@ -696,6 +793,10 @@ msgstr "ERROR: debe existir un directorio de puesta en escena"
 #: profiles/debian/install/install.sh:125
 msgid "ERROR: sudo is required for SDDM system files (and APT); see INSTALL.md."
 msgstr "ERROR: se requiere sudo para archivos de sistema SDDM (y APT); ver INSTALL.md."
+
+#: profiles/fedora/install/install.sh:79
+msgid "ERROR: sudo is required to install RPM packages."
+msgstr "ERROR: se requiere sudo para instalar paquetes RPM."
 
 #: profiles/debian/install/install.sh:91
 msgid "ERROR: sudo is required to install missing Dolphin dependencies."
@@ -745,7 +846,11 @@ msgstr "Empresarial (802.1X)"
 msgid "Ethernet connected"
 msgstr "Conectado con Ethernet"
 
-#: profiles/debian/install/sddm_theme.py:340
+#: profiles/fedora/install/fedora_sddm.py:31
+msgid "Existing SDDM settings override the Hyprixe theme. Review the administrator configuration first."
+msgstr "La configuración actual de SDDM prevalece sobre el tema de Hyprixe. Revise primero la configuración de administración."
+
+#: profiles/debian/install/sddm_theme.py:349
 msgid "Existing hyprixe-theme account is not the dedicated non-login receiver"
 msgstr "La cuenta con tema hiprise existente no es el receptor dedicado sin inicio de sesión"
 
@@ -753,6 +858,11 @@ msgstr "La cuenta con tema hiprise existente no es el receptor dedicado sin inic
 #, python-brace-format
 msgid "Existing mode ({method})"
 msgstr "Modo actual ({method})"
+
+#: profiles/fedora/install/fedora_deploy.py:118
+#, python-brace-format
+msgid "Existing unmanaged files need to be moved before installation:\n{paths}"
+msgstr "Mueva los archivos existentes no gestionados antes de instalar:\n{paths}"
 
 #: profiles/debian/install/deploy.py:105
 #, python-brace-format
@@ -771,7 +881,12 @@ msgstr "Extender"
 msgid "Extend needs at least two connected displays."
 msgstr "La extensión necesita al menos dos pantallas conectadas."
 
-#: profiles/debian/install/sddm_theme.py:587
+#: profiles/fedora/install/install.sh:64
+#, python-brace-format
+msgid "External dependency source: {repository}"
+msgstr "Origen externo de las dependencias: {repository}"
+
+#: profiles/debian/install/sddm_theme.py:598
 msgid "FAIL:"
 msgstr "El fracaso:"
 
@@ -779,11 +894,36 @@ msgstr "El fracaso:"
 msgid "Failed ($ATTEMPTS)"
 msgstr "Error ($ATTEMPTS)"
 
-#: profiles/debian/install/deploy.py:294
+#: profiles/fedora/install/fedora_deploy.py:31
+msgid "Fedora 45 x86_64 with DNF is required."
+msgstr "Se requiere Fedora 45 x86_64 con DNF."
+
+#: profiles/fedora/install/fedora_verify.py:90
+msgid "Fedora Python or GTK runtime dependencies are missing."
+msgstr "Faltan dependencias de Python o GTK para Fedora."
+
+#: profiles/fedora/install/install.sh:62
+#, python-brace-format
+msgid "Fedora RPM plan: {packages}"
+msgstr "Paquetes RPM previstos para Fedora: {packages}"
+
+#: scripts/verify.py:389
+msgid "Fedora RPM runtime, SELinux, UWSM and deployed translations"
+msgstr "Dependencias RPM, SELinux, UWSM y traducciones instaladas en Fedora"
+
+#: scripts/verify.py:326
+msgid "Fedora SDDM theme, Qt 6 translations and UWSM session"
+msgstr "Tema de SDDM, traducciones de Qt 6 y sesión de UWSM en Fedora"
+
+#: profiles/fedora/install/install.sh:122
+msgid "Fedora profile deployed. Log in to the Hyprland (uwsm-managed) session."
+msgstr "Perfil de Fedora instalado. Inicie la sesión Hyprland (uwsm-managed)."
+
+#: profiles/debian/install/deploy.py:295
 msgid "Files changed since installation; save your edits first. Nothing restored:\n"
 msgstr "Hay archivos que cambiaron desde la instalación. Guarde sus cambios. No se restauró ningún archivo:\n"
 
-#: profiles/debian/install/deploy.py:287
+#: profiles/debian/install/deploy.py:288
 msgid "Filesystem no longer supports the saved Dolphin view metadata"
 msgstr "El sistema de archivos ya no admite los metadatos guardados de vista delfin"
 
@@ -811,6 +951,10 @@ msgstr "Mando de juego"
 msgid "Gateway"
 msgstr "Puerta de enlace"
 
+#: scripts/wlogout_checks.py:42
+msgid "GdkPixbuf could not load Wlogout SVG icons."
+msgstr "GdkPixbuf no pudo cargar los iconos SVG de Wlogout."
+
 #: common/local/share/hyprixe/bluetooth/bt_model.py:28
 msgid "Generic access"
 msgstr "Acceso genérico"
@@ -830,6 +974,10 @@ msgstr "Audio manos libres (HFP)"
 #: common/local/share/hyprixe/bluetooth/bt_model.py:24
 msgid "Hands-free gateway (HFP)"
 msgstr "Pasarela manos libres (HFP)"
+
+#: common/local/share/hyprixe/audio/audio_ui.py:335
+msgid "Hardware device"
+msgstr "Dispositivo físico"
 
 #: common/local/share/hyprixe/bluetooth/bt_model.py:37
 msgid "Headphones"
@@ -855,6 +1003,10 @@ msgstr "Red oculta"
 msgid "Hide password"
 msgstr "Ocultar contraseña"
 
+#: common/local/share/hyprixe/audio/audio_ui.py:340
+msgid "High-quality Bluetooth playback and the headset microphone may require different profiles."
+msgstr "La reproducción Bluetooth de alta calidad y el micrófono de los auriculares pueden requerir perfiles distintos."
+
 #: common/local/bin/hyprixe-display:582
 msgid "Host display rules restored. Waiting for a connected display."
 msgstr "Se restauraron las reglas de pantalla del equipo. Esperando una pantalla conectada."
@@ -862,6 +1014,10 @@ msgstr "Se restauraron las reglas de pantalla del equipo. Esperando una pantalla
 #: common/local/share/hyprixe/bluetooth/bt_model.py:25 common/local/share/hyprixe/bluetooth/bt_model.py:32
 msgid "Human interface device"
 msgstr "Dispositivo de interfaz humana"
+
+#: common/local/share/hyprixe/audio/audio_ui.py:207
+msgid "Hyprixe Audio"
+msgstr "Hyprixe Audio"
 
 #: common/local/share/hyprixe/bluetooth/bt_ui.py:141
 msgid "Hyprixe Bluetooth"
@@ -879,6 +1035,10 @@ msgstr "Colores dinámicos de Hyprixe Frosted Glass"
 msgid "Hyprixe requires a dark background"
 msgstr "Hyprixe requiere un fondo oscuro"
 
+#: profiles/fedora/install/fedora_verify.py:69
+msgid "Hyprland 0.55.2 or newer with the Lua API is required."
+msgstr "Se requiere Hyprland 0.55.2 o posterior con la API de Lua."
+
 #: common/theme/engine.py:697
 msgid "Hyprland configerrors query failed: "
 msgstr "Hyprland configerrors consulta falló: "
@@ -895,6 +1055,10 @@ msgstr "Hyprland no aplicó el estado de visualización solicitado."
 msgid "Hyprland output is not a colour-only fragment"
 msgstr "La producción de Hyprland no es un fragmento solo de color"
 
+#: profiles/fedora/install/fedora_verify.py:72
+msgid "Hyprland rejected the shared Lua configuration."
+msgstr "Hyprland rechazó la configuración compartida de Lua."
+
 #: common/theme/engine.py:694
 #, python-brace-format
 msgid "Hyprland reload failed: {error}"
@@ -904,7 +1068,7 @@ msgstr "Fallo de recarga de Hyprland: {error}"
 msgid "Hyprland returned an invalid display list."
 msgstr "Hyprland devolvió una lista de visualización inválida."
 
-#: profiles/debian/install/deploy.py:446
+#: profiles/debian/install/deploy.py:447
 msgid "INSTALLED"
 msgstr "Instalado"
 
@@ -923,6 +1087,10 @@ msgstr "IPv{family} · {field}: dirección inválida."
 msgid "IPv{number} mode"
 msgstr "Modo IPv{number}"
 
+#: common/local/share/hyprixe/audio/audio_ui.py:168 common/local/share/hyprixe/audio/audio_ui.py:435
+msgid "Idle"
+msgstr "Inactivo"
+
 #: common/config/hypr/waybar/configs/Frosted-Glass:79
 msgid "Idle enabled · automatic lock and sleep active"
 msgstr "Bloqueo y suspensión automáticos activos"
@@ -939,9 +1107,25 @@ msgstr "No hay retroceso inmediato. El temporizador de NetworkManager se mantien
 msgid "Importing environment variables does not activate graphical-session.target."
 msgstr "Importar variables de entorno no activa la sesión gráfica. objetivo."
 
+#: common/local/share/hyprixe/audio/audio_ui.py:153
+msgid "Individual streams"
+msgstr "Flujos individuales"
+
+#: common/local/share/hyprixe/audio/audio_ui.py:18
+msgid "Input"
+msgstr "Entrada"
+
 #: common/config/hypr/scripts/ScreenShot.sh:61
 msgid "Install optional package swappy."
 msgstr "Instale el paquete opcional swappy."
+
+#: profiles/fedora/install/fedora_sddm.py:40
+msgid "Install or restore the Hyprixe Fedora SDDM theme."
+msgstr "Instalar o restaurar el tema SDDM de Hyprixe para Fedora."
+
+#: profiles/fedora/install/fedora_deploy.py:150
+msgid "Install or restore the Hyprixe Fedora profile."
+msgstr "Instalar o restaurar el perfil de Hyprixe para Fedora."
 
 #: profiles/debian/config/hypr/scripts/Polkit.sh:11
 msgid "Install polkit-kde-agent-1."
@@ -954,6 +1138,19 @@ msgstr "Instale python3 para ver previamente la implementación."
 #: profiles/debian/install/sddm_theme.py:114
 msgid "Install qt6-l10n-tools to build the Hyprixe SDDM translations."
 msgstr "Instalar las herramientas qt6-l10n para construir las traducciones Hyprixe SDDM."
+
+#: profiles/fedora/install/install.sh:99
+msgid "Install the compositor prerequisites from one reviewed source, or review the COPR instructions and use --with-copr."
+msgstr "Instale los requisitos del compositor desde un único origen revisado o consulte las instrucciones de COPR y use --with-copr."
+
+#: scripts/shell_checks.py:83
+msgid "Installed Zsh: pinned Powerlevel10k, plugins and font."
+msgstr "Zsh instalado: versión fijada de Powerlevel10k, complementos y fuente."
+
+#: profiles/fedora/install/install.sh:91
+#, python-brace-format
+msgid "Installed compositor package {package} came from {repository}. Review the existing stack before selecting the COPR."
+msgstr "El paquete del compositor instalado {package} procede de {repository}. Revise los paquetes existentes antes de seleccionar el COPR."
 
 #: profiles/debian/install/install.sh:170
 msgid "Installed. Reboot to load the SDDM theme, then select \"Hyprland (uwsm-managed)\" and log in."
@@ -992,11 +1189,11 @@ msgstr "Contraste de estado insuficiente: {role}"
 msgid "Insufficient text contrast: {role}"
 msgstr "Contraste de texto insuficiente: {role}"
 
-#: profiles/debian/install/deploy.py:546
+#: profiles/debian/install/deploy.py:547
 msgid "Internal: directory containing staged runtime binaries"
 msgstr "Interno: directorio que contiene binarios de tiempo de ejecución en etapas"
 
-#: profiles/debian/install/deploy.py:548
+#: profiles/debian/install/deploy.py:549
 msgid "Internal: validate staged Zsh setup and migrate the invoking login shell last"
 msgstr "Interior: validar la configuración Zsh en etapas y migrar la caparazón de inicio de sesión que invoca por última vez"
 
@@ -1005,7 +1202,7 @@ msgstr "Interior: validar la configuración Zsh en etapas y migrar la caparazón
 msgid "Invalid CSS colour declarations: {name}"
 msgstr "Declaraciones de color CSS inválidas: {name}"
 
-#: profiles/debian/install/deploy.py:281
+#: profiles/debian/install/deploy.py:282
 msgid "Invalid Dolphin view-metadata record"
 msgstr "Registro de metadatos de visualización delfines inválidos"
 
@@ -1030,19 +1227,19 @@ msgstr "Color RGB inválido: {colour}"
 msgid "Invalid Rasi colours"
 msgstr "Colores Rasi inválidos"
 
-#: profiles/debian/install/sddm_theme.py:431
+#: profiles/debian/install/sddm_theme.py:441
 msgid "Invalid SDDM backup manifest"
 msgstr "Manifiesto de copia de seguridad SDDM inválido"
 
-#: profiles/debian/install/sddm_theme.py:234
+#: profiles/debian/install/sddm_theme.py:243
 msgid "Invalid SDDM backup/state object: "
 msgstr "Objeto de copia de seguridad/estado SDDM inválido: "
 
-#: profiles/debian/install/sddm_theme.py:228
+#: profiles/debian/install/sddm_theme.py:237
 msgid "Invalid SDDM state path"
 msgstr "Trayecto de estado SDDM inválido"
 
-#: profiles/debian/install/sddm_theme.py:298
+#: profiles/debian/install/sddm_theme.py:307
 msgid "Invalid SDDM sync authorization"
 msgstr "Autorización de sincronización SDDM inválida"
 
@@ -1050,12 +1247,12 @@ msgstr "Autorización de sincronización SDDM inválida"
 msgid "Invalid Wi-Fi password. Check its length."
 msgstr "Una contraseña Wi-Fi inválida, comprueba su longitud."
 
-#: profiles/debian/install/deploy.py:239
+#: profiles/debian/install/deploy.py:240
 #, python-brace-format
 msgid "Invalid backup manifest: {path}"
 msgstr "Manifiesto de respaldo inválido: {path}"
 
-#: profiles/debian/install/deploy.py:342
+#: profiles/debian/install/deploy.py:343
 msgid "Invalid backup path"
 msgstr "Camino de respaldo inválido"
 
@@ -1075,7 +1272,7 @@ msgstr "Invalido persistente de papel de pantalla hash"
 msgid "Invalid persistent wallpaper path"
 msgstr "Camino persistente de papel de pantalla inválido"
 
-#: profiles/debian/install/sddm_theme.py:526
+#: profiles/debian/install/sddm_theme.py:537
 msgid "Invalid root-owned SDDM sync authorization"
 msgstr "Autorización de sincronización SDDM de propiedad raíz inválida"
 
@@ -1125,15 +1322,15 @@ msgstr "Bloquear"
 msgid "Log out"
 msgstr "Cerrar sesión"
 
-#: profiles/debian/install/interactive_shell.py:86
+#: profiles/debian/install/interactive_shell.py:93
 msgid "Login shell changed since installation; save that change before restore"
 msgstr "El shell de inicio de sesión cambió desde la instalación; Guarde ese cambio antes de restaurar"
 
-#: profiles/debian/install/interactive_shell.py:84
+#: profiles/debian/install/interactive_shell.py:91
 msgid "Login-shell backup belongs to a different account/HOME; nothing changed"
 msgstr "La copia de seguridad del shell de inicio de sesión pertenece a una cuenta diferente/HOME; nada cambiado"
 
-#: profiles/debian/install/interactive_shell.py:64
+#: profiles/debian/install/interactive_shell.py:71
 msgid "Login-shell migration requires the invoking non-root account and its real HOME"
 msgstr "La migración de login-shell requiere que la cuenta no root que invoca y su HOME real"
 
@@ -1157,20 +1354,41 @@ msgstr "Manual"
 msgid "Message access"
 msgstr "Acceso a mensajes"
 
+#: common/local/bin/hyprixe-audio:46
+msgid "Microphone"
+msgstr "Micrófono"
+
+#: common/local/share/hyprixe/audio/audio_ui.py:279
+msgid "Microphone gain"
+msgstr "Ganancia del micrófono"
+
+#: common/local/share/hyprixe/audio/audio_ui.py:287
+msgid "Microphone level"
+msgstr "Nivel del micrófono"
+
 #: common/local/bin/hyprixe-display:365
 msgid "Mirror two displays and turn off the others"
 msgstr "Duplicar dos pantallas y apagar las demás"
 
+#: profiles/fedora/install/fedora_sddm.py:59
+msgid "Missing Fedora SDDM Qt 6 greeter or translation tools."
+msgstr "Falta el greeter SDDM con Qt 6 de Fedora o sus herramientas de traducción."
+
 #: profiles/debian/install/sddm_theme.py:125
 msgid "Missing SDDM Qt 6 dependencies: "
 msgstr "Las dependencias de SDDM Qt 6 que faltan: "
+
+#: profiles/fedora/install/fedora_verify.py:113
+#, python-brace-format
+msgid "Missing deployed translation catalog: {language}"
+msgstr "Falta el catálogo de traducción instalado: {language}"
 
 #: profiles/debian/install/sddm_theme.py:79
 #, python-brace-format
 msgid "Missing or symlinked SDDM theme source: {path}"
 msgstr "Fuente de tema SDDM faltante o sin enlaces: {path}"
 
-#: common/config/hypr/UserScripts/RofiCalc.sh:20 common/config/hypr/UserScripts/RofiCalc.sh:22
+#: common/config/hypr/UserScripts/RofiCalc.sh:20 common/config/hypr/UserScripts/RofiCalc.sh:22 profiles/fedora/config/hypr/scripts/Polkit.sh:9 profiles/fedora/install/fedora_verify.py:108 profiles/fedora/install/fedora_verify.py:58 profiles/fedora/install/fedora_verify.py:93 profiles/fedora/install/fedora_verify.py:96 scripts/dolphin_checks.py:83 scripts/dolphin_checks.py:94 scripts/wlogout_checks.py:38
 #, python-brace-format
 msgid "Missing required dependency: {command}"
 msgstr "Desaparición de la dependencia requerida: {command}"
@@ -1180,7 +1398,7 @@ msgstr "Desaparición de la dependencia requerida: {command}"
 msgid "Missing screenshot dependency: {command}"
 msgstr "Dependencia de capturas de pantalla faltantes: {command}"
 
-#: profiles/debian/install/sddm_theme.py:460
+#: profiles/debian/install/sddm_theme.py:470
 #, python-brace-format
 msgid "Missing/corrupt SDDM backup file: {name}"
 msgstr "Archivo de copia de seguridad SDDM perdido/corrupto: {name}"
@@ -1193,7 +1411,15 @@ msgstr "Modo"
 msgid "Mouse"
 msgstr "Ratón"
 
-#: common/config/hypr/waybar/configs/Frosted-Glass:121
+#: common/local/share/hyprixe/audio/audio_ui.py:175
+msgid "Multiple devices"
+msgstr "Varios dispositivos"
+
+#: common/local/share/hyprixe/audio/audio_ui.py:108 common/local/share/hyprixe/audio/audio_ui.py:87
+msgid "Mute"
+msgstr "Silenciar"
+
+#: common/config/hypr/waybar/configs/Frosted-Glass:121 common/local/bin/hyprixe-audio:47
 msgid "Muted"
 msgstr "Silenciado"
 
@@ -1250,7 +1476,7 @@ msgstr "NetworkManager no está activo en este sistema."
 msgid "NetworkManager was unable to apply these settings to the interface."
 msgstr "NetworkManager no pudo aplicar estas configuraciones a la interfaz."
 
-#: common/config/hypr/lua/keybinds.lua:101
+#: common/config/hypr/lua/keybinds.lua:102
 msgid "Next window on current workspace"
 msgstr "Siguiente ventana del espacio de trabajo actual"
 
@@ -1267,6 +1493,18 @@ msgstr "No hay enchufe de Wayland en {path}."
 msgid "No Wi-Fi interface detected."
 msgstr "No se ha detectado interfaz Wi-Fi."
 
+#: common/local/share/hyprixe/audio/audio_ui.py:296
+msgid "No application audio streams."
+msgstr "No hay flujos de audio de aplicaciones."
+
+#: common/local/share/hyprixe/audio/audio_ui.py:427
+msgid "No applications using this microphone."
+msgstr "Ninguna aplicación está usando este micrófono."
+
+#: common/local/share/hyprixe/audio/audio_ui.py:402
+msgid "No audio devices available."
+msgstr "No hay dispositivos de audio disponibles."
+
 #: common/local/bin/hyprixe-brightness-popup:446
 msgid "No backlight device found."
 msgstr "No se encontró ningún dispositivo de retroiluminación."
@@ -1274,6 +1512,10 @@ msgstr "No se encontró ningún dispositivo de retroiluminación."
 #: common/local/bin/hyprixe-display:552
 msgid "No connected display could be re-enabled."
 msgstr "Ninguna pantalla conectada podría volver a activarse."
+
+#: common/local/share/hyprixe/audio/audio_ui.py:434
+msgid "No device selected."
+msgstr "No hay ningún dispositivo seleccionado."
 
 #: common/local/share/hyprixe/bluetooth/bt_ui.py:224 common/local/share/hyprixe/bluetooth/bt_ui.py:309
 msgid "No devices found."
@@ -1307,17 +1549,21 @@ msgstr "No se han indicado servicios."
 msgid "No sessions found. Check the SDDM session installation."
 msgstr "No se encontraron sesiones. Compruebe la instalación de las sesiones de SDDM."
 
-#: profiles/debian/install/sddm_theme.py:615
+#: profiles/debian/install/sddm_theme.py:626
 msgid "No unrestored SDDM backup found"
 msgstr "No se encontró copia de seguridad de SDDM no restaurada"
 
-#: profiles/debian/install/deploy.py:614
+#: profiles/debian/install/deploy.py:615 profiles/fedora/install/fedora_deploy.py:144 profiles/fedora/install/fedora_sddm.py:90
 msgid "No unrestored backup found"
 msgstr "No se encontró refuerzo sin restaurar"
 
 #: common/local/bin/hyprixe-display:651
 msgid "No usable display is available."
 msgstr "No hay pantalla utilizable disponible."
+
+#: profiles/fedora/install/fedora_sddm.py:24 profiles/fedora/install/fedora_verify.py:64
+msgid "No visible UWSM-managed Hyprland session entry was found."
+msgstr "No se encontró una entrada visible para una sesión Hyprland gestionada por UWSM."
 
 #: common/local/share/hyprixe/network/ui.py:31
 msgid "Not managed by NetworkManager"
@@ -1331,15 +1577,19 @@ msgstr "Sin emparejar"
 msgid "Not trusted"
 msgstr "Sin confianza"
 
-#: profiles/debian/install/sddm_theme.py:596
+#: scripts/verify.py:218
+msgid "On Fedora, install bash, jq, util-linux and python3-pillow for the Python running verify.sh."
+msgstr "En Fedora, instala bash, jq, util-linux y python3-pillow para el intérprete de Python que ejecuta verify.sh."
+
+#: profiles/debian/install/sddm_theme.py:607
 msgid "Only SDDM system installation/restoration requires sudo"
 msgstr "Solo la instalación/restauración del sistema SDDM requiere sudo"
 
-#: profiles/debian/install/deploy.py:549
+#: profiles/debian/install/deploy.py:550
 msgid "Only deploy Dolphin-specific Kvantum paint, association and KDE color selection"
 msgstr "Solo despliegue pintura, asociación y selección de colores KDE específicos de Kvantum para delfines"
 
-#: profiles/debian/install/deploy.py:550
+#: profiles/debian/install/deploy.py:551
 msgid "Only deploy Waybar configuration, helper and Debian logo glyph"
 msgstr "Solo despliegue la configuración de Waybar, el ayudante y el símbolo de Debian"
 
@@ -1363,6 +1613,10 @@ msgstr "Abrir o cerrar el control de brillo de Hyprixe."
 msgid "Open the Hyprixe Bluetooth panel in the graphical user session."
 msgstr "Abrir el panel de Bluetooth de Hyprixe en la sesión gráfica."
 
+#: common/local/bin/hyprixe-audio:59
+msgid "Open the Hyprixe audio panel in the graphical user session."
+msgstr "Abrir el panel de audio de Hyprixe en la sesión gráfica."
+
 #: common/local/bin/hyprixe-network:19
 msgid "Open the Hyprixe network panel in the graphical user session."
 msgstr "Abra el panel de red de Hyprixe en la sesión gráfica del usuario."
@@ -1383,11 +1637,19 @@ msgstr "La copia de seguridad original de la interfaz delfin es corrupta: "
 msgid "Original interface uses a symlink; restore that saved link explicitly instead of guessing its contents"
 msgstr "La interfaz original utiliza un enlace simbólico; restablezca ese enlace guardado explícitamente en lugar de adivinar su contenido"
 
-#: profiles/debian/install/interactive_shell.py:88
+#: profiles/debian/install/interactive_shell.py:95
 msgid "Original login shell is no longer valid in /etc/shells"
 msgstr "El shell de inicio de sesión original ya no es válido en /etc/shells"
 
-#: profiles/debian/install/sddm_theme.py:590
+#: common/local/share/hyprixe/audio/audio_ui.py:18
+msgid "Output"
+msgstr "Salida"
+
+#: common/local/share/hyprixe/audio/audio_ui.py:303
+msgid "Output and input devices"
+msgstr "Dispositivos de salida y entrada"
+
+#: profiles/debian/install/sddm_theme.py:601
 msgid "PASS: installed SDDM theme, exact wallpaper, disabled InputMethod and UWSM session entry"
 msgstr "PASS: tema SDDM instalado, fondo de pantalla exacto, desactivado InputMethod y entrada de sesión UWSM"
 
@@ -1436,6 +1698,10 @@ msgstr "Contraseña"
 msgid "Path outside system root or containing traversal: "
 msgstr "Pista fuera de la raíz del sistema o que contenga un recorrido: "
 
+#: common/local/bin/hyprixe-audio:61
+msgid "Perform a multimedia-key action and report the resulting volume."
+msgstr "Ejecutar la acción de una tecla multimedia y mostrar el volumen resultante."
+
 #: common/theme/engine.py:491
 #, python-brace-format
 msgid "Persistent theme state is invalid; preserve/repair {path}"
@@ -1449,10 +1715,18 @@ msgstr "Red de área personal"
 msgid "Phone"
 msgstr "Teléfono"
 
-#: profiles/debian/install/deploy.py:507
+#: profiles/debian/install/deploy.py:508
 #, python-brace-format
 msgid "Planned interactive shell for {account_username}: {account_before} -> {account_after}. Bash scripts remain Bash."
 msgstr "Planificado shell interactivo para {account_username}: {account_before} -> {account_after}."
+
+#: common/local/share/hyprixe/audio/audio_ui.py:167
+msgid "Playback"
+msgstr "Reproducción"
+
+#: common/local/share/hyprixe/audio/audio_ui.py:315
+msgid "Port"
+msgstr "Puerto"
 
 #: common/sddm/themes/hyprixe-frosted/Main.qml:289
 msgid "Power"
@@ -1462,7 +1736,7 @@ msgstr "Energía"
 msgid "Prefix"
 msgstr "Prefijo"
 
-#: profiles/debian/install/build-runtime.sh:47
+#: common/tools/build-desktop-runtime.sh:32
 msgid "Preparing Waybar 0.12 with Lua workspace IPC, wlr/taskbar and safe backlight scrolling."
 msgstr "Preparación de Waybar 0.12 con IPC del espacio de trabajo Lua, wlr/taskbar y desplazamiento seguro de la luz de fondo."
 
@@ -1470,15 +1744,19 @@ msgstr "Preparación de Waybar 0.12 con IPC del espacio de trabajo Lua, wlr/task
 msgid "Presentation mode · automatic lock and sleep paused"
 msgstr "Modo presentación · bloqueo y suspensión automáticos en pausa"
 
-#: profiles/debian/install/deploy.py:558
+#: profiles/debian/install/deploy.py:559
 msgid "Preserve changed Dolphin files/view metadata before restoring their originals"
 msgstr "Conservar archivos/metadatos de visualización de Dolphin modificados antes de restaurar sus originales"
+
+#: profiles/fedora/install/install.sh:68
+msgid "Preview includes the optional SDDM theme. The display manager selection is preserved."
+msgstr "La vista previa incluye el tema opcional de SDDM. Se conserva el gestor de inicio de sesión seleccionado."
 
 #: common/local/bin/hyprixe-display:578
 msgid "Previous display layout restored."
 msgstr "Se restauró la disposición anterior."
 
-#: common/config/hypr/lua/keybinds.lua:102
+#: common/config/hypr/lua/keybinds.lua:103
 msgid "Previous window on current workspace"
 msgstr "Ventana anterior del espacio de trabajo actual"
 
@@ -1486,20 +1764,20 @@ msgstr "Ventana anterior del espacio de trabajo actual"
 msgid "Printer"
 msgstr "Impresora"
 
-#: profiles/debian/install/deploy.py:384
+#: profiles/debian/install/deploy.py:385
 #, python-brace-format
 msgid "Profile {profile}: {len_changes} files to change"
 msgstr "Perfil {profile}: archivos {len_changes} a cambiar"
 
-#: profiles/debian/install/deploy.py:325
+#: profiles/debian/install/deploy.py:326
 msgid "RESTORE"
 msgstr "Restaurante"
 
-#: profiles/debian/install/deploy.py:389
+#: profiles/debian/install/deploy.py:390
 msgid "RESTORE (backed up) Dolphin view metadata:"
 msgstr "RESTORE (con respaldo) Metadatos de visualización de delfines:"
 
-#: profiles/debian/install/deploy.py:320
+#: profiles/debian/install/deploy.py:321
 msgid "RESTORE login shell:"
 msgstr "RESTORE concha de inicio de sesión:"
 
@@ -1507,11 +1785,15 @@ msgstr "RESTORE concha de inicio de sesión:"
 msgid "Reboot"
 msgstr "Reiniciar"
 
+#: common/local/share/hyprixe/audio/audio_ui.py:167
+msgid "Recording"
+msgstr "Grabación"
+
 #: common/local/share/hyprixe/network/ui.py:190
 msgid "Refresh networks"
 msgstr "Actualizar redes"
 
-#: profiles/debian/install/sddm_theme.py:217
+#: profiles/debian/install/sddm_theme.py:226
 #, python-brace-format
 msgid "Refusing SDDM target outside the allowed paths: {path}"
 msgstr "Rechazo del objetivo SDDM fuera de los caminos permitidos: {path}"
@@ -1553,9 +1835,13 @@ msgstr "¿Eliminar {device}? Tendrás que volver a emparejarlo antes de conectar
 msgid "Removing device…"
 msgstr "Eliminando el dispositivo…"
 
-#: profiles/debian/install/interactive_shell.py:96
+#: profiles/debian/install/interactive_shell.py:103
 msgid "Requested login shell is not valid in /etc/shells"
 msgstr "El shell de inicio de sesión solicitado no es válido en /etc/shells"
+
+#: profiles/fedora/install/fedora_verify.py:106
+msgid "Required Hyprland configuration missing."
+msgstr "Falta la configuración de Hyprland requerida."
 
 #: profiles/debian/install/deploy.py:176
 msgid "Required Kitty configuration missing: .config/kitty/kitty.conf"
@@ -1574,7 +1860,7 @@ msgstr "Reiniciar"
 msgid "Restore"
 msgstr "Restaurar"
 
-#: profiles/debian/install/deploy.py:551
+#: profiles/debian/install/deploy.py:552
 msgid "Restore only interface changes introduced by 9259fa5 from an existing backup"
 msgstr "Restaurar sólo los cambios de interfaz introducidos por 9259fa5 desde una copia de seguridad existente"
 
@@ -1586,6 +1872,10 @@ msgstr "Restaurar la disposición anterior"
 msgid "Restoring only Dolphin interface files from:"
 msgstr "Restaurar sólo los archivos de interfaz delfin de:"
 
+#: profiles/fedora/install/fedora_verify.py:80
+msgid "Rofi lacks required Hyprixe capabilities. Use --build-runtime."
+msgstr "Rofi no incluye las funciones que requiere Hyprixe. Use --build-runtime."
+
 #: common/config/hypr/scripts/RofiLauncher.sh:17
 #, python-brace-format
 msgid "Rofi launcher failed (exit {status})."
@@ -1595,6 +1885,14 @@ msgstr "El lanzador Rofi falló (salida {status})."
 #, python-brace-format
 msgid "Root /: {percent}% used\n{used:.1f} / {total:.1f} GiB\nCPU temperature unavailable"
 msgstr "Raíz /: {percent}% usado\n{used:.1f} / {total:.1f} GiB\nTemperatura de la CPU no disponible"
+
+#: scripts/verify.py:229
+msgid "Run installed-layout checks on Debian 13 or Fedora 45."
+msgstr "Ejecuta las comprobaciones de la instalación en Debian 13 o Fedora 45."
+
+#: profiles/fedora/install/fedora_deploy.py:171 profiles/fedora/install/install.sh:72
+msgid "Run the Fedora installer as your desktop user. DNF and the optional SDDM theme use sudo separately."
+msgstr "Ejecute el instalador de Fedora con su usuario habitual. DNF y el tema opcional de SDDM usan sudo por separado."
 
 #: common/theme/engine.py:421
 msgid "Runtime state cannot follow directory symlinks"
@@ -1608,7 +1906,7 @@ msgstr "El estado de tiempo de ejecución debe permanecer fuera de la caja de Gi
 msgid "Runtime state must stay outside the Nix store"
 msgstr "El estado de tiempo de ejecución debe permanecer fuera de la tienda Nix"
 
-#: profiles/debian/install/deploy.py:304
+#: profiles/debian/install/deploy.py:305
 msgid "SAVE current Dolphin changes before restore:"
 msgstr "Salvar los cambios actuales de Dolphin antes de restaurar:"
 
@@ -1616,42 +1914,46 @@ msgstr "Salvar los cambios actuales de Dolphin antes de restaurar:"
 msgid "SDDM Frosted Glass installed with a separate system backup. SDDM was not restarted."
 msgstr "SDDM Frosted Glass instalado con una copia de seguridad separada del sistema."
 
-#: profiles/debian/install/sddm_theme.py:358
+#: profiles/debian/install/sddm_theme.py:367
 msgid "SDDM INSTALL (backed up)"
 msgstr "SDDM INSTALL (con respaldo)"
 
-#: profiles/debian/install/sddm_theme.py:468
+#: profiles/debian/install/sddm_theme.py:478
 msgid "SDDM RESTORE"
 msgstr "RESTORE de la SDDM"
 
-#: profiles/debian/install/sddm_theme.py:288
+#: profiles/debian/install/sddm_theme.py:297
 msgid "SDDM [Wayland] SessionDir excludes the Debian UWSM session directory. Keep /usr/share/wayland-sessions available."
 msgstr "SDDM [Wayland] SessionDir excluye el directorio de sesiones de Debian UWSM. Mantenga /usr/share/wayland-sessions disponibles."
 
-#: profiles/debian/install/sddm_theme.py:455
+#: profiles/debian/install/sddm_theme.py:465
 #, python-brace-format
 msgid "SDDM file changed since installation; save your edits first. Nothing restored: {path}"
 msgstr "El archivo de SDDM cambió tras la instalación. Guarde sus cambios. No se ha restaurado: {path}"
 
-#: profiles/debian/install/sddm_theme.py:589
+#: profiles/debian/install/sddm_theme.py:600
 msgid "SDDM installation validation failed"
 msgstr "Fallo de validación de la instalación SDDM"
 
-#: profiles/debian/install/deploy.py:495
+#: profiles/debian/install/deploy.py:496
 msgid "SDDM system backup linked to user transaction:"
 msgstr "Backup de sistema SDDM vinculado a la transacción de usuario:"
 
-#: profiles/debian/install/sddm_theme.py:223
+#: profiles/debian/install/sddm_theme.py:232
 #, python-brace-format
 msgid "SDDM target must be a regular file: {path}"
 msgstr "El objetivo de SDDM debe ser un archivo regular: {path}"
 
-#: profiles/debian/install/sddm_theme.py:322
+#: profiles/fedora/install/fedora_sddm.py:54
+msgid "SDDM theme changes require sudo."
+msgstr "Los cambios en el tema de SDDM requieren sudo."
+
+#: profiles/debian/install/sddm_theme.py:331
 #, python-brace-format
 msgid "SDDM theme directory must be traversable by the greeter: {parent}"
 msgstr "El directorio de temas SDDM debe ser accesible para el destinatario: {parent}"
 
-#: profiles/debian/install/sddm_theme.py:420
+#: profiles/debian/install/sddm_theme.py:430
 #, python-brace-format
 msgid "SDDM theme installed. System backup: {backup}"
 msgstr "Tema de SDDM instalado. Copia de seguridad del sistema: {backup}"
@@ -1664,6 +1966,10 @@ msgstr "El teclado virtual SDDM desactivado a través de [General] InputMethod=;
 msgid "SDDM with its Qt 6 greeter must already be installed. This installer does not replace your display manager."
 msgstr "El SDDM con su saludo Qt 6 ya debe estar instalado. Este instalador no reemplaza el administrador de pantalla."
 
+#: profiles/fedora/install/fedora_sddm.py:56 profiles/fedora/install/fedora_verify.py:62
+msgid "SELinux must be enforcing on the Fedora target."
+msgstr "SELinux debe estar en modo enforcing en el sistema Fedora."
+
 #: common/sddm/themes/hyprixe-frosted/Main.qml:251
 msgid "SESSION"
 msgstr "SESIÓN"
@@ -1672,11 +1978,11 @@ msgstr "SESIÓN"
 msgid "Save for future connections"
 msgstr "Guardar para futuras conexiones"
 
-#: common/config/hypr/lua/keybinds.lua:107
+#: common/config/hypr/lua/keybinds.lua:108
 msgid "Save full screenshot"
 msgstr "Guardar una captura de toda la pantalla"
 
-#: common/config/hypr/lua/keybinds.lua:108
+#: common/config/hypr/lua/keybinds.lua:109
 msgid "Save screenshot of selected area"
 msgstr "Guardar una captura del área seleccionada"
 
@@ -1755,9 +2061,17 @@ msgstr "Las direcciones secundarias se guardan."
 msgid "Security type"
 msgstr "Tipo de seguridad"
 
+#: scripts/verify.py:210
+msgid "See profiles/nixos/README.md for installed-session checks on NixOS."
+msgstr "Consulta profiles/nixos/README.md para comprobar la sesión instalada en NixOS."
+
 #: common/config/hypr/scripts/SessionStartup.sh:12
 msgid "Select \"Hyprland (uwsm-managed)\" in SDDM, then log in again."
 msgstr "Seleccione \"Hyprland (uwsm-managed) \" en SDDM, y luego vuelva a iniciar sesión."
+
+#: scripts/verify.py:205
+msgid "Select a distribution profile or use automatic detection."
+msgstr "Selecciona un perfil de distribución o utiliza la detección automática."
 
 #: common/theme/engine.py:258
 #, python-brace-format
@@ -1779,6 +2093,10 @@ msgstr "Sesión"
 #: common/local/bin/hyprixe-session:56
 msgid "Session confirmation failed: "
 msgstr "Confirmación de sesión fallida: "
+
+#: common/local/share/hyprixe/audio/audio_ui.py:283
+msgid "Show microphone level"
+msgstr "Mostrar el nivel del micrófono"
 
 #: common/config/hypr/waybar/configs/Frosted-Glass:148
 msgid "Show or hide the system tray"
@@ -1820,13 +2138,17 @@ msgstr "Iniciando sesión…"
 msgid "Speaker"
 msgstr "Altavoz"
 
-#: profiles/debian/install/wallust.py:31
+#: common/tools/wallust.py:31
 msgid "Staging directory required"
 msgstr "Se requiere un directorio de puesta en escena"
 
 #: common/local/share/hyprixe/bluetooth/bt_ui.py:303
 msgid "Stop searching"
 msgstr "Detener la búsqueda"
+
+#: common/local/share/hyprixe/audio/audio_ui.py:150
+msgid "Stream device"
+msgstr "Dispositivo del flujo"
 
 #: common/theme/engine.py:254
 msgid "Surface hierarchy is not ordered"
@@ -1841,7 +2163,7 @@ msgstr "Superficie fuera del rango oscuro neutro: {role}"
 msgid "SwayNC: CSS reload failed"
 msgstr "SwayNC: La recarga de CSS falló"
 
-#: profiles/debian/install/sddm_theme.py:231
+#: profiles/debian/install/sddm_theme.py:240
 #, python-brace-format
 msgid "Symlinked SDDM backup/state path: {parent}"
 msgstr "Enlace simbólico en la ruta de copia o estado de SDDM: {parent}"
@@ -1855,11 +2177,11 @@ msgstr "Raíz del sistema enlazado: "
 msgid "Symlinked/non-directory SDDM parent: {parent}"
 msgstr "Los datos de la entidad principal del SDDM sin vínculo/sin directorio: {parent}"
 
-#: profiles/debian/install/sddm_theme.py:269
+#: profiles/debian/install/sddm_theme.py:278
 msgid "Symlinked/non-regular SDDM configuration: "
 msgstr "Configuración de SDDM sin vínculo/no regular: "
 
-#: profiles/debian/install/sddm_theme.py:564
+#: profiles/debian/install/sddm_theme.py:575
 msgid "System palette configuration mismatch"
 msgstr "Desajuste de configuración de la paleta del sistema"
 
@@ -1871,13 +2193,21 @@ msgstr "La raíz del sistema debe ser un directorio"
 msgid "System root must be an absolute canonical path"
 msgstr "La raíz del sistema debe ser un camino canónico absoluto"
 
-#: profiles/debian/install/sddm_theme.py:561
+#: profiles/debian/install/sddm_theme.py:572
 msgid "System snapshot checksum mismatch"
 msgstr "No coincidencia de las imágenes instantáneas del sistema"
 
 #: common/local/share/hyprixe/network/ui.py:463
 msgid "Temporary connection. The saved profile is preserved."
 msgstr "La conexión temporal. El perfil guardado se conserva."
+
+#: common/local/share/hyprixe/audio/audio_ui.py:328
+msgid "Test left"
+msgstr "Probar el canal izquierdo"
+
+#: common/local/share/hyprixe/audio/audio_ui.py:329
+msgid "Test right"
+msgstr "Probar el canal derecho"
 
 #: common/local/share/hyprixe/bluetooth/bt_ui.py:49 common/local/share/hyprixe/bluetooth/bt_ui.py:50
 msgid "The Bluetooth operation timed out."
@@ -1894,6 +2224,10 @@ msgstr "Se perdió la conexión con el servicio Bluetooth."
 #: common/local/bin/hyprixe-display:392
 msgid "The Hyprixe Rofi palette is missing."
 msgstr "La paleta Hyprixe Rofi está desaparecida."
+
+#: profiles/debian/install/check-deps.py:56
+msgid "The Hyprixe audio panel requires python3-pulsectl and libpulse."
+msgstr "El panel de audio de Hyprixe requiere python3-pulsectl y libpulse."
 
 #: common/local/bin/hyprixe-display:935
 msgid "The Hyprland session socket is unavailable."
@@ -1918,6 +2252,18 @@ msgstr "La configuración activa ha cambiado durante la vista previa."
 #: common/local/share/hyprixe/network/ip_transaction.py:90
 msgid "The active connection changed. Reopen the editor."
 msgstr "La conexión activa cambió, vuelva a abrir el editor."
+
+#: common/local/share/hyprixe/audio/audio_ui.py:20
+msgid "The audio device, stream or selection is no longer available."
+msgstr "El dispositivo de audio, el flujo o la selección ya no está disponible."
+
+#: common/local/share/hyprixe/audio/audio_ui.py:22
+msgid "The audio service could not apply this change."
+msgstr "El servicio de audio no pudo aplicar este cambio."
+
+#: common/local/share/hyprixe/audio/audio_ui.py:21
+msgid "The audio service restarted. Select the device or stream again."
+msgstr "El servicio de audio se reinició. Vuelve a seleccionar el dispositivo o flujo."
 
 #: common/local/share/hyprixe/network/ip_transaction.py:174
 msgid "The checkpoint expired before confirmation."
@@ -1951,7 +2297,7 @@ msgstr "El diseño de la pantalla cambió. Abrir el menú de nuevo."
 msgid "The display projection service changed during startup."
 msgstr "El servicio de proyección de pantalla cambió durante el arranque."
 
-#: profiles/debian/install/interactive_shell.py:53
+#: profiles/debian/install/interactive_shell.py:60
 msgid "The installed Nerd symbol font is not selected by fontconfig; check fc-cache/XDG_DATA_HOME"
 msgstr "La fuente de símbolo Nerd instalada no está seleccionada por fontconfig; compruebe fc-cache/XDG_DATA_HOME"
 
@@ -1975,7 +2321,7 @@ msgstr "La red no proporcionó una configuración IP. Compruebe el router y vuel
 msgid "The network or Wi-Fi interface is no longer available."
 msgstr "La red o la interfaz Wi-Fi ya no están disponibles."
 
-#: profiles/debian/install/interactive_shell.py:72
+#: profiles/debian/install/interactive_shell.py:79
 msgid "The original shell must be valid and listed in /etc/shells to support restoration"
 msgstr "La cáscara original debe ser válida y incluida en /etc/cascascas para apoyar la restauración"
 
@@ -2023,7 +2369,7 @@ msgstr "El perfil o la interfaz han cambiado."
 msgid "The profile, interface or checkpoint has changed."
 msgstr "El perfil, la interfaz o el punto de control han cambiado."
 
-#: profiles/debian/install/interactive_shell.py:70
+#: profiles/debian/install/interactive_shell.py:77
 msgid "The real Zsh executable must be executable and listed in /etc/shells"
 msgstr "El ejecutable real Zsh debe ser ejecutable y listado en /etc/shells"
 
@@ -2055,7 +2401,7 @@ msgstr "Estas configuraciones son incompatibles con el perfil existente."
 msgid "This Bluetooth operation is not supported."
 msgstr "Esta operación Bluetooth no es compatible."
 
-#: profiles/debian/install/sddm_theme.py:433
+#: profiles/debian/install/sddm_theme.py:443
 msgid "This SDDM backup belongs to another installing user"
 msgstr "Esta copia de seguridad SDDM pertenece a otro usuario instalador"
 
@@ -2075,7 +2421,7 @@ msgstr "Esta interfaz Wi-Fi no es administrada por NetworkManager."
 msgid "This access point is no longer available. Refresh the list."
 msgstr "Este punto de acceso ya no está disponible."
 
-#: profiles/debian/install/deploy.py:248
+#: profiles/debian/install/deploy.py:249
 msgid "This backup has already been restored"
 msgstr "Este respaldo ya ha sido restaurado."
 
@@ -2091,7 +2437,7 @@ msgstr "Este tipo de seguridad requiere un perfil configurado en NetworkManager.
 msgid "Time expired. NetworkManager is restoring the previous settings."
 msgstr "Se agotó el tiempo. NetworkManager está restaurando los ajustes anteriores."
 
-#: common/config/hypr/lua/keybinds.lua:43
+#: common/config/hypr/lua/keybinds.lua:44
 msgid "Toggle pseudotiling"
 msgstr "Alternar el mosaico simulado"
 
@@ -2128,15 +2474,15 @@ msgstr "Incapaz de conservar el contraste"
 msgid "Unavailable"
 msgstr "No disponible"
 
-#: profiles/debian/install/wallust.py:47
+#: common/tools/wallust.py:47
 msgid "Unexpected built Wallust version"
 msgstr "Una versión inesperada de Wallust"
 
-#: profiles/debian/install/sddm_theme.py:547
+#: profiles/debian/install/sddm_theme.py:558
 msgid "Unexpected system snapshot owner"
 msgstr "Propietario inesperado de instantáneas del sistema"
 
-#: profiles/debian/install/sddm_theme.py:543
+#: profiles/debian/install/sddm_theme.py:554
 msgid "Unexpected system theme pointer"
 msgstr "Indicador de temas del sistema inesperado"
 
@@ -2157,20 +2503,24 @@ msgstr "Rollo desconocido de la plantilla semántica: {role}"
 msgid "Unknown state"
 msgstr "Estado desconocido"
 
+#: common/local/share/hyprixe/audio/audio_ui.py:108
+msgid "Unmute"
+msgstr "Reactivar el sonido"
+
 #: common/theme/engine.py:284
 #, python-brace-format
 msgid "Unresolved template token: {name}"
 msgstr "Token de modelo no resuelto: {name}"
 
-#: profiles/debian/install/sddm_theme.py:346
+#: profiles/debian/install/sddm_theme.py:355
 msgid "Unsafe Hyprixe system state parent"
 msgstr "Estado progenitor del sistema Hyprixe inseguro"
 
-#: profiles/debian/install/sddm_theme.py:238
+#: profiles/debian/install/sddm_theme.py:247
 msgid "Unsafe SDDM backup/state owner: "
 msgstr "Propietario de respaldo/estado de SDDM inseguro: "
 
-#: profiles/debian/install/sddm_theme.py:551
+#: profiles/debian/install/sddm_theme.py:562
 msgid "Unsafe system snapshot directory"
 msgstr "Directorio de instantáneas del sistema inseguro"
 
@@ -2183,9 +2533,13 @@ msgstr "Objetivo inseguro: {path}"
 msgid "Unsafe theme lock"
 msgstr "Bloqueo de tema inseguro"
 
-#: profiles/debian/install/sddm_theme.py:557
+#: profiles/debian/install/sddm_theme.py:568
 msgid "Unsafe/missing copied SDDM file: "
 msgstr "Archivo SDDM copiado inseguro/fallido: "
+
+#: scripts/dispatch-profile.sh:29
+msgid "Unsupported Linux distribution. See the installation guides in docs/wiki/."
+msgstr "Distribución Linux no admitida. Consulte las guías de instalación en docs/wiki/."
 
 #: profiles/debian/install/deploy.py:92
 #, python-brace-format
@@ -2205,12 +2559,17 @@ msgstr "Uso: hyprixe-display\nAbre el menú de proyección de Hyprixe."
 msgid "Usage: {command}"
 msgstr "Utilización: {command}"
 
+#: profiles/fedora/install/install.sh:19
+#, python-brace-format
+msgid "Usage: {command} [native|vmware] [--dry-run] [--update | --reinstall] [--no-packages] [--with-copr] [--build-runtime] [--sddm]"
+msgstr "Uso: {command} [native|vmware] [--dry-run] [--update | --reinstall] [--no-packages] [--with-copr] [--build-runtime] [--sddm]"
+
 #: profiles/debian/install/install.sh:16
 #, python-brace-format
 msgid "Usage: {command}[native|vmware] [--no-packages] [--dry-run] [--waybar-only | --dolphin-only [--restore-dolphin-interface] [--interface-backup=ID]]"
 msgstr "Usage: {command} [native vvmware] [--no-paquetes] [--seco-run] [--waybar-solo♪ --dolphin-solo♪ [--restaurar-dolphin-interfaz] [--interfaz-backup=ID]"
 
-#: profiles/debian/install/deploy.py:609
+#: profiles/debian/install/deploy.py:610
 msgid "Use a backup ID from --list"
 msgstr "Utilice una identificación de respaldo de --list"
 
@@ -2226,9 +2585,13 @@ msgstr "Usar solo una pantalla externa"
 msgid "Use all displays as one desktop"
 msgstr "Extender el escritorio a todas las pantallas"
 
-#: profiles/debian/install/sddm_theme.py:425
+#: profiles/debian/install/sddm_theme.py:435
 msgid "Use an SDDM backup ID from --list"
 msgstr "Utilice un ID de copia de seguridad de SDDM de la lista --"
+
+#: scripts/dispatch-profile.sh:26
+msgid "Use the Hyprixe Flake and Home Manager on NixOS. See docs/wiki/NixOS-Installation.md."
+msgstr "Use el Flake de Hyprixe y Home Manager en NixOS. Consulte docs/wiki/NixOS-Installation.md."
 
 #: common/local/bin/hyprixe-display:33
 msgid "Use the primary display only"
@@ -2238,9 +2601,17 @@ msgstr "Usar solo la pantalla principal"
 msgid "User name"
 msgstr "Nombre de usuario"
 
+#: profiles/fedora/install/fedora_verify.py:118
+msgid "Verify the Hyprixe Fedora profile."
+msgstr "Verificar el perfil de Hyprixe para Fedora."
+
 #: common/local/share/hyprixe/bluetooth/bt_ui.py:209
 msgid "Visible to nearby devices"
 msgstr "Visible para dispositivos cercanos"
+
+#: common/local/bin/hyprixe-audio:46 common/local/share/hyprixe/audio/audio_ui.py:279
+msgid "Volume"
+msgstr "Volumen"
 
 #: common/theme/engine.py:806 common/theme/engine.py:847
 msgid "WARNING: "
@@ -2282,6 +2653,10 @@ msgstr "El hash de papel pintado no tiene un camino asociado"
 msgid "Wallpaper must be a regular image file"
 msgstr "El papel pintado debe ser un archivo de imagen normal"
 
+#: profiles/fedora/install/fedora_verify.py:74
+msgid "Wallust 3.5.1 is required. Install a compatible build or use --build-runtime."
+msgstr "Se requiere Wallust 3.5.1. Instale una versión compatible o use --build-runtime."
+
 #: common/theme/engine.py:630
 #, python-brace-format
 msgid "Wallust extraction failed: {error}"
@@ -2291,7 +2666,7 @@ msgstr "Extracción fallida: {error}"
 msgid "Wallust must return exactly 16 RGB colours"
 msgstr "Wallust debe devolver exactamente 16 colores RGB"
 
-#: profiles/debian/install/wallust.py:39
+#: common/tools/wallust.py:39
 msgid "Wallust release SHA-256 mismatch"
 msgstr "Desajuste de SHA-256 en la liberación de Wallust"
 
@@ -2312,6 +2687,10 @@ msgstr "Vigilando el portapapeles en la pantalla {display}."
 #: profiles/debian/install/install.sh:79
 msgid "Waybar files installed; restart waybar.service from the active UWSM session."
 msgstr "Files de Waybar instalados; reiniciar waybar.service desde la sesión activa de UWSM."
+
+#: profiles/fedora/install/fedora_verify.py:76
+msgid "Waybar lacks required Hyprixe capabilities. Use --build-runtime."
+msgstr "Waybar no incluye las funciones que requiere Hyprixe. Use --build-runtime."
 
 #: common/config/hypr/scripts/WaybarStartup.sh:9
 msgid "Waybar requires an active UWSM graphical session. Select \"Hyprland (uwsm-managed)\" in SDDM."
@@ -2381,7 +2760,7 @@ msgstr "Ventanas"
 msgid "Wlogout installed: SUPER + Backspace, SUPER + SHIFT + E and Waybar power share Lock | Logout | Shutdown | Reboot. Destructive actions require confirmation."
 msgstr "Wlogout instalado: SUPER + Backspace, SUPER + SHIFT + E y Power Sharing de Waybar Bloqueo  ⁇  Logout  ⁇  Cierre  ⁇  Reinicio. Acciones destructivas requieren confirmación."
 
-#: common/config/hypr/lua/keybinds.lua:104 common/config/hypr/lua/keybinds.lua:32
+#: common/config/hypr/lua/keybinds.lua:105 common/config/hypr/lua/keybinds.lua:32
 msgid "Wlogout session menu"
 msgstr "Menú de sesión de Wlogout"
 
@@ -2402,11 +2781,11 @@ msgstr "XDG_RUNTIME_DIR debe ser un directorio privado propiedad de dicho usuari
 msgid "XDG_RUNTIME_DIR must be an absolute directory."
 msgstr "XDG_RUNTIME_DIR debe ser un directorio absoluto."
 
-#: profiles/debian/install/deploy.py:532
+#: profiles/debian/install/deploy.py:533
 msgid "Zsh + Powerlevel10k validated. Reconnect your desktop session to refresh SHELL before opening Kitty."
 msgstr "Zsh + Powerlevel10k validado. Reconecte su sesión de escritorio para actualizar SHELL antes de abrir Kitty."
 
-#: profiles/debian/install/interactive_shell.py:45
+#: profiles/debian/install/interactive_shell.py:52
 msgid "Zsh startup failed; login shell unchanged. Check .zshenv/.zprofile/ZDOTDIR and plugins: "
 msgstr "La inicialización de Zsh falló; el shell de inicio de sesión no cambió. Compruebe .zshenv/.zprofile/ZDOTDIR y los plugins: "
 
@@ -2422,6 +2801,10 @@ msgstr "La aplicación requiere exactamente una imagen; otras acciones no toman 
 #: common/locale/surfaces.py:43
 msgid "apps"
 msgstr "aplicaciones"
+
+#: profiles/fedora/install/fedora_deploy.py:138 profiles/fedora/install/fedora_sddm.py:69
+msgid "available"
+msgstr "disponible"
 
 #: common/theme/engine.py:644
 #, python-brace-format
@@ -2448,7 +2831,7 @@ msgstr "razón de caché: {reason}"
 msgid "cache: {status}"
 msgstr "caché: {status}"
 
-#: profiles/debian/install/interactive_shell.py:105
+#: profiles/debian/install/interactive_shell.py:112
 msgid "chsh did not set the requested login shell"
 msgstr "chsh no ha configurado el shell de inicio de sesión solicitado"
 
@@ -2491,6 +2874,22 @@ msgstr "los archivos de generación, metadatos o sumas de verificación son inv�
 #, python-brace-format
 msgid "generation state fingerprint differs from persistent state; generation wallpaper: {path}; generation enabled: {generation}; persistent enabled: {persistent}; run {command}"
 msgstr "Impresión digital del estado de generación difiere del estado persistente; papel pintado de generación: {path}; generación habilitada: {generation}; persistente habilitada: {persistent}; ejecución {command}"
+
+#: common/local/bin/hyprixe-audio:64
+msgid "hyprixe-audio must be run by the session user."
+msgstr "Solo el usuario de la sesión puede ejecutar hyprixe-audio."
+
+#: common/local/bin/hyprixe-audio:80
+msgid "hyprixe-audio: GTK 3, libpulse or Hyprixe resources are unavailable."
+msgstr "hyprixe-audio: GTK 3, libpulse o los recursos de Hyprixe no están disponibles."
+
+#: common/local/bin/hyprixe-audio:83
+msgid "hyprixe-audio: run this command inside the graphical session."
+msgstr "hyprixe-audio: ejecuta este comando desde la sesión gráfica."
+
+#: common/local/bin/hyprixe-audio:95 common/local/bin/hyprixe-audio:98
+msgid "hyprixe-audio: the user session bus is unavailable."
+msgstr "hyprixe-audio: el bus de la sesión de usuario no está disponible."
 
 #: common/local/bin/hyprixe-bluetooth:24
 msgid "hyprixe-bluetooth must be run by the session user."
@@ -2554,6 +2953,10 @@ msgstr "origen de la paleta: {source}"
 #, python-brace-format
 msgid "palette: {palette}"
 msgstr "Paleta: {palette}"
+
+#: profiles/fedora/install/fedora_deploy.py:138 profiles/fedora/install/fedora_sddm.py:69
+msgid "restored"
+msgstr "restaurado"
 
 #: common/locale/surfaces.py:44
 msgid "term"

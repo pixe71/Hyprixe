@@ -45,7 +45,7 @@ trap 'printf "ERROR: installation failed (line %s). No session was started.\n" "
 if ! $packages && ! $dry_run && ! $waybar_only && ! $dolphin_only; then
     # Read-only preflight before temporary files, downloads or deployment.
     command -v python3 >/dev/null || { hx 'ERROR: python3 is required.' >&2; exit 1; }
-    python3 "$repo/profiles/debian/install/wallust.py" --check
+    python3 "$repo/common/tools/wallust.py" --check
 fi
 runtime=$(mktemp -d -t hyprixe-runtime.XXXXXXXX)
 trap 'rm -rf -- "$runtime"' EXIT

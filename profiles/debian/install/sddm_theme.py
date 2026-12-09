@@ -67,7 +67,7 @@ def virtual_keyboard_sources(theme):
     return hits
 
 
-def source_payload(repo=REPO):
+def source_payload(repo=REPO, lrelease=None):
     source = source_path(repo, 'sddm/themes') / THEME
     forced = virtual_keyboard_sources(source)
     if forced:
@@ -78,7 +78,7 @@ def source_payload(repo=REPO):
         if not path.is_file() or path.is_symlink():
             raise ValueError(_('Missing or symlinked SDDM theme source: {path}').format(path=path))
         result[THEME_DIR + '/' + name] = path.read_bytes()
-    if tool := qt_lrelease():
+    if tool := (lrelease or qt_lrelease()):
         with tempfile.TemporaryDirectory() as work:
             output = Path(work)
             compile_greeter(source / 'Main.qml', output, tool)
@@ -88,7 +88,7 @@ def source_payload(repo=REPO):
     result[THEME_DIR + '/min_forest.jpg'] = (source_path(repo, 'wallpapers/min_forest.jpg')).read_bytes()
     result[SYNC_FILES[0]] = source_path(repo, 'sddm/sddm_sync.py').read_bytes()
     for name in SYNC_FILES[1:]:
-        result[name] = (repo / 'profiles/debian/systemd' / Path(name).name).read_bytes()
+        result[name] = (repo / 'common/sddm/systemd' / Path(name).name).read_bytes()
     return result
 
 
@@ -204,6 +204,15 @@ class SystemTheme:
     def path(self, absolute):
         return self.filesystem.path(absolute)
 
+    def theme_sources(self):
+        return source_payload(self.repo)
+
+    def session_problem(self):
+        return session_error(self.path(SESSION))
+
+    def relabel(self, paths):
+        """Platform hook for applicable file labels."""
+
     def guard(self, path, directory=False):
         relative = self.filesystem.relative(path).as_posix()
         allowed = (relative == 'etc/sddm.conf' or
@@ -286,7 +295,7 @@ class SystemTheme:
         directories = self.configuration().get('Wayland', 'SessionDir', fallback='/usr/local/share/wayland-sessions,/usr/share/wayland-sessions')
         if '/usr/share/wayland-sessions' not in [item.strip().rstrip('/') for item in directories.split(',')]:
             raise ValueError(_('SDDM [Wayland] SessionDir excludes the Debian UWSM session directory. Keep /usr/share/wayland-sessions available.'))
-        content = {self.path(name): data for name, data in source_payload(self.repo).items()}
+        content = {self.path(name): data for name, data in self.theme_sources().items()}
         authorization = self.path(SYNC_USERS)
         self.guard(authorization)
         users = {'format': 1, 'uids': []}
@@ -404,6 +413,7 @@ class SystemTheme:
                 atomic(path, data, mode)
                 applied.append(entry)
                 save()
+            self.relabel([path for path, _ in changes])
             if self.effective_theme() != (THEME, '/usr/share/sddm/themes'):
                 raise ValueError(_('A higher-priority SDDM setting prevents Hyprixe theme selection'))
             if self.configuration().get('General', 'InputMethod', fallback=None) != '':
@@ -475,6 +485,7 @@ class SystemTheme:
                 if os.geteuid() == 0:
                     os.chown(path, entry['uid'], entry['gid'])
         if not dry:
+            self.relabel([Path(entry['target']) for entry in manifest['files'] if entry['backup'] is not None])
             self.socket_command('daemon-reload')
             if manifest.get('sync_was_enabled'):
                 self.socket_command('enable', '--now', 'hyprixe-sddm-sync.socket')
@@ -490,7 +501,7 @@ class SystemTheme:
 
     def check_installed(self):
         failures = []
-        for absolute, data in source_payload(self.repo).items():
+        for absolute, data in self.theme_sources().items():
             path = self.path(absolute)
             try:
                 self.guard(path)
@@ -509,7 +520,7 @@ class SystemTheme:
             failures.append(f'Missing dedicated SDDM configuration: {CONFIG}')
         if self.configuration().get('General', 'InputMethod', fallback=None) != '':
             failures.append('Effective SDDM [General] InputMethod must be explicitly empty (virtual keyboard disabled)')
-        problem = session_error(self.path(SESSION))
+        problem = self.session_problem()
         if problem:
             failures.append(problem)
         directories = self.configuration().get('Wayland', 'SessionDir', fallback='/usr/local/share/wayland-sessions,/usr/share/wayland-sessions')

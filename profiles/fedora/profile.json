@@ -1,0 +1,15 @@
+{
+  "id": "fedora",
+  "status": "preview",
+  "distribution": "Fedora Linux",
+  "release": "45",
+  "architecture": "x86_64-linux",
+  "common_source": "common",
+  "backend": "profiles/fedora/install",
+  "zsh_plugins": {
+    "ZSH_AUTOSUGGESTIONS": "/usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh",
+    "ZSH_SYNTAX_HIGHLIGHTING": "/usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
+  },
+  "overrides": [],
+  "tests": ["test_fedora_profile"]
+}

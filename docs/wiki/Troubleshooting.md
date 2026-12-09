@@ -7,6 +7,7 @@ desktop user. For a login failure, use a text console and go to
 | Profile | Verification from the Hyprixe checkout |
 | --- | --- |
 | **Debian** | Run `./verify.sh --dependencies --session` inside Hyprixe to check the installed desktop and the running session. |
+| **Fedora** | Run `./verify.sh --profile fedora --dependencies --session` inside Hyprixe. Check `getenforce` when troubleshooting permissions. |
 | **NixOS** | Run `nix develop -c ./verify.sh --profile nixos` for the shared source and regression tests. Run `nix flake check` for module integration and use the shared commands below for the running session. |
 
 Start with the first relevant failure. Save your work before logging out,
@@ -28,6 +29,9 @@ the bar, restart the existing unit with `systemctl --user restart waybar.service
 
 - **Debian** — Run `./verify.sh --waybar --session` to check the deployed
   configuration and running bar.
+- **Fedora** — Confirm that the installed Waybar and Rofi pass the required
+  capability checks, and that your compositor packages use a single source.
+  [Fedora package setup](Fedora-Installation.md#review-the-package-sources)
 - **NixOS** — Check the unit and journal above for configuration or startup
   errors. Apply fixes to the host or Home Manager configuration through the
   normal [NixOS activation](NixOS-Installation.md#build-activate-and-log-in).
@@ -109,6 +113,14 @@ details before sharing them.
 See [Desktop](Desktop) for the shared layout and expected application behaviour.
 
 ## SDDM or restore failures
+
+On Fedora, the optional theme and its sync receiver have separate
+system backups. If SDDM already had administrator overrides, review the
+effective configuration before deploying the theme. Use
+`journalctl -b -u display-manager.service` for the greeter and
+`journalctl -b -u hyprixe-sddm-sync.service` for the receiver. Check SELinux
+denials with `sudo ausearch -m AVC,USER_AVC -ts recent` when audit tools
+are available. Keep enforcing mode active. [Fedora recovery](Fedora-Installation.md#optional-sddm-theme)
 
 If login fails, switch to a working text console.
 

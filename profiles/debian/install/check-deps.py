@@ -18,11 +18,12 @@ from wlogout_checks import runtime_errors as wlogout_runtime_errors
 from interactive_shell import dependencies as shell_dependencies
 from hyprland_version import assess
 from wallust import compatible as wallust_compatible
+from hyprixe_i18n import _
 
 commands = ('Hyprland', 'hyprctl', 'uwsm', 'hyprlock', 'hypridle', 'kitty', 'dolphin',
             'waybar', 'wlogout', 'rofi', 'awww', 'awww-daemon', 'jq', 'flock', 'wpctl',
             'wl-paste', 'wl-copy', 'cliphist', 'swaync', 'nm-connection-editor',
-            'pavucontrol', 'playerctl', 'brightnessctl',
+            'playerctl', 'brightnessctl',
             'grim', 'slurp', 'xdg-user-dir', 'dbus-update-activation-environment')
 missing = [c for c in commands if not shutil.which(c)]
 errors = []
@@ -49,6 +50,10 @@ try:
     from gi.repository import NM
 except (ImportError, ValueError):
     errors.append('The Hyprixe network panel requires gir1.2-nm-1.0.')
+try:
+    import pulsectl
+except (ImportError, OSError):
+    errors.append(_('The Hyprixe audio panel requires python3-pulsectl and libpulse.'))
 if missing:
     errors.append('Missing commands: ' + ', '.join(missing))
 if not Path('/usr/share/wayland-sessions/hyprland-uwsm.desktop').is_file():

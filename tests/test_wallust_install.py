@@ -20,7 +20,7 @@ class WallustInstallTests(unittest.TestCase):
         self.assertEqual(wallust.VERSION, '3.5.1')
         self.assertEqual(wallust.SHA256, '45afe16bc8c14dab61ff2acf885034664a6b917ca2ea874ff24eb5107d311ecc')
         self.assertNotIn('master', wallust.URL)
-        self.assertIn('--locked', (ROOT / 'profiles/debian/install/wallust.py').read_text())
+        self.assertIn('--locked', (ROOT / 'common/tools/wallust.py').read_text())
 
     def test_other_major_or_minor_versions_are_not_silently_accepted(self):
         for output, expected in (('wallust 3.5.1 (release)', True), ('wallust 2.10.0', False),

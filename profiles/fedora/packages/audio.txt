@@ -1,0 +1,2 @@
+pulseaudio-libs
+python3-pulsectl

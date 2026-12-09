@@ -13,7 +13,8 @@ import shutil
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
-from dolphin_config import THEME, THEME_FILES, SCHEME_NAME, SCHEME_FILE, read_ini
+from dolphin_config import THEME, THEME_FILES, SCHEME_ID, SCHEME_NAME, SCHEME_FILE, read_ini
+from hyprixe_i18n import _
 
 ERRORS = (OSError, ValueError, KeyError, configparser.Error, ET.ParseError)
 
@@ -73,22 +74,27 @@ def check_source(report, root):
             report(True, label)
 
 
-def runtime_errors():
+def runtime_errors(platform='debian'):
     errors = []
+    fedora = platform == 'fedora'
+    plugins = '/usr/lib64' if fedora else '/usr/lib'
     binary = shutil.which('dolphin')
     if not binary:
-        errors.append('Dolphin is missing; install the Debian dolphin package')
+        errors.append(_('Missing required dependency: {command}').format(command='dolphin')
+                      if fedora else 'Dolphin is missing; install the Debian dolphin package')
     else:
         try:
             links = subprocess.run(['ldd', binary], capture_output=True, text=True, timeout=10)
             if links.returncode or 'libQt6Widgets.so' not in links.stdout or 'libQt5Widgets.so' in links.stdout:
-                errors.append('Dolphin must link to Qt 6 Widgets (Debian 13 package)')
+                errors.append(_('Dolphin must link to Qt 6 Widgets.')
+                              if fedora else 'Dolphin must link to Qt 6 Widgets (Debian 13 package)')
         except (OSError, subprocess.TimeoutExpired) as exc:
             errors.append('Cannot inspect Dolphin Qt linkage: ' + str(exc))
-    if not list(Path('/usr/lib').glob('**/qt6/plugins/styles/libkvantum.so')):
-        errors.append('Qt 6 Kvantum style plugin missing; install qt6-style-kvantum')
+    if not list(Path(plugins).glob('**/qt6/plugins/styles/libkvantum.so')):
+        errors.append(_('Missing required dependency: {command}').format(command='kvantum')
+                      if fedora else 'Qt 6 Kvantum style plugin missing; install qt6-style-kvantum')
     for name in ('kf6/kio/thumbnail.so', 'kf6/thumbcreator/imagethumbnail.so', 'kf6/thumbcreator/jpegthumbnail.so'):
-        if not list(Path('/usr/lib').glob('**/qt6/plugins/' + name)):
+        if not list(Path(plugins).glob('**/qt6/plugins/' + name)):
             errors.append('Qt 6 preview plugin missing: ' + name + '; install kio-extras')
     if not shutil.which('udisksctl'):
         errors.append('Devices backend missing; install udisks2')
@@ -102,7 +108,7 @@ def check_installed(report, environ=None):
     data = Path(environ.get('XDG_DATA_HOME', home / '.local/share'))
     try:
         assert_theme(*(config / name for name in THEME_FILES))
-        if read_ini(config / 'dolphinrc').get('UiSettings', 'ColorScheme', fallback=None) != SCHEME_NAME:
+        if read_ini(config / 'dolphinrc').get('UiSettings', 'ColorScheme', fallback=None) not in (SCHEME_NAME, SCHEME_ID):
             raise ValueError('Dolphin per-application color scheme is not selected')
         assert_color_scheme(data / SCHEME_FILE)
         settings = read_ini(config / 'Kvantum/kvantum.kvconfig')
@@ -124,8 +130,8 @@ def check_installed(report, environ=None):
         report(True, 'Installed Dolphin-only Kvantum paint; no conflicting Qt style (interface not prescribed)')
 
 
-def check_runtime(report):
-    errors = runtime_errors()
+def check_runtime(report, platform='debian'):
+    errors = runtime_errors(platform)
     report(not errors, 'Dolphin Qt 6 linkage, previews and Kvantum plugin' + (': ' + '; '.join(errors) if errors else ''))
     probe = '''from PyQt6.QtCore import QCoreApplication
 from PyQt6.QtGui import QPalette

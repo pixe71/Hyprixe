@@ -8,7 +8,7 @@ changes colours; its stable wallpaper link supplies previews and the lockscreen.
 | Area | Contents |
 | --- | --- |
 | Left | Collapsible tray drawer, workspaces 1–4, per-window taskbar |
-| Center | CPU temperature/root-storage fallback, memory, CPU, Debian logo, time/date, idle inhibitor |
+| Center | CPU temperature/root-storage fallback, memory, CPU, distribution logo, time/date, idle inhibitor |
 | Right | Network, Bluetooth, audio, screen brightness, battery, power menu |
 
 Click the Waybar network icon or press **SUPER + N** to open the

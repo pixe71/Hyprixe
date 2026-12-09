@@ -67,7 +67,7 @@ lock. Running components reload centrally without closing terminals.
 | `$XDG_STATE_HOME/hyprixe/theme.json` | Persistent enabled preference, wallpaper path and hash |
 | `$XDG_CACHE_HOME/hyprixe/theme/current/` | Disposable palette and component fragments |
 | `$XDG_DATA_HOME/hyprixe/current-wallpaper` | Derived stable link for user components |
-| `/var/lib/hyprixe/theme/current/` | Separate Debian SDDM wallpaper/palette snapshot |
+| `/var/lib/hyprixe/theme/current/` | Separate SDDM wallpaper/palette snapshot for the Debian and Fedora installers |
 
 Unset XDG roots default to `~/.local/state`, `~/.cache` and `~/.local/share`.
 Keep the source image available. Login restores saved wallpaper/colours and
@@ -77,9 +77,9 @@ and published atomically, without rewriting repository files.
 
 ## SDDM and fallback
 
-SDDM reads a system copy, not your HOME. An unprivileged Debian receiver accepts
-validated images/palettes only from installer-enrolled users, with kernel UID
-authentication and fixed destinations. No permissive sudoers rule is installed.
+SDDM reads a system copy. The unprivileged receiver shared by the Debian and
+Fedora installers accepts validated images and palettes from enrolled users,
+with kernel UID authentication and fixed destinations.
 Exported images must belong to the user and are made public for the greeter.
 With multiple accounts, **the last successful authorized sync wins**.
 
@@ -97,7 +97,7 @@ silently enables the feature. See [Troubleshooting](Troubleshooting#dynamic-them
 
 ## Wallust and preview
 
-Debian installs **Wallust 3.5.1** from a pinned
+The Debian and Fedora build paths use **Wallust 3.5.1** from a pinned
 [source archive](https://static.crates.io/crates/wallust/wallust-3.5.1.crate),
 checks SHA-256 below, and builds with `cargo build --release --locked`:
 

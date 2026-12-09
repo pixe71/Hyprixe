@@ -1,15 +1,17 @@
 # Hyprixe
-![linux](https://img.shields.io/badge/Linux-FCC624?style=for-the-badge&logo=linux&logoColor=white)![debian](https://img.shields.io/badge/Debian-A81D33?style=for-the-badge&logo=debian&logoColor=white)![nixos](https://img.shields.io/badge/NixOS-5277C3?style=for-the-badge&logo=nixos&logoColor=white)
+![linux](https://img.shields.io/badge/Linux-FCC624?style=for-the-badge&logo=linux&logoColor=white)![debian](https://img.shields.io/badge/Debian-A81D33?style=for-the-badge&logo=debian&logoColor=white)![nixos](https://img.shields.io/badge/NixOS-5277C3?style=for-the-badge&logo=nixos&logoColor=white)![fedora](https://img.shields.io/badge/Fedora-294172?style=for-the-badge&logo=fedora&logoColor=white)
 
 A Hyprland desktop built on KoolDots and managed by UWSM.
-Hyprixe shares one desktop configuration across **Debian 13 Trixie** and
-**NixOS 26.05**.
+Hyprixe shares one desktop configuration across **Debian 13 Trixie**,
+**NixOS 26.05** and the **Fedora Linux 45 preview**.
 
 ## Preview
 
 | Desktop | Application launcher | Session menu |
 | --- | --- | --- |
 | ![Home](docs/screenshots/screenshot1.png) | ![Rofi launcher](docs/screenshots/screenshot2.png) | ![Wlogout](docs/screenshots/screenshot3.png) |
+
+[Fedora VM screenshots](docs/wiki/Fedora-Installation.md#fedora-screenshots)
 
 ## Overview
 
@@ -26,8 +28,9 @@ Hyprixe uses a shared Core under `common/` and platform integrations under
 | --- | --- | --- |
 | Debian 13 Trixie | Native or VMware installer with dated file backups | [Debian guide](docs/wiki/Debian-Installation.md) |
 | NixOS 26.05 · Home Manager release-26.05 · `x86_64-linux` | Declarative Flake modules with generation rollback | [NixOS guide](docs/wiki/NixOS-Installation.md) |
+| Fedora Linux 45 · `x86_64` · preview | DNF/RPM installation with file-level backups | [Fedora guide](docs/wiki/Fedora-Installation.md) |
 
-Both profiles use Hyprland with UWSM. The validated NixOS login setup uses
+The profiles use Hyprland with UWSM. The validated NixOS login setup uses
 SDDM with its X11 greeter. [Architecture](docs/wiki/Architecture.md)
 
 ## Features
@@ -38,6 +41,7 @@ SDDM with its X11 greeter. [Architecture](docs/wiki/Architecture.md)
 - Rofi applications and window menus with wallpaper/sidebar; compact clipboard history.
 - [Display projection](docs/wiki/Display-Projection.md) with four modes and automatic rollback if a change goes unconfirmed.
 - Native [network](docs/wiki/Network.md) and [Bluetooth](docs/wiki/Bluetooth.md) panels, accessible from Waybar and keyboard shortcuts.
+- Native [audio panel](docs/wiki/Audio.md) for devices, application volumes, stream routing and Bluetooth audio profiles.
 - Desktop interfaces in English, French, Spanish and German. [Internationalization guide](docs/wiki/Internationalization.md)
 - Four-action Wlogout menu: Lock, Logout, Shutdown and Reboot, with confirmations.
 - Kitty with Zsh, pinned upstream Powerlevel10k, autosuggestions and syntax highlighting.
@@ -83,7 +87,8 @@ See the [Dynamic Wallpaper Theming guide](docs/wiki/Dynamic-Theming.md) for comm
 | Notifications / wallpaper | SwayNC, awww |
 | Clipboard / screenshots | cliphist, wl-clipboard, grim, slurp |
 | Network / Bluetooth panels | GTK 3, NetworkManager through libnm, BlueZ through D-Bus |
-| Installation / validation | Debian Bash entrypoints, NixOS Flake, Python helpers and isolated tests |
+| Audio panel | GTK 3, PipeWire through libpulse, WirePlumber |
+| Installation / validation | Debian and Fedora Bash entrypoints, NixOS Flake, Python helpers and isolated tests |
 
 Hyprixe scripts remain **Bash**, regardless of the interactive shell.
 
@@ -117,6 +122,13 @@ cd Hyprixe
 The installer configures SDDM and sets the account's login shell to Zsh after
 validation. See the [Debian installation options](docs/wiki/Debian-Installation.md#options)
 for VMware, dry runs, reuse of prepared dependencies and component-only updates.
+
+### Install on Fedora
+
+Use the Fedora guide to review the compositor package source and preview the
+deployment with `./install.sh native --dry-run`. The guide covers the
+optional SDDM theme, package checks and the scope of the preview.
+[Fedora installation guide](docs/wiki/Fedora-Installation.md)
 
 ### Install on NixOS
 
@@ -156,6 +168,7 @@ the wallpaper services.
 | `SUPER + Return` | Kitty |
 | `SUPER + Space` | Rofi application launcher |
 | `SUPER + P` | [Display projection](docs/wiki/Display-Projection.md) (`hyprixe-display`) |
+| `SUPER + A` | [Audio panel](docs/wiki/Audio.md) (`hyprixe-audio`) |
 | `SUPER + N` | [Network panel](docs/wiki/Network.md) (`hyprixe-network`) |
 | `SUPER + B` | [Bluetooth panel](docs/wiki/Bluetooth.md) (`hyprixe-bluetooth`) |
 | `SUPER + E` | Dolphin |
@@ -190,6 +203,12 @@ touchpad gesture.
 
 A clean run ends with `RESULT: 0 failed check(s)`. A `SKIPPED` result
 identifies an optional or interactive check that still needs separate validation.
+
+### Verify on Fedora
+
+Run `./verify.sh --profile fedora`. Add `--dependencies --session` inside the
+installed graphical session.
+[Fedora validation guide](docs/wiki/Fedora-Installation.md#validation-and-hardware-checks)
 
 ### Verify on NixOS
 
@@ -238,6 +257,7 @@ architecture evolves.
 
 - [x] Debian 13 support
 - [x] NixOS 26.05 support on `x86_64-linux`
+- [ ] Complete session and hardware validation for the Fedora Linux 45 preview
 - [x] Core + Profiles architecture
 - [x] Native and VMware installation profiles
 - [x] Frosted Glass desktop theme

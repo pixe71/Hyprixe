@@ -4,11 +4,13 @@
 
 - [Installation on Debian 13](Debian-Installation)
 - [Installation on NixOS](NixOS-Installation)
+- [Installation on Fedora Linux](Fedora-Installation)
 - [Keybindings](Keybindings)
 
 **Desktop**
 
 - [Desktop components](Desktop)
+- [Audio](Audio)
 - [Display projection](Display-Projection)
 - [Dynamic wallpaper theming](Dynamic-Theming)
 - [Customization](Customization)

@@ -24,7 +24,7 @@ class Message:
 
 
 def sources():
-    for root in ('common', 'profiles/debian'):
+    for root in ('common', 'profiles/debian', 'profiles/fedora', 'scripts'):
         yield from (path for path in (REPO / root).rglob('*')
                     if path.is_file() and path.suffix in ('.py', '.sh', '.lua', '.qml'))
     yield from (REPO / 'common/local/bin').iterdir()

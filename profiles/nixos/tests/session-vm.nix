@@ -1014,6 +1014,14 @@ in
         machine.screenshot("hyprixe-bluetooth-no-daemon")
         machine.send_key("esc")
         wait_session(layer("hyprixe-bluetooth", 0))
+    with subtest("Audio menu opens and reuses a single Wayland surface"):
+        in_session("command -v hyprixe-audio")
+        machine.send_key("meta_l-q")  # Physical QEMU Q is logical A on AZERTY.
+        wait_session(layer("hyprixe-audio"))
+        in_session("hyprixe-audio & hyprixe-audio & wait")
+        wait_session(layer("hyprixe-audio"))
+        machine.send_key("esc")
+        wait_session(layer("hyprixe-audio", 0))
     with subtest("Display projection rolls back a native mirror on timeout and worker update"):
         in_session("command -v hyprixe-display")
         open_projection()

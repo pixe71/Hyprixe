@@ -272,11 +272,14 @@ class RuntimeTests(unittest.TestCase):
         self.assertFalse(any(c[0] in ('awww', 'awww-daemon') or 'start' in c for c in self.calls()))
 
     def test_gui_launchers_use_uwsm_scopes_and_preserve_arguments(self):
+        overlay = 'entry { placeholder: "Fixture"; }'
+        write_mock(self.root / 'bin/hyprixe-i18n', f'print({overlay!r})')
         cases = [('LaunchApp.sh', ['dolphin', '/folder with spaces'], ['dolphin', '/folder with spaces']),
                  ('LaunchTerminal.sh', ['--directory', '/folder with spaces'],
                   ['kitty', '--directory', '/folder with spaces']),
                  ('RofiLauncher.sh', [], ['rofi', '-hyprixe-launcher', '-config',
-                                         str(source_path(ROOT, '.config/hypr/rofi/config-launcher.rasi')), '-show', 'drun'])]
+                                         str(source_path(ROOT, '.config/hypr/rofi/config-launcher.rasi')),
+                                         '-theme-str', overlay, '-show', 'drun'])]
         for name, args, expected in cases:
             with self.subTest(name=name):
                 (self.root / 'calls').write_text('')

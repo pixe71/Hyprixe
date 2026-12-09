@@ -10,11 +10,11 @@ def registry(root):
     for path in sorted((root / 'profiles').glob('*/profile.json')):
         data = json.loads(path.read_text())
         name = path.parent.name
-        if data.get('id') != name or data.get('status') not in ('supported', 'planned'):
+        if data.get('id') != name or data.get('status') not in ('supported', 'preview', 'planned'):
             raise ValueError('Invalid platform metadata: ' + str(path))
         if data.get('common_source') != 'common':
             raise ValueError('Profiles must consume common/: ' + name)
-        if data['status'] == 'supported':
+        if data['status'] in ('supported', 'preview'):
             if 'flake' in data:
                 flake = data['flake']
                 keys = ('entrypoint', 'lockfile', 'system_module', 'home_module', 'checks')

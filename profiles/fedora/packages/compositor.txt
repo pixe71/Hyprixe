@@ -1,0 +1,8 @@
+awww
+hypridle
+hyprland
+hyprland-guiutils
+hyprland-uwsm
+hyprlock
+uwsm
+xdg-desktop-portal-hyprland

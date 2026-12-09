@@ -126,7 +126,7 @@ def merge_ini(old, updates):
     return ''.join(lines)
 
 
-def payload(roots, profile, runtime=None, dolphin_only=False, waybar_only=False, *, home):
+def payload(roots, profile, runtime=None, dolphin_only=False, waybar_only=False, *, home, platform='debian'):
     # Environment lookup belongs exclusively to locations(), at the CLI boundary.
     # Every renderer/helper below uses the explicit deployment target.
     home = Path(home)
@@ -154,10 +154,10 @@ def payload(roots, profile, runtime=None, dolphin_only=False, waybar_only=False,
         for name in ('HyprixeDebian.ttf', 'LICENSE.txt', 'README.md'):
             source = source_path(REPO, '.local/share/fonts/hyprixe') / name
             result[roots['data'] / 'fonts/hyprixe' / name] = (source.read_bytes(), 0o644)
-        for name in ('hyprixe-brightness-popup', 'hyprixe-network', 'hyprixe-bluetooth', 'hyprixe-i18n'):
+        for name in ('hyprixe-brightness-popup', 'hyprixe-network', 'hyprixe-bluetooth', 'hyprixe-audio', 'hyprixe-i18n'):
             helper = '.local/bin/' + name
             result[home / helper] = (source_path(REPO, helper).read_bytes(), 0o755)
-        for folder in ('network', 'bluetooth', 'panels'):
+        for folder in ('network', 'bluetooth', 'audio', 'panels'):
             resource = Path('hyprixe') / folder
             directory = source_path(REPO, '.local/share/' + resource.as_posix())
             for source in sorted(directory.glob('*.py')):
@@ -177,13 +177,13 @@ def payload(roots, profile, runtime=None, dolphin_only=False, waybar_only=False,
     validate_wlogout(source_path(REPO, '.config'))
     result = locale_payload(roots['data'])
     destinations = dict(roots, home=home)
-    for source, namespace, relative in mapped_files(REPO):
+    for source, namespace, relative in mapped_files(REPO, platform):
         target = destinations[namespace] / relative
         if namespace == 'config' and relative == Path('dolphinrc') and target.exists():
             continue  # Preserve existing personal Dolphin layout.
         if namespace == 'data' and relative == Path('kxmlgui5/dolphin/dolphinui.rc') and target.exists():
             continue
-        data = shell_bytes(REPO, relative.name) if source.parent == REPO / 'common/shell' else source.read_bytes()
+        data = shell_bytes(REPO, relative.name, platform) if source.parent == REPO / 'common/shell' else source.read_bytes()
         mode = 0o755 if (namespace == 'config' and source.suffix == '.sh') or namespace == 'home' and relative.parent == Path('.local/bin') else 0o644
         result[target] = (data, mode)
     result.update(shell_assets.payload(home, roots['data'], runtime))
@@ -222,7 +222,8 @@ def payload(roots, profile, runtime=None, dolphin_only=False, waybar_only=False,
             source = Path(runtime) / name
             if source.is_file():
                 result[home / '.local/bin' / name] = (source.read_bytes(), 0o755)
-    result.update(dolphin_config.payload(REPO, roots, merge_ini, default_theme='Frosted-Glass'))
+    scheme = dolphin_config.SCHEME_ID if platform == 'fedora' else dolphin_config.SCHEME_NAME
+    result.update(dolphin_config.payload(REPO, roots, merge_ini, default_theme='Frosted-Glass', scheme=scheme))
     # Installation-time validated defaults survive later template corruption.
     import sys
     sys.path.insert(0, str(REPO / 'common/theme'))

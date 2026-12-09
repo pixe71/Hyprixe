@@ -18,6 +18,7 @@ THEME = 'Frosted-Glass-Dolphin'
 THEME_FILES = tuple(f'Kvantum/{THEME}/{THEME}.{suffix}' for suffix in ('kvconfig', 'svg'))
 SCHEME_FILE = 'color-schemes/HyprixeFrostedDolphin.colors'
 SCHEME_NAME = 'Hyprixe Frosted Dolphin'
+SCHEME_ID = Path(SCHEME_FILE).stem
 VIEW_XATTR = 'user.kde.fm.viewproperties#1'
 
 
@@ -74,7 +75,7 @@ def remove_key(text, section, key):
     return ''.join(output)
 
 
-def payload(repo, roots, merge_ini, default_theme=None):
+def payload(repo, roots, merge_ini, default_theme=None, scheme=SCHEME_NAME):
     repo = Path(repo)
     result = {roots['config'] / name: ((source_path(repo, '.config') / name).read_bytes(), 0o644) for name in THEME_FILES}
     target = roots['config'] / 'Kvantum/kvantum.kvconfig'
@@ -98,5 +99,5 @@ def payload(repo, roots, merge_ini, default_theme=None):
     result[roots['data'] / SCHEME_FILE] = ((source_path(repo, '.local/share') / SCHEME_FILE).read_bytes(), 0o644)
     target = roots['config'] / 'dolphinrc'
     old = target.read_text() if target.is_file() else (source_path(repo, '.config/dolphinrc')).read_text() if default_theme else ''
-    result[target] = (merge_ini(old, {'UiSettings': {'ColorScheme': SCHEME_NAME}}).encode(), 0o644)
+    result[target] = (merge_ini(old, {'UiSettings': {'ColorScheme': scheme}}).encode(), 0o644)
     return result

@@ -9,6 +9,8 @@ from hyprixe_i18n import _
 import os
 from pathlib import Path
 import pwd
+import re
+import shlex
 import shutil
 import subprocess
 
@@ -21,27 +23,32 @@ print -r -- HYPRIXE_ZSH_OK
 '''
 
 
-def dependencies():
+def dependencies(platform='debian'):
     errors = []
     binary = shutil.which('zsh')
     if not binary:
-        errors.append('Zsh missing; install the Debian zsh package')
+        errors.append('Zsh missing; install the zsh package')
     else:
         result = subprocess.run([binary, '--version'], capture_output=True, text=True, timeout=15)
         if result.returncode or not result.stdout.startswith('zsh '):
             errors.append('zsh --version failed')
-    for name in PLUGINS:
+    for name in PLUGINS if platform == 'debian' else profile_metadata(platform)['zsh_plugins'].values():
         if not Path(name).is_file():
-            errors.append('Debian Zsh plugin missing: ' + name)
+            errors.append('Zsh plugin missing: ' + name)
     return errors
 
 
-def startup(home, roots):
+def startup(home, roots, terminal=False):
     env = dict(os.environ, HOME=str(home), XDG_CACHE_HOME=str(roots.get('cache', home / '.cache')), XDG_CONFIG_HOME=str(roots['config']),
                XDG_DATA_HOME=str(roots['data']), XDG_STATE_HOME=str(roots['state']), TERM='xterm-256color')
-    result = subprocess.run([shutil.which('zsh') or '/usr/bin/zsh', '-lic', PROBE], env=env,
+    command = [shutil.which('zsh') or '/usr/bin/zsh', '-lic', PROBE]
+    if terminal:
+        # Fedora's Zsh and gitstatus need a controlling terminal for job control.
+        command = ['script', '-qefc', shlex.join(command), '/dev/null']
+    result = subprocess.run(command, env=env,
                             cwd=home, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=30)
-    if result.returncode or result.stdout.strip() != 'HYPRIXE_ZSH_OK' or result.stderr.strip():
+    output = re.sub(r'\x1b\[[0-?]*[ -/]*[@-~]', '', result.stdout) if terminal else result.stdout
+    if result.returncode or output.strip() != 'HYPRIXE_ZSH_OK' or result.stderr.strip():
         raise ValueError(_('Zsh startup failed; login shell unchanged. Check .zshenv/.zprofile/ZDOTDIR and plugins: ') +
                          (result.stderr or result.stdout or f'exit {result.returncode}').strip())
 

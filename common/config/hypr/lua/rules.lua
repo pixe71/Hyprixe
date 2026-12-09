@@ -7,3 +7,4 @@ end
 hl.layer_rule({ name = "frosted-brightness-popup", match = { namespace = "^hyprixe-brightness-popup$" }, blur = true, ignore_alpha = 0 })
 hl.layer_rule({ name = "frosted-network", match = { namespace = "^hyprixe-network$" }, blur = true, ignore_alpha = 0 })
 hl.layer_rule({ name = "frosted-bluetooth", match = { namespace = "^hyprixe-bluetooth$" }, blur = true, ignore_alpha = 0 })
+hl.layer_rule({ name = "frosted-audio", match = { namespace = "^hyprixe-audio$" }, blur = true, ignore_alpha = 0 })

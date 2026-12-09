@@ -22,6 +22,21 @@ dependencies and assets. Use a normal install when any are missing. Re-running
 the installer backs up changed managed files and skips identical files. Debian
 package upgrades are a separate operation. [Debian installation](Debian-Installation.md#install)
 
+### Update on Fedora
+
+Save your local changes, close Dolphin, and update your checkout. Preview
+the managed-file changes before applying them.
+
+```bash
+./install.sh native --update --dry-run --with-copr --build-runtime
+./install.sh native --update --with-copr --build-runtime
+```
+
+Use the same hardware mode and repository choice as the original
+installation. `--update` limits DNF upgrades to the selected package sets
+and their dependencies. `--no-packages` reapplies the managed desktop using
+the installed runtime. [Fedora package and restore guide](Fedora-Installation.md#update-and-restore)
+
 ### Update on NixOS
 
 Save the host configuration and `flake.lock` together before updating. For a
@@ -122,6 +137,16 @@ Additional options include `--sddm`, `--waybar`, `--dolphin`, `--session --diagn
 `--profile debian`. Use `./verify.sh --help` to check which options can be
 combined, and run the full suite after a scoped check for wider coverage.
 
+### Verify on Fedora
+
+```bash
+./verify.sh --profile fedora
+./verify.sh --profile fedora --dependencies --session
+```
+
+Use the session command inside UWSM. Add `--sddm` if you installed the
+optional greeter theme. [Fedora validation guide](Fedora-Installation.md#validation-and-hardware-checks)
+
 ### Verify on NixOS
 
 From the Hyprixe checkout, run the Core suite and the module integration checks.
@@ -188,6 +213,18 @@ Dolphin files before restoring their originals. A separate one-time interface
 rollback uses `--dolphin-only --restore-dolphin-interface --interface-backup=ID`.
 Preview and inspect the chosen backup first; neither option permits overwriting
 unrelated edited applications.
+
+### Restore on Fedora
+
+```bash
+./uninstall.sh --list
+./uninstall.sh --backup BACKUP_ID --dry-run
+./uninstall.sh --backup BACKUP_ID
+```
+
+Use `--all` to restore completed Fedora transactions from newest to oldest.
+Save any edits reported as conflicts before restoring. The optional greeter
+uses the separate `--sddm-only` backup list. [Fedora recovery guide](Fedora-Installation.md#update-and-restore)
 
 ### Restore on NixOS
 

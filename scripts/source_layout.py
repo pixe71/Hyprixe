@@ -26,8 +26,6 @@ PREFIXES = {
     'profiles/vmware': 'common/hardware/vmware',
     'profiles/vmware/packages.txt': 'profiles/debian/packages/vmware.txt',
     '.config/hypr/scripts/Polkit.sh': 'profiles/debian/config/hypr/scripts/Polkit.sh',
-    '.config/systemd/user/hypridle.service.d/hyprixe.conf':
-        'profiles/debian/config/systemd/user/hypridle.service.d/hyprixe.conf',
     'scripts/shell_assets.py': 'common/tools/shell_assets.py',
     'scripts/shell-sources.json': 'common/assets/shell-sources.json',
     **{'scripts/' + name: BACKEND + '/' + name for name in BACKEND_FILES},
@@ -105,12 +103,12 @@ def configure_imports():
 
 
 def profile_metadata(name):
-    if name not in ('debian', 'nixos'):
+    if name not in ('debian', 'fedora', 'nixos'):
         raise ValueError('Unknown platform profile: ' + name)
     return json.loads((ROOT / 'profiles' / name / 'profile.json').read_text())
 
 
-def detect_profile(os_release=Path('/etc/os-release')):
+def detect_profile(os_release=Path('/etc/os-release'), ostree=Path('/run/ostree-booted')):
     try:
         values = dict(line.split('=', 1) for line in os_release.read_text().splitlines()
                       if '=' in line and not line.startswith('#'))
@@ -119,6 +117,12 @@ def detect_profile(os_release=Path('/etc/os-release')):
     values = {k: v.strip('"\'') for k, v in values.items()}
     if values.get('ID') == 'debian' and values.get('VERSION_ID') == '13':
         return 'debian'
+    if (values.get('ID') == 'fedora' and values.get('VERSION_ID') == '45' and not ostree.exists()
+            and values.get('VARIANT_ID', '').lower() not in
+            ('silverblue', 'kinoite', 'atomic', 'sway-atomic', 'budgie-atomic', 'cosmic-atomic', 'coreos', 'iot', 'rawhide')
+            and values.get('RELEASE_TYPE', 'stable') == 'stable'
+            and values.get('OSTREE_VERSION') is None):
+        return 'fedora'
     if values.get('ID') == 'nixos':
         return 'nixos'
     return None

@@ -1,0 +1,23 @@
+name: Fedora profile
+on:
+  push:
+  pull_request:
+
+jobs:
+  source-and-packages:
+    runs-on: ubuntu-latest
+    container: registry.fedoraproject.org/fedora:45
+    steps:
+      - name: Install source check dependencies
+        run: dnf -y install git bash jq util-linux python3 python3-pillow gettext lua ShellCheck
+      - uses: actions/checkout@v4
+      - name: Resolve Fedora RPMs
+        run: |
+          mapfile -t rpm_names < <(cat profiles/fedora/packages/{runtime,sddm,vmware,audio}.txt)
+          dnf --repo=fedora --repo=updates repoquery --available --queryformat "%{name}\n" "${rpm_names[@]}" > /tmp/hyprixe-rpms
+          for package in "${rpm_names[@]}"; do grep -Fx "$package" /tmp/hyprixe-rpms >/dev/null; done
+      - name: Run source and Fedora deployment checks
+        run: |
+          bash ./install.sh native --dry-run
+          bash ./verify.sh --profile fedora
+          python3 -B scripts/i18n.py check

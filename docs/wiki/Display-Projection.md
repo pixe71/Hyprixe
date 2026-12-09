@@ -55,7 +55,7 @@ Escape, closing or losing the prompt, a timeout or an IPC failure restores
 the previous configuration. The user service owns the timer independently
 of Rofi. Open requests share one service per compositor.
 
-After a Debian redeploy or a NixOS activation, the next **Super + P** or
+After a Debian or Fedora redeploy, or a NixOS activation, the next **Super + P** or
 `hyprixe-display` checks the worker's program fingerprint. A changed
 program replaces that compositor's worker through systemd. The old worker
 cancels any pending preview before it exits, and its replacement can finish

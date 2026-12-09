@@ -31,9 +31,19 @@ def registry():
 
 class RegistryTests(unittest.TestCase):
     def test_complete_native_registry_and_physical_workspace_codes(self):
-        self.assertEqual(len(EXPECTED), 71)
-        self.assertEqual(len({b.chord for b in EXPECTED}), 71)
+        self.assertEqual(len(EXPECTED), 72)
+        self.assertEqual(len({b.chord for b in EXPECTED}), 72)
         self.assertEqual(registry_errors(registry()), [])
+
+    def test_native_dispatcher_labels_keep_lua_registry_validation(self):
+        rows = registry()
+        rows[0]['dispatcher'] = 'HL.Dispatcher(exec_cmd)'
+        next(row for row in rows if row['description'] == PREFIX + 'ALT + Tab')['dispatcher'] = 'function: 0x1acd'
+        self.assertEqual(registry_errors(rows), [])
+        rows[0]['arg'] = '0'
+        self.assertTrue(any('invalid/removed' in error for error in registry_errors(rows)))
+        rows[0]['dispatcher'] = 'exec'
+        self.assertTrue(any('expected a Lua dispatcher' in error for error in registry_errors(rows)))
 
     def test_missing_alt_tab_and_legacy_descriptions_fail(self):
         rows = registry()
