@@ -23,6 +23,19 @@ import interactive_shell as shell
 import shell_assets as assets
 
 
+@unittest.skipUnless(shutil.which('zsh'), 'Zsh is required to load the prompt configuration')
+class PromptTests(unittest.TestCase):
+    def test_prompt_clears_the_legacy_os_icon_override(self):
+        with tempfile.TemporaryDirectory() as home:
+            result = subprocess.run(
+                ['zsh', '-fc', 'typeset -g POWERLEVEL9K_OS_ICON_CONTENT_EXPANSION=legacy; '
+                 'source "$1" && (( ! ${+POWERLEVEL9K_OS_ICON_CONTENT_EXPANSION} ))',
+                 'zsh', str(source_path(ROOT, '.p10k.zsh'))],
+                env=dict(os.environ, HOME=home), capture_output=True, text=True, timeout=15,
+            )
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+
 class AssetTests(unittest.TestCase):
     def tree(self, folder):
         pin = f'uname_s_glob="linux"; uname_m_glob="{assets.machine()}"; file="gitstatusd-linux-${{uname_m}}"; version="v1.5.4"; sha256="' + 'a' * 64 + '";'

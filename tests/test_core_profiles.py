@@ -353,6 +353,11 @@ class DebianEquivalenceTests(unittest.TestCase):
                             self.assertNotIn(target, payload)
                     actual = {}
                     for target, (data, mode) in payload.items():
+                        if target == home / '.p10k.zsh':
+                            # Compare the rest of the prompt against the frozen design.
+                            native_icon = b'  unset POWERLEVEL9K_OS_ICON_CONTENT_EXPANSION\n'
+                            self.assertEqual(data.count(native_icon), 1)
+                            data = data.replace(native_icon, "  typeset -g POWERLEVEL9K_OS_ICON_CONTENT_EXPANSION=''\n".encode())
                         if target == roots['config'] / 'hypr/hyprland.lua':
                             module = b'"lua/display.lua", '
                             self.assertEqual(data.count(module), 1)
