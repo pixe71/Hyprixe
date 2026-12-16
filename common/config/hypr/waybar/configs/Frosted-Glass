@@ -208,6 +208,7 @@
       ""
     ],
     "tooltip-format": "Battery: {capacity}% · {time}",
-    "tooltip-format-charging": "Charging: {capacity}% · {time}"
+    "tooltip-format-charging": "Charging: {capacity}% · {time}",
+    "on-click": "\"$HOME/.local/bin/hyprixe-power\""
   }
 }

@@ -65,7 +65,11 @@ msgstr "Offizielle Debian-Backports hinzugefügt: {path}"
 msgid "Address"
 msgstr "Adresse"
 
-#: common/config/hypr/lua/keybinds.lua:104
+#: common/local/share/hyprixe/power/power_ui.py:226
+msgid "All batteries"
+msgstr "Alle Akkus"
+
+#: common/config/hypr/lua/keybinds.lua:105
 msgid "All windows (Rofi)"
 msgstr "Alle Fenster (Rofi)"
 
@@ -91,11 +95,11 @@ msgstr "Kopplung mit {device} erlauben?"
 msgid "Allow {device} to use {service}?"
 msgstr "{device} die Nutzung von {service} erlauben?"
 
-#: profiles/debian/install/deploy.py:393
+#: profiles/debian/install/deploy.py:394
 msgid "Already up to date; no additional backup created."
 msgstr "Bereits aktuell, keine zusätzliche Sicherung erstellt."
 
-#: profiles/debian/install/deploy.py:547
+#: profiles/debian/install/deploy.py:548
 msgid "Also deploy the system SDDM theme through sudo"
 msgstr "Bereitstellen Sie auch das System-SDDM-Thema über sudo"
 
@@ -167,6 +171,10 @@ msgstr "Audioausgabe (A2DP)"
 msgid "Audio source (A2DP)"
 msgstr "Audioquelle (A2DP)"
 
+#: common/local/share/hyprixe/power/power_backend.py:241
+msgid "Authorization was denied or cancelled."
+msgstr "Die Autorisierung wurde verweigert oder abgebrochen."
+
 #: common/local/share/hyprixe/network/ip_editor.py:19 common/local/share/hyprixe/network/ui.py:528
 msgid "Automatic"
 msgstr "Automatisch"
@@ -198,20 +206,20 @@ msgstr "Zurück"
 msgid "Backlight device unavailable."
 msgstr "Hintergrundbeleuchtung nicht verfügbar."
 
-#: profiles/debian/install/deploy.py:555
+#: profiles/debian/install/deploy.py:556
 msgid "Backup ID (default: most recent unrestored transaction)"
 msgstr "Backup-ID (Standard: jüngste nicht wiederhergestellte Transaktion)"
 
-#: profiles/debian/install/deploy.py:246
+#: profiles/debian/install/deploy.py:247
 msgid "Backup belongs to a different HOME"
 msgstr "Die Sicherung gehört zu einem anderen HOME."
 
-#: profiles/debian/install/deploy.py:275
+#: profiles/debian/install/deploy.py:276
 #, python-brace-format
 msgid "Backup is missing or corrupt: {saved}"
 msgstr "Backup fehlt oder ist beschädigt: {saved}"
 
-#: profiles/debian/install/deploy.py:456
+#: profiles/debian/install/deploy.py:457
 msgid "Backup:"
 msgstr "Sicherung:"
 
@@ -219,13 +227,45 @@ msgstr "Sicherung:"
 msgid "Balance"
 msgstr "Balance"
 
-#: common/local/share/hyprixe/bluetooth/bt_ui.py:396
+#: common/local/share/hyprixe/power/power_ui.py:17
+msgid "Balanced"
+msgstr "Ausgewogen"
+
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:396 common/local/share/hyprixe/power/power_ui.py:101 common/local/share/hyprixe/power/power_ui.py:98
 msgid "Battery"
 msgstr "Akku"
+
+#: common/local/share/hyprixe/power/power_ui.py:107
+msgid "Battery charge"
+msgstr "Akkuladung"
+
+#: scripts/waybar_checks.py:48
+msgid "Battery click must open the Hyprixe power panel"
+msgstr "Ein Klick auf den Akku muss das Hyprixe-Energiepanel öffnen"
+
+#: common/local/share/hyprixe/power/power_ui.py:111
+msgid "Battery details"
+msgstr "Akkudetails"
+
+#: common/local/share/hyprixe/power/power_ui.py:140
+msgid "Battery health"
+msgstr "Akkuzustand"
+
+#: common/local/share/hyprixe/power/power_ui.py:116
+msgid "Battery protection"
+msgstr "Akkuschutz"
 
 #: common/local/share/hyprixe/bluetooth/bt_model.py:31
 msgid "Battery service"
 msgstr "Akkudienst"
+
+#: common/local/share/hyprixe/power/power_ui.py:246
+msgid "Battery service unavailable."
+msgstr "Akkudienst nicht verfügbar."
+
+#: common/local/share/hyprixe/power/power_ui.py:201
+msgid "Battery-aware mode"
+msgstr "Akkustand berücksichtigen"
 
 #: common/config/hypr/waybar/configs/Frosted-Glass:210
 #, python-brace-format
@@ -411,6 +451,18 @@ msgstr "Kopplungseinstellungen werden geändert …"
 msgid "Changing visibility…"
 msgstr "Sichtbarkeit wird geändert …"
 
+#: common/local/share/hyprixe/power/power_backend.py:209 common/local/share/hyprixe/power/power_ui.py:306
+msgid "Charge controls are unavailable for this battery."
+msgstr "Für diesen Akku sind keine Ladesteuerungen verfügbar."
+
+#: common/local/share/hyprixe/power/power_ui.py:141
+msgid "Charge cycles"
+msgstr "Ladezyklen"
+
+#: common/local/share/hyprixe/power/power_ui.py:18
+msgid "Charging"
+msgstr "Wird geladen"
+
 #: common/config/hypr/waybar/configs/Frosted-Glass:211
 #, python-brace-format
 msgid "Charging: {capacity}% · {time}"
@@ -468,7 +520,7 @@ msgstr "Clipboard-Manager: der erforderliche Befehl {command} ist nicht installi
 msgid "Clipboard manager: rofi exited unexpectedly ({status})."
 msgstr "Clipboard-Manager: Rofi ist unerwartet ausgegangen ({status})."
 
-#: common/local/share/hyprixe/audio/audio_ui.py:231 common/local/share/hyprixe/bluetooth/bt_ui.py:162
+#: common/local/share/hyprixe/audio/audio_ui.py:231 common/local/share/hyprixe/bluetooth/bt_ui.py:162 common/local/share/hyprixe/power/power_ui.py:83
 msgid "Close"
 msgstr "Schließen"
 
@@ -480,6 +532,21 @@ msgstr "Schließen (Esc)"
 msgid "Close all Dolphin windows/processes before updating its theme or restoring its interface; otherwise Dolphin may overwrite preferences on exit."
 msgstr "Schließen Sie alle Dolphin-Fenster/Prozesse, bevor Sie das Thema aktualisieren oder die Schnittstelle wiederherstellen; ansonsten kann Dolphin bei dem Ausgang die Präferenzen überschreiben."
 
+#: common/local/share/hyprixe/power/power_ui.py:217
+#, python-brace-format
+msgid "Close lid on AC · {action}"
+msgstr "Deckel am Netz zuklappen · {action}"
+
+#: common/local/share/hyprixe/power/power_ui.py:216
+#, python-brace-format
+msgid "Close lid on battery · {action}"
+msgstr "Deckel im Akkubetrieb zuklappen · {action}"
+
+#: common/local/share/hyprixe/power/power_ui.py:218
+#, python-brace-format
+msgid "Close lid while docked · {action}"
+msgstr "Deckel an der Dockingstation zuklappen · {action}"
+
 #: common/config/hypr/lua/keybinds.lua:35
 msgid "Close window"
 msgstr "Fenster schließen"
@@ -488,11 +555,11 @@ msgstr "Fenster schließen"
 msgid "Comma-separated addresses"
 msgstr "Durch Kommas getrennte Adressen"
 
-#: profiles/debian/install/deploy.py:561
+#: profiles/debian/install/deploy.py:562
 msgid "Component-only installation cannot deploy another component or SDDM"
 msgstr "Eine Einrichtung mit nur einem Bauteil kann keinen anderen Bauteil oder SDDM einsetzen"
 
-#: profiles/debian/install/deploy.py:563
+#: profiles/debian/install/deploy.py:564
 msgid "Component-only installation must not change the login shell"
 msgstr "Die Installation mit nur Komponenten darf die Login-Shell nicht ändern"
 
@@ -548,6 +615,10 @@ msgstr "Verbindung zu BlueZ wird hergestellt …"
 msgid "Connecting to NetworkManager…"
 msgstr "Verbindung mit NetworkManager wird hergestellt…"
 
+#: common/local/share/hyprixe/power/power_ui.py:246
+msgid "Connecting to power services…"
+msgstr "Verbindung zu den Energiediensten wird hergestellt …"
+
 #: common/local/share/hyprixe/audio/audio_ui.py:396
 msgid "Connecting to the audio service…"
 msgstr "Verbindung zum Audiodienst wird hergestellt …"
@@ -564,7 +635,7 @@ msgstr "Verbindung fehlgeschlagen"
 msgid "Connection timed out. Check the network or password."
 msgstr "Überprüfen Sie das Netzwerk oder das Passwort."
 
-#: common/config/hypr/lua/keybinds.lua:107
+#: common/config/hypr/lua/keybinds.lua:108
 msgid "Copy screenshot of selected area"
 msgstr "Bildschirmfoto des ausgewählten Bereichs kopieren"
 
@@ -617,7 +688,11 @@ msgstr "Ich konnte das Profil nicht speichern."
 msgid "Could not start the connection. Try again."
 msgstr "Ich konnte die Verbindung nicht starten."
 
-#: profiles/debian/install/deploy.py:316
+#: common/local/share/hyprixe/power/power_ui.py:273
+msgid "Critical battery"
+msgstr "Akkustand kritisch"
+
+#: profiles/debian/install/deploy.py:317
 msgid "Current Dolphin files/metadata preserved in:"
 msgstr "Aktuelle Dolphin-Dateien/Metadaten in:"
 
@@ -644,6 +719,10 @@ msgstr "Standardmikrofon"
 #: common/local/share/hyprixe/audio/audio_ui.py:269
 msgid "Default output"
 msgstr "Standardausgabe"
+
+#: common/local/share/hyprixe/power/power_ui.py:140
+msgid "Design capacity"
+msgstr "Nennkapazität"
 
 #: common/local/share/hyprixe/network/ui.py:225
 msgid "Details"
@@ -673,9 +752,17 @@ msgstr "Gerätelautstärke"
 msgid "Devices"
 msgstr "Geräte"
 
+#: common/local/share/hyprixe/power/power_ui.py:120
+msgid "Disable charge limit"
+msgstr "Ladelimit deaktivieren"
+
 #: common/local/share/hyprixe/network/ip_editor.py:23
 msgid "Disabled"
 msgstr "Deaktiviert"
+
+#: common/local/share/hyprixe/power/power_ui.py:18
+msgid "Discharging"
+msgstr "Wird entladen"
 
 #: common/local/share/hyprixe/bluetooth/bt_ui.py:377 common/local/share/hyprixe/network/ui.py:212
 msgid "Disconnect"
@@ -697,6 +784,10 @@ msgstr "Bildschirmprojektion"
 msgid "Displays changed. Hyprland display rules were restored."
 msgstr "Die Displays wurden verändert, die Displayregeln wurden wiederhergestellt."
 
+#: common/local/share/hyprixe/power/power_ui.py:22
+msgid "Do nothing"
+msgstr "Nichts tun"
+
 #: profiles/debian/install/install.sh:111
 msgid "Dolphin Kvantum paint installed. Interface, other Qt themes and desktop/session configuration were preserved."
 msgstr "Dolphin Kvantum Farbe installiert. Interface, andere Qt-Themen und Desktop/Session-Konfiguration wurden erhalten."
@@ -709,7 +800,7 @@ msgstr "Allein Dolphin-Vorsicht vollständig; keine Konfiguration geändert."
 msgid "Duplicate"
 msgstr "Duplizieren"
 
-#: profiles/debian/install/deploy.py:624 profiles/debian/install/sddm_theme.py:623
+#: profiles/debian/install/deploy.py:625 profiles/debian/install/sddm_theme.py:623
 msgid "ERROR:"
 msgstr "Fehler:"
 
@@ -798,6 +889,10 @@ msgstr "Profil bearbeiten"
 msgid "Edit this profile"
 msgstr "Dieses Profil bearbeiten"
 
+#: common/local/share/hyprixe/power/power_ui.py:18
+msgid "Empty"
+msgstr "Leer"
+
 #: common/local/bin/hyprixe-display:317
 msgid "Empty Hyprland reply."
 msgstr "Leere Antwort von Hyprland."
@@ -806,6 +901,15 @@ msgstr "Leere Antwort von Hyprland."
 #, python-brace-format
 msgid "Empty/unresolved output: {name}"
 msgstr "Leere/nicht gelöste Ausgabe: {name}"
+
+#: common/local/share/hyprixe/power/power_ui.py:119 common/local/share/hyprixe/power/power_ui.py:313
+msgid "Enable charge limit"
+msgstr "Ladelimit aktivieren"
+
+#: common/local/share/hyprixe/power/power_ui.py:310
+#, python-brace-format
+msgid "End threshold {value}"
+msgstr "Ladeendgrenze bei {value}"
 
 #: common/local/share/hyprixe/bluetooth/bt_ui.py:453
 #, python-brace-format
@@ -859,11 +963,11 @@ msgstr "- Das ist ein Fehler ."
 msgid "Failed ($ATTEMPTS)"
 msgstr "Fehlgeschlagen ($ATTEMPTS)"
 
-#: profiles/debian/install/deploy.py:294
+#: profiles/debian/install/deploy.py:295
 msgid "Files changed since installation; save your edits first. Nothing restored:\n"
 msgstr "Dateien wurden seit der Installation geändert. Sichern Sie Ihre Änderungen. Keine Datei wiederhergestellt:\n"
 
-#: profiles/debian/install/deploy.py:287
+#: profiles/debian/install/deploy.py:288
 msgid "Filesystem no longer supports the saved Dolphin view metadata"
 msgstr "Das Dateisystem unterstützt die gespeicherten Dolphin-Ansicht-Metadaten nicht mehr"
 
@@ -882,6 +986,14 @@ msgstr "Dieses Netzwerk vergessen…"
 #: profiles/debian/install/install.sh:118
 msgid "Full installation also prepares pinned Powerlevel10k/Nerd symbols, validates Zsh, then changes only your account login shell last."
 msgstr "Die vollständige Installation bereitet auch geknüpfte Powerlevel10k/Nerd-Symbole vor, validiert Zsh, ändert dann nur Ihre Account-Login-Shell zuletzt."
+
+#: common/local/share/hyprixe/power/power_ui.py:139
+msgid "Full-charge capacity"
+msgstr "Kapazität bei Vollladung"
+
+#: common/local/share/hyprixe/power/power_ui.py:18
+msgid "Fully charged"
+msgstr "Vollständig geladen"
 
 #: common/local/share/hyprixe/bluetooth/bt_model.py:42
 msgid "Game controller"
@@ -931,6 +1043,10 @@ msgstr "Headset (HSP)"
 msgid "Headset gateway (HSP)"
 msgstr "Headset-Gateway (HSP)"
 
+#: common/local/share/hyprixe/power/power_ui.py:22
+msgid "Hibernate"
+msgstr "Ruhezustand"
+
 #: common/local/share/hyprixe/network/model.py:95 common/local/share/hyprixe/network/ui.py:223 common/local/share/hyprixe/network/ui.py:469 common/local/share/hyprixe/network/ui.py:527
 msgid "Hidden network"
 msgstr "Verborgenes Netzwerk"
@@ -951,6 +1067,10 @@ msgstr "Bildschirmregeln des Systems wiederhergestellt. Es wird auf einen angesc
 msgid "Human interface device"
 msgstr "Eingabegerät"
 
+#: common/local/share/hyprixe/power/power_ui.py:23
+msgid "Hybrid sleep"
+msgstr "Hybridmodus"
+
 #: common/local/share/hyprixe/audio/audio_ui.py:207
 msgid "Hyprixe Audio"
 msgstr "Hyprixe Audio"
@@ -962,6 +1082,10 @@ msgstr "Hyprixe Bluetooth"
 #: common/local/share/hyprixe/network/ui.py:131
 msgid "Hyprixe Network"
 msgstr "Hyprixe-Netzwerk"
+
+#: common/local/share/hyprixe/power/power_ui.py:60
+msgid "Hyprixe Power"
+msgstr "Hyprixe Energie"
 
 #: common/theme/engine.py:885
 msgid "Hyprixe dynamic Frosted Glass colours"
@@ -996,7 +1120,7 @@ msgstr "Überladung von Hyprland nicht erfolgreich: {error}"
 msgid "Hyprland returned an invalid display list."
 msgstr "Hyprland hat eine ungültige Anzeigeliste zurückgegeben."
 
-#: profiles/debian/install/deploy.py:446
+#: profiles/debian/install/deploy.py:447
 msgid "INSTALLED"
 msgstr "Installiert"
 
@@ -1096,11 +1220,11 @@ msgstr "Unzureichender Statuskontrasts: {role}"
 msgid "Insufficient text contrast: {role}"
 msgstr "Unzureichender Textkontrasts: {role}"
 
-#: profiles/debian/install/deploy.py:546
+#: profiles/debian/install/deploy.py:547
 msgid "Internal: directory containing staged runtime binaries"
 msgstr "Intern: Verzeichnis mit inszenierten Runtime-Binaren"
 
-#: profiles/debian/install/deploy.py:548
+#: profiles/debian/install/deploy.py:549
 msgid "Internal: validate staged Zsh setup and migrate the invoking login shell last"
 msgstr "Interne: Validieren Sie die gesetzte Zsh-Einstellung und migrieren Sie die anrufende Login-Shell zuletzt"
 
@@ -1109,7 +1233,7 @@ msgstr "Interne: Validieren Sie die gesetzte Zsh-Einstellung und migrieren Sie d
 msgid "Invalid CSS colour declarations: {name}"
 msgstr "Ungültige CSS-Farbeerklärungen: {name}"
 
-#: profiles/debian/install/deploy.py:281
+#: profiles/debian/install/deploy.py:282
 msgid "Invalid Dolphin view-metadata record"
 msgstr "Ungültig Dolphin-Ansicht-Metadaten-Aufzeichnung"
 
@@ -1154,12 +1278,12 @@ msgstr "Ungültige SDDM-Synchronisierungsberechtigung"
 msgid "Invalid Wi-Fi password. Check its length."
 msgstr "Unzulässiges Wi-Fi-Passwort."
 
-#: profiles/debian/install/deploy.py:239
+#: profiles/debian/install/deploy.py:240
 #, python-brace-format
 msgid "Invalid backup manifest: {path}"
 msgstr "Ungültiges Backup-Manifest: {path}"
 
-#: profiles/debian/install/deploy.py:342
+#: profiles/debian/install/deploy.py:343
 msgid "Invalid backup path"
 msgstr "Ungültiges Backup-Pfad"
 
@@ -1221,7 +1345,35 @@ msgstr "Kitty ist die Standardterminal für SUPER + Return, Rofi und KDE."
 msgid "Kitty uses your system account shell: Zsh with Powerlevel10k. Reconnect the desktop session; all Hyprixe .sh scripts remain Bash."
 msgstr "Kitty benutzt Ihre System-Konto-Shell: Zsh mit Powerlevel10k. Verbinden Sie die Desktop-Sitzung wieder; alle Hyprixe .sh-Skripte bleiben Bash."
 
-#: common/config/wlogout/layout:4
+#: common/local/share/hyprixe/power/power_ui.py:21
+msgid "Lead-acid"
+msgstr "Blei-Säure"
+
+#: common/local/share/hyprixe/power/power_ui.py:252
+msgid "Lid closed"
+msgstr "Deckel geschlossen"
+
+#: common/local/share/hyprixe/power/power_ui.py:252
+msgid "Lid open"
+msgstr "Deckel geöffnet"
+
+#: common/local/share/hyprixe/power/power_ui.py:313
+msgid "Limit to 80%"
+msgstr "Auf 80 % begrenzen"
+
+#: common/local/share/hyprixe/power/power_ui.py:20
+msgid "Lithium iron phosphate"
+msgstr "Lithium-Eisenphosphat"
+
+#: common/local/share/hyprixe/power/power_ui.py:20
+msgid "Lithium-ion"
+msgstr "Lithium-Ionen"
+
+#: common/local/share/hyprixe/power/power_ui.py:20
+msgid "Lithium-polymer"
+msgstr "Lithium-Polymer"
+
+#: common/config/wlogout/layout:4 common/local/share/hyprixe/power/power_ui.py:24
 msgid "Lock"
 msgstr "Sperren"
 
@@ -1249,6 +1401,10 @@ msgstr "Abmelden"
 msgid "Logout requires the Hyprland (uwsm-managed) session"
 msgstr "Log-out erfordert die Hyprland (uwsm-verwaltete) Sitzung"
 
+#: common/local/share/hyprixe/power/power_ui.py:273
+msgid "Low battery"
+msgstr "Akkustand niedrig"
+
 #: common/local/share/hyprixe/bluetooth/bt_ui.py:393
 msgid "MAC address"
 msgstr "MAC-Adresse"
@@ -1256,6 +1412,10 @@ msgstr "MAC-Adresse"
 #: common/local/share/hyprixe/network/ip_editor.py:20 common/local/share/hyprixe/network/ui.py:528
 msgid "Manual"
 msgstr "Manuell"
+
+#: common/local/share/hyprixe/power/power_ui.py:142
+msgid "Manufacturer"
+msgstr "Hersteller"
 
 #: common/local/share/hyprixe/bluetooth/bt_model.py:26
 msgid "Message access"
@@ -1305,6 +1465,10 @@ msgstr "Fehlende/korrumpierte Sicherungsdatei für SDDM: {name}"
 msgid "Mode"
 msgstr "Modus"
 
+#: common/local/share/hyprixe/power/power_ui.py:142
+msgid "Model"
+msgstr "Modell"
+
 #: common/local/share/hyprixe/bluetooth/bt_model.py:41
 msgid "Mouse"
 msgstr "Maus"
@@ -1312,6 +1476,10 @@ msgstr "Maus"
 #: common/local/share/hyprixe/audio/audio_ui.py:175
 msgid "Multiple devices"
 msgstr "Mehrere Geräte"
+
+#: common/local/share/hyprixe/power/power_ui.py:191
+msgid "Multiple power managers detected. Profile changes are unavailable."
+msgstr "Mehrere Energieverwaltungen erkannt. Der Profilwechsel ist nicht verfügbar."
 
 #: common/local/share/hyprixe/audio/audio_ui.py:108 common/local/share/hyprixe/audio/audio_ui.py:87
 msgid "Mute"
@@ -1374,9 +1542,17 @@ msgstr "NetworkManager ist in diesem System nicht aktiv."
 msgid "NetworkManager was unable to apply these settings to the interface."
 msgstr "NetworkManager konnte diese Einstellungen nicht auf die Schnittstelle anwenden."
 
-#: common/config/hypr/lua/keybinds.lua:102
+#: common/config/hypr/lua/keybinds.lua:103
 msgid "Next window on current workspace"
 msgstr "Nächstes Fenster auf der aktuellen Arbeitsfläche"
+
+#: common/local/share/hyprixe/power/power_ui.py:21
+msgid "Nickel-cadmium"
+msgstr "Nickel-Cadmium"
+
+#: common/local/share/hyprixe/power/power_ui.py:21
+msgid "Nickel-metal hydride"
+msgstr "Nickel-Metallhydrid"
 
 #: common/config/hypr/waybar/configs/Frosted-Glass:116 common/local/share/hyprixe/bluetooth/bt_ui.py:297
 msgid "No Bluetooth adapter found."
@@ -1406,6 +1582,10 @@ msgstr "Keine Audiogeräte verfügbar."
 #: common/local/bin/hyprixe-brightness-popup:446
 msgid "No backlight device found."
 msgstr "Keine Hintergrundbeleuchtung gefunden."
+
+#: common/local/share/hyprixe/power/power_ui.py:194
+msgid "No compatible power profile service is running."
+msgstr "Es läuft kein kompatibler Dienst für Energieprofile."
 
 #: common/local/bin/hyprixe-display:552
 msgid "No connected display could be re-enabled."
@@ -1447,11 +1627,15 @@ msgstr "Keine Dienste gemeldet."
 msgid "No sessions found. Check the SDDM session installation."
 msgstr "Keine Sitzungen gefunden. Prüfen Sie die Installation der SDDM-Sitzungen."
 
+#: common/local/share/hyprixe/power/power_ui.py:257
+msgid "No system battery detected."
+msgstr "Kein Systemakku erkannt."
+
 #: profiles/debian/install/sddm_theme.py:615
 msgid "No unrestored SDDM backup found"
 msgstr "Keine nicht wiederhergestellte SDDM-Backup gefunden"
 
-#: profiles/debian/install/deploy.py:614
+#: profiles/debian/install/deploy.py:615
 msgid "No unrestored backup found"
 msgstr "Keine wiederhergestellte Sicherung gefunden"
 
@@ -1471,15 +1655,19 @@ msgstr "Nicht gekoppelt"
 msgid "Not trusted"
 msgstr "Nicht vertrauenswürdig"
 
+#: common/local/share/hyprixe/power/power_ui.py:248
+msgid "On battery"
+msgstr "Im Akkubetrieb"
+
 #: profiles/debian/install/sddm_theme.py:596
 msgid "Only SDDM system installation/restoration requires sudo"
 msgstr "Nur die SDDM-Systeminstallation/Restaurierung erfordert sudo"
 
-#: profiles/debian/install/deploy.py:549
+#: profiles/debian/install/deploy.py:550
 msgid "Only deploy Dolphin-specific Kvantum paint, association and KDE color selection"
 msgstr "Nur Dolphin-spezifische Kvantum Farbe, Assoziation und KDE Farbwahl einsetzen"
 
-#: profiles/debian/install/deploy.py:550
+#: profiles/debian/install/deploy.py:551
 msgid "Only deploy Waybar configuration, helper and Debian logo glyph"
 msgstr "Verwenden Sie nur Waybar-Konfiguration, Helfer und Debian-Logo-Glyph"
 
@@ -1510,6 +1698,10 @@ msgstr "Das Audiobedienfeld von Hyprixe in der grafischen Sitzung öffnen."
 #: common/local/bin/hyprixe-network:19
 msgid "Open the Hyprixe network panel in the graphical user session."
 msgstr "Öffnen Sie das Netzwerk-Panel von Hyprixe in der Grafik-Benutzer-Sitzung."
+
+#: common/local/bin/hyprixe-power:21
+msgid "Open the Hyprixe power panel in the graphical user session."
+msgstr "Das Hyprixe-Energiepanel in der grafischen Sitzung öffnen."
 
 #: common/local/bin/hyprixe-session:94
 msgid "Open the Hyprixe session menu or run a confirmed session action."
@@ -1588,9 +1780,25 @@ msgstr "Passwort"
 msgid "Path outside system root or containing traversal: "
 msgstr "Pfad außerhalb der Systemwurzel oder mit Übergang: "
 
+#: common/local/share/hyprixe/power/power_ui.py:19
+msgid "Pending charge"
+msgstr "Laden ausstehend"
+
+#: common/local/share/hyprixe/power/power_ui.py:19
+msgid "Pending discharge"
+msgstr "Entladen ausstehend"
+
 #: common/local/bin/hyprixe-audio:61
 msgid "Perform a multimedia-key action and report the resulting volume."
 msgstr "Eine Medientastenaktion ausführen und die resultierende Lautstärke anzeigen."
+
+#: common/local/share/hyprixe/power/power_ui.py:17
+msgid "Performance"
+msgstr "Leistung"
+
+#: common/local/share/hyprixe/power/power_ui.py:199
+msgid "Performance is currently limited."
+msgstr "Die Leistung ist derzeit eingeschränkt."
 
 #: common/theme/engine.py:491
 #, python-brace-format
@@ -1605,7 +1813,7 @@ msgstr "Persönliches Netzwerk"
 msgid "Phone"
 msgstr "Telefon"
 
-#: profiles/debian/install/deploy.py:507
+#: profiles/debian/install/deploy.py:508
 #, python-brace-format
 msgid "Planned interactive shell for {account_username}: {account_before} -> {account_after}. Bash scripts remain Bash."
 msgstr "Planierte interaktive Shell für {account_username}: {account_before} -> {account_after}. Bash-Skripte bleiben Bash."
@@ -1614,13 +1822,41 @@ msgstr "Planierte interaktive Shell für {account_username}: {account_before} ->
 msgid "Playback"
 msgstr "Wiedergabe"
 
+#: common/local/share/hyprixe/power/power_ui.py:250
+msgid "Plugged in"
+msgstr "Am Netz"
+
 #: common/local/share/hyprixe/audio/audio_ui.py:315
 msgid "Port"
 msgstr "Anschluss"
 
-#: common/sddm/themes/hyprixe-frosted/Main.qml:289
+#: common/local/share/hyprixe/power/power_ui.py:82 common/sddm/themes/hyprixe-frosted/Main.qml:289
 msgid "Power"
 msgstr "Energie"
+
+#: common/local/share/hyprixe/power/power_ui.py:197
+msgid "Power Profiles Daemon"
+msgstr "Power Profiles Daemon"
+
+#: common/local/share/hyprixe/power/power_ui.py:17
+msgid "Power Saver"
+msgstr "Energiesparmodus"
+
+#: common/config/hypr/lua/keybinds.lua:44
+msgid "Power menu"
+msgstr "Energiemenü"
+
+#: common/local/share/hyprixe/power/power_ui.py:24
+msgid "Power off"
+msgstr "Ausschalten"
+
+#: common/local/share/hyprixe/power/power_ui.py:90 common/local/share/hyprixe/power/power_ui.py:91
+msgid "Power profile"
+msgstr "Energieprofil"
+
+#: common/local/share/hyprixe/power/power_ui.py:250
+msgid "Power source unknown"
+msgstr "Stromquelle unbekannt"
 
 #: common/local/share/hyprixe/network/ip_editor.py:35
 msgid "Prefix"
@@ -1634,7 +1870,7 @@ msgstr "Vorbereitung von Waybar 0.12 mit Lua-Arbeitsraum IPC, wlr/Taskbar und si
 msgid "Presentation mode · automatic lock and sleep paused"
 msgstr "Präsentationsmodus · automatische Sperre und Energiesparmodus pausiert"
 
-#: profiles/debian/install/deploy.py:558
+#: profiles/debian/install/deploy.py:559
 msgid "Preserve changed Dolphin files/view metadata before restoring their originals"
 msgstr "Speichern Sie veränderte Dolphin-Dateien/Anzeige-Metadaten, bevor Sie ihre Originale wiederherstellen"
 
@@ -1642,7 +1878,7 @@ msgstr "Speichern Sie veränderte Dolphin-Dateien/Anzeige-Metadaten, bevor Sie i
 msgid "Previous display layout restored."
 msgstr "Vorherige Bildschirmkonfiguration wiederhergestellt."
 
-#: common/config/hypr/lua/keybinds.lua:103
+#: common/config/hypr/lua/keybinds.lua:104
 msgid "Previous window on current workspace"
 msgstr "Vorheriges Fenster auf der aktuellen Arbeitsfläche"
 
@@ -1650,20 +1886,20 @@ msgstr "Vorheriges Fenster auf der aktuellen Arbeitsfläche"
 msgid "Printer"
 msgstr "Drucker"
 
-#: profiles/debian/install/deploy.py:384
+#: profiles/debian/install/deploy.py:385
 #, python-brace-format
 msgid "Profile {profile}: {len_changes} files to change"
 msgstr "Profil {profile}: {len_changes} zu ändern Dateien"
 
-#: profiles/debian/install/deploy.py:325
+#: profiles/debian/install/deploy.py:326
 msgid "RESTORE"
 msgstr "RESTORE"
 
-#: profiles/debian/install/deploy.py:389
+#: profiles/debian/install/deploy.py:390
 msgid "RESTORE (backed up) Dolphin view metadata:"
 msgstr "RESTORE (Backup) Dolphin-Ansicht Metadaten:"
 
-#: profiles/debian/install/deploy.py:320
+#: profiles/debian/install/deploy.py:321
 msgid "RESTORE login shell:"
 msgstr "RESTORE Login Shell:"
 
@@ -1725,11 +1961,11 @@ msgstr "Gerät wird entfernt …"
 msgid "Requested login shell is not valid in /etc/shells"
 msgstr "Die angeforderte Login-Shell ist in /etc/shells nicht gültig"
 
-#: profiles/debian/install/deploy.py:176
+#: profiles/debian/install/deploy.py:177
 msgid "Required Kitty configuration missing: .config/kitty/kitty.conf"
 msgstr "Die erforderliche Kitty-Konfiguration fehlt: .config/kitty/kitty.conf"
 
-#: profiles/debian/install/deploy.py:174
+#: profiles/debian/install/deploy.py:175
 #, python-brace-format
 msgid "Required Waybar file missing: {source}"
 msgstr "Wegbar-Datei fehlt: {source}"
@@ -1742,7 +1978,7 @@ msgstr "Neu starten"
 msgid "Restore"
 msgstr "Wiederherstellen"
 
-#: profiles/debian/install/deploy.py:551
+#: profiles/debian/install/deploy.py:552
 msgid "Restore only interface changes introduced by 9259fa5 from an existing backup"
 msgstr "Wiederherstellen Sie nur die von 9259fa5 eingeführten Schnittstellenänderungen aus einer vorhandenen Sicherung"
 
@@ -1776,7 +2012,7 @@ msgstr "Der Laufzeitzustand muss außerhalb der Git-Checkout bleiben"
 msgid "Runtime state must stay outside the Nix store"
 msgstr "Der Laufzeitstand muss außerhalb des Nix-Shops bleiben."
 
-#: profiles/debian/install/deploy.py:304
+#: profiles/debian/install/deploy.py:305
 msgid "SAVE current Dolphin changes before restore:"
 msgstr "SAVE aktuelle Dolphin-Änderungen vor der Wiederherstellung:"
 
@@ -1805,7 +2041,7 @@ msgstr "Die SDDM-Datei wurde seit der Installation geändert. Sichern Sie Ihre �
 msgid "SDDM installation validation failed"
 msgstr "SDDM-Installationsvalidierung fehlgeschlagen"
 
-#: profiles/debian/install/deploy.py:495
+#: profiles/debian/install/deploy.py:496
 msgid "SDDM system backup linked to user transaction:"
 msgstr "SDDM-System-Backup mit Benutzertransaktion verbunden:"
 
@@ -1840,11 +2076,11 @@ msgstr "SITZUNG"
 msgid "Save for future connections"
 msgstr "Für künftige Verbindungen speichern"
 
-#: common/config/hypr/lua/keybinds.lua:108
+#: common/config/hypr/lua/keybinds.lua:109
 msgid "Save full screenshot"
 msgstr "Bildschirmfoto des gesamten Bildschirms speichern"
 
-#: common/config/hypr/lua/keybinds.lua:109
+#: common/config/hypr/lua/keybinds.lua:110
 msgid "Save screenshot of selected area"
 msgstr "Bildschirmfoto des ausgewählten Bereichs speichern"
 
@@ -1988,6 +2224,10 @@ msgstr "Signalstärke"
 msgid "Signing in…"
 msgstr "Anmeldung läuft…"
 
+#: common/local/share/hyprixe/power/power_ui.py:24
+msgid "Sleep"
+msgstr "Schlafen"
+
 #: common/local/share/hyprixe/bluetooth/bt_model.py:38
 msgid "Speaker"
 msgstr "Lautsprecher"
@@ -1996,9 +2236,22 @@ msgstr "Lautsprecher"
 msgid "Staging directory required"
 msgstr "Erforderliches Verzeichnis für Staging"
 
+#: common/local/share/hyprixe/power/power_ui.py:308
+#, python-brace-format
+msgid "Start threshold {value}"
+msgstr "Ladestartgrenze bei {value}"
+
+#: common/local/share/hyprixe/power/power_ui.py:255
+msgid "State unknown"
+msgstr "Zustand unbekannt"
+
 #: common/local/share/hyprixe/bluetooth/bt_ui.py:303
 msgid "Stop searching"
 msgstr "Suche beenden"
+
+#: common/local/share/hyprixe/power/power_ui.py:139
+msgid "Stored energy"
+msgstr "Gespeicherte Energie"
 
 #: common/local/share/hyprixe/audio/audio_ui.py:150
 msgid "Stream device"
@@ -2012,6 +2265,14 @@ msgstr "Oberflächenhierarchie ist nicht angeordnet"
 #, python-brace-format
 msgid "Surface outside dark neutral range: {role}"
 msgstr "Oberfläche außerhalb des dunklen neutralen Bereichs: {role}"
+
+#: common/local/share/hyprixe/power/power_ui.py:22
+msgid "Suspend"
+msgstr "Energiesparzustand"
+
+#: common/local/share/hyprixe/power/power_ui.py:23
+msgid "Suspend then hibernate"
+msgstr "Energiesparzustand, dann Ruhezustand"
 
 #: common/theme/engine.py:719
 msgid "SwayNC: CSS reload failed"
@@ -2035,9 +2296,23 @@ msgstr "Symlinked/non-directory SDDM-Mutter: {parent}"
 msgid "Symlinked/non-regular SDDM configuration: "
 msgstr "Symlinked/non-regular SDDM-Konfiguration: "
 
+#: common/local/share/hyprixe/power/power_ui.py:211
+#, python-brace-format
+msgid "System idle action · {action}"
+msgstr "Systemaktion bei Inaktivität · {action}"
+
+#: common/local/share/hyprixe/power/power_ui.py:213
+#, python-brace-format
+msgid "System idle action · {action} after {duration}"
+msgstr "Systemaktion bei Inaktivität · {action} nach {duration}"
+
 #: profiles/debian/install/sddm_theme.py:564
 msgid "System palette configuration mismatch"
 msgstr "Konfigurationsunvereinbarkeit der Systempalette"
+
+#: common/local/share/hyprixe/power/power_ui.py:125
+msgid "System power actions"
+msgstr "Energieaktionen des Systems"
 
 #: profiles/debian/install/sddm_theme.py:160
 msgid "System root must be a directory"
@@ -2050,6 +2325,18 @@ msgstr "Systemwurzel muss ein absoluter kanonischer Weg sein"
 #: profiles/debian/install/sddm_theme.py:561
 msgid "System snapshot checksum mismatch"
 msgstr "System-Snapshot-Checksum Mismatch"
+
+#: common/local/share/hyprixe/power/power_ui.py:193
+msgid "TLP manages power on this system."
+msgstr "TLP verwaltet die Energie auf diesem System."
+
+#: common/local/share/hyprixe/power/power_ui.py:141
+msgid "Technology"
+msgstr "Technologie"
+
+#: common/local/share/hyprixe/power/power_ui.py:142
+msgid "Temperature"
+msgstr "Temperatur"
 
 #: common/local/share/hyprixe/network/ui.py:463
 msgid "Temporary connection. The saved profile is preserved."
@@ -2199,6 +2486,10 @@ msgstr "Die Kopplungsanfrage wurde abgelehnt."
 msgid "The plain Hyprland entry does not provide the required UWSM session lifecycle. See INSTALL.md."
 msgstr "Der einfache Hyprland-Eintrag enthält nicht den erforderlichen UWSM-Sitzungslebenszyklus. siehe INSTALL.md."
 
+#: common/local/share/hyprixe/power/power_backend.py:243
+msgid "The power service could not apply the change."
+msgstr "Der Energiedienst konnte die Änderung nicht anwenden."
+
 #: profiles/debian/install/dolphin_interface.py:48
 msgid "The pre-9259fa5 Dolphin interface has already been restored; keeping the current interface."
 msgstr "Die Dolphin-Schnittstelle vor 9259fa5 wurde bereits restauriert."
@@ -2234,6 +2525,14 @@ msgstr "Der Scan wurde abgelehnt."
 #: common/local/share/hyprixe/network/backend.py:278
 msgid "The scan was interrupted."
 msgstr "Der Scan wurde unterbrochen."
+
+#: common/local/share/hyprixe/power/power_ui.py:304
+msgid "The system charge limit is disabled."
+msgstr "Das Ladelimit des Systems ist deaktiviert."
+
+#: common/local/share/hyprixe/power/power_ui.py:303
+msgid "The system charge limit is enabled."
+msgstr "Das Ladelimit des Systems ist aktiviert."
 
 #: common/local/share/hyprixe/network/backend.py:333
 msgid "The type of security no longer corresponds to this access point."
@@ -2275,7 +2574,7 @@ msgstr "Diese Wi-Fi-Schnittstelle wird nicht von NetworkManager verwaltet."
 msgid "This access point is no longer available. Refresh the list."
 msgstr "Dieser Zugangspunkt ist nicht mehr verfügbar."
 
-#: profiles/debian/install/deploy.py:248
+#: profiles/debian/install/deploy.py:249
 msgid "This backup has already been restored"
 msgstr "Diese Sicherung ist bereits wiederhergestellt."
 
@@ -2291,7 +2590,7 @@ msgstr "Dieser Sicherheitstyp benötigt ein in NetworkManager konfiguriertes Pro
 msgid "Time expired. NetworkManager is restoring the previous settings."
 msgstr "Zeit abgelaufen. NetworkManager stellt die vorherigen Einstellungen wieder her."
 
-#: common/config/hypr/lua/keybinds.lua:44
+#: common/config/hypr/lua/keybinds.lua:45
 msgid "Toggle pseudotiling"
 msgstr "Pseudo-Kacheln umschalten"
 
@@ -2414,7 +2713,7 @@ msgstr "Gebrauch: {command}"
 msgid "Usage: {command}[native|vmware] [--no-packages] [--dry-run] [--waybar-only | --dolphin-only [--restore-dolphin-interface] [--interface-backup=ID]]"
 msgstr "Gebrauch: {command} [native vmware] [--no-packages] [--dry-run] [--waybar-only♪ --dolphin-only♪ [--restore-dolphin-interface] [--interface-backup=ID]"
 
-#: profiles/debian/install/deploy.py:609
+#: profiles/debian/install/deploy.py:610
 msgid "Use a backup ID from --list"
 msgstr "Verwenden Sie eine Sicherungs-ID von --list"
 
@@ -2589,7 +2888,7 @@ msgstr "Fenster"
 msgid "Wlogout installed: SUPER + Backspace, SUPER + SHIFT + E and Waybar power share Lock | Logout | Shutdown | Reboot. Destructive actions require confirmation."
 msgstr "Wlogout installiert: SUPER + Backspace, SUPER + SHIFT + E und Waybar Power Sharing Lock ✓ Logout ✓ Shutdown ✓ Reboot. Zerstörende Aktionen erfordern Bestätigung."
 
-#: common/config/hypr/lua/keybinds.lua:105 common/config/hypr/lua/keybinds.lua:32
+#: common/config/hypr/lua/keybinds.lua:106 common/config/hypr/lua/keybinds.lua:32
 msgid "Wlogout session menu"
 msgstr "Wlogout-Sitzungsmenü"
 
@@ -2610,7 +2909,7 @@ msgstr "XDG_RUNTIME_DIR muss ein privates Verzeichnis sein, das dem Benutzer geh
 msgid "XDG_RUNTIME_DIR must be an absolute directory."
 msgstr "XDG_RUNTIME_DIR muss ein absolutes Verzeichnis sein."
 
-#: profiles/debian/install/deploy.py:532
+#: profiles/debian/install/deploy.py:533
 msgid "Zsh + Powerlevel10k validated. Reconnect your desktop session to refresh SHELL before opening Kitty."
 msgstr "Zsh + Powerlevel10k validiert. Verbinden Sie Ihre Desktop-Sitzung erneut, um SHELL zu aktualisieren, bevor Sie Kitty öffnen."
 
@@ -2748,6 +3047,22 @@ msgstr "hyprixe-network: Führen Sie diesen Befehl in der grafischen Sitzung aus
 msgid "hyprixe-network: the user session bus is unavailable."
 msgstr "hyprixe-network: Der Sitzungsbus des Benutzers ist nicht verfügbar."
 
+#: common/local/bin/hyprixe-power:24
+msgid "hyprixe-power must be run by the session user."
+msgstr "hyprixe-power muss vom Benutzer der Sitzung ausgeführt werden."
+
+#: common/local/bin/hyprixe-power:37
+msgid "hyprixe-power: GTK 3 or Hyprixe resources are unavailable."
+msgstr "hyprixe-power: GTK 3 oder Hyprixe-Ressourcen sind nicht verfügbar."
+
+#: common/local/bin/hyprixe-power:40
+msgid "hyprixe-power: run this command inside the graphical session."
+msgstr "hyprixe-power: Führen Sie diesen Befehl in der grafischen Sitzung aus."
+
+#: common/local/bin/hyprixe-power:52 common/local/bin/hyprixe-power:55
+msgid "hyprixe-power: the user session bus is unavailable."
+msgstr "hyprixe-power: Der Sitzungsbus ist nicht verfügbar."
+
 #: common/theme/engine.py:901 common/theme/engine.py:905
 msgid "invalid"
 msgstr "ungültig"
@@ -2810,15 +3125,35 @@ msgstr "Fenster"
 msgid "wl-paste exited ({status}). Restarting."
 msgstr "WL-Paste ist ausgelaufen ({status}). Neustart."
 
+#: common/local/share/hyprixe/power/power_ui.py:266
+#, python-brace-format
+msgid "{duration} remaining"
+msgstr "Noch {duration}"
+
+#: common/local/share/hyprixe/power/power_ui.py:268
+#, python-brace-format
+msgid "{duration} until fully charged"
+msgstr "Vollladung in {duration}"
+
 #: common/local/share/hyprixe/bluetooth/bt_ui.py:463
 #, python-brace-format
 msgid "{entered} of 6 digits entered"
 msgstr "{entered} von 6 Ziffern eingegeben"
 
+#: common/local/share/hyprixe/power/power_ui.py:43
+#, python-brace-format
+msgid "{hours} h {minutes} min"
+msgstr "{hours} Std. {minutes} Min."
+
 #: common/local/share/hyprixe/bluetooth/bt_ui.py:399
 #, python-brace-format
 msgid "{label}: {value}"
 msgstr "{label}: {value}"
+
+#: common/local/share/hyprixe/power/power_ui.py:44
+#, python-brace-format
+msgid "{minutes} min"
+msgstr "{minutes} Min."
 
 #: common/local/bin/hyprixe-display:692
 #, python-brace-format
@@ -2831,3 +3166,23 @@ msgid "{seconds} second"
 msgid_plural "{seconds} seconds"
 msgstr[0] "{seconds} Sekunde"
 msgstr[1] "{seconds} Sekunden"
+
+#: common/local/share/hyprixe/power/power_ui.py:270
+#, python-brace-format
+msgid "{value} W"
+msgstr "{value} W"
+
+#: common/local/share/hyprixe/power/power_ui.py:285
+#, python-brace-format
+msgid "{value} Wh"
+msgstr "{value} Wh"
+
+#: common/local/share/hyprixe/power/power_ui.py:293
+#, python-brace-format
+msgid "{value} °C"
+msgstr "{value} °C"
+
+#: common/local/share/hyprixe/power/power_ui.py:48
+#, python-brace-format
+msgid "{value}%"
+msgstr "{value} %"

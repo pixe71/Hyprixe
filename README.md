@@ -39,6 +39,7 @@ SDDM with its X11 greeter. [Architecture](docs/wiki/Architecture.md)
 - [Display projection](docs/wiki/Display-Projection.md) with four modes and automatic rollback if a change goes unconfirmed.
 - Native [network](docs/wiki/Network.md) and [Bluetooth](docs/wiki/Bluetooth.md) panels, accessible from Waybar and keyboard shortcuts.
 - Native [audio panel](docs/wiki/Audio.md) for devices, application volumes, stream routing and Bluetooth audio profiles.
+- Native [power panel](docs/wiki/Power.md) for energy profiles, live battery details and supported charge limits.
 - Desktop interfaces in English, French, Spanish and German. [Internationalization guide](docs/wiki/Internationalization.md)
 - Four-action Wlogout menu: Lock, Logout, Shutdown and Reboot, with confirmations.
 - Kitty with Zsh, pinned upstream Powerlevel10k, autosuggestions and syntax highlighting.
@@ -85,6 +86,7 @@ See the [Dynamic Wallpaper Theming guide](docs/wiki/Dynamic-Theming.md) for comm
 | Clipboard / screenshots | cliphist, wl-clipboard, grim, slurp |
 | Network / Bluetooth panels | GTK 3, NetworkManager through libnm, BlueZ through D-Bus |
 | Audio panel | GTK 3, PipeWire through libpulse, WirePlumber |
+| Power panel | GTK 3, UPower and compatible power profile providers through D-Bus |
 | Installation / validation | Debian Bash entrypoints, NixOS Flake, Python helpers and isolated tests |
 
 Hyprixe scripts remain **Bash**, regardless of the interactive shell.
@@ -159,6 +161,7 @@ the wallpaper services.
 | `SUPER + Space` | Rofi application launcher |
 | `SUPER + P` | [Display projection](docs/wiki/Display-Projection.md) (`hyprixe-display`) |
 | `SUPER + A` | [Audio panel](docs/wiki/Audio.md) (`hyprixe-audio`) |
+| `SUPER + Y` | [Power panel](docs/wiki/Power.md) (`hyprixe-power`) |
 | `SUPER + N` | [Network panel](docs/wiki/Network.md) (`hyprixe-network`) |
 | `SUPER + B` | [Bluetooth panel](docs/wiki/Bluetooth.md) (`hyprixe-bluetooth`) |
 | `SUPER + E` | Dolphin |

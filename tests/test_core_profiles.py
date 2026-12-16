@@ -37,6 +37,8 @@ NETWORK_RESOURCES = ('backend.py', 'model.py', 'ui.py', 'ip_config.py', 'ip_edit
 BLUETOOTH_COMMAND = '.local/bin/hyprixe-bluetooth'
 AUDIO_COMMAND = '.local/bin/hyprixe-audio'
 AUDIO_RESOURCES = ('audio_model.py', 'audio_backend.py', 'audio_streams.py', 'audio_ui.py')
+POWER_COMMAND = '.local/bin/hyprixe-power'
+POWER_RESOURCES = ('power_backend.py', 'power_model.py', 'power_ui.py')
 PANEL_RESOURCES = ('bluetooth/bt_agent.py', 'bluetooth/bt_backend.py', 'bluetooth/bt_model.py',
                    'bluetooth/bt_ui.py', 'panels/hyprixe_gtk.py', 'panels/hyprixe_panel.py')
 LOCALE_COMMAND = '.local/bin/hyprixe-i18n'
@@ -284,6 +286,8 @@ class DebianEquivalenceTests(unittest.TestCase):
             if scope in ('full', 'runtime', 'waybar') else set()
         audio = {AUDIO_COMMAND, *(data_prefix + 'hyprixe/audio/' + name for name in AUDIO_RESOURCES)} \
             if scope in ('full', 'runtime', 'waybar') else set()
+        power = {POWER_COMMAND, *(data_prefix + 'hyprixe/power/' + name for name in POWER_RESOURCES)} \
+            if scope in ('full', 'runtime', 'waybar') else set()
         projection = {PROJECTION_COMMAND, *(config_prefix + name for name in PROJECTION_CONFIGS)} \
             if scope in ('full', 'runtime') else set()
         localization = ({LOCALE_COMMAND, config_prefix + WAYBAR_SERVICE,
@@ -294,7 +298,7 @@ class DebianEquivalenceTests(unittest.TestCase):
             localization.add(config_prefix + LOCALE_SCRIPT)
         for name in set(actual) - set(expected):
             self.assertTrue(name in localization or name in projection or name in popup or name in network or
-                            name in bluetooth or name in audio or name in wallpapers or
+                            name in bluetooth or name in audio or name in power or name in wallpapers or
                             name.startswith(data_prefix + 'hyprixe/theme/') or
                             name in ('.local/bin/hyprixe-theme', '.local/bin/hyprixe-login-theme-sync',
                                      config_prefix + 'swaync/style.css', config_prefix + 'hypr/waybar/colors.css'),
@@ -332,6 +336,9 @@ class DebianEquivalenceTests(unittest.TestCase):
                     network.append((home / AUDIO_COMMAND, AUDIO_COMMAND, 0o755))
                     network.extend((roots['data'] / 'hyprixe/audio' / name, '.local/share/hyprixe/audio/' + name, 0o644)
                                    for name in AUDIO_RESOURCES)
+                    network.append((home / POWER_COMMAND, POWER_COMMAND, 0o755))
+                    network.extend((roots['data'] / 'hyprixe/power' / name, '.local/share/hyprixe/power/' + name, 0o644)
+                                   for name in POWER_RESOURCES)
                     for target, source, mode in network:
                         if scope in ('full', 'runtime', 'waybar'):
                             self.assertEqual(payload.get(target), (source_path(ROOT, source).read_bytes(), mode), target)
@@ -379,6 +386,9 @@ class DebianEquivalenceTests(unittest.TestCase):
                             audio_binding = b'bind("SUPER + A", d.exec_cmd("hyprixe-audio"), { description = "Audio menu" })\n'
                             self.assertEqual(data.count(audio_binding), 1)
                             data = data.replace(audio_binding, b'')
+                            power_binding = b'bind("SUPER + Y", d.exec_cmd("hyprixe-power"), { description = "Power menu" })\n'
+                            self.assertEqual(data.count(power_binding), 1)
+                            data = data.replace(power_binding, b'')
                             for action, old in (
                                 (b'raise', b'wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+'),
                                 (b'lower', b'wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-'),
@@ -389,14 +399,15 @@ class DebianEquivalenceTests(unittest.TestCase):
                                 self.assertEqual(data.count(command), 1)
                                 data = data.replace(command, b'"' + old + b'"')
                             self.assertEqual(data.count(bindings), 1)
-                            self.assertIn(b'HYPRIXE_KEYBINDS_REVISION = 4', data)
+                            self.assertIn(b'HYPRIXE_KEYBINDS_REVISION = 5', data)
                             data = data.replace(bindings, b'bind("SUPER + P", w.pseudo())')
-                            data = data.replace(b'HYPRIXE_KEYBINDS_REVISION = 4', b'HYPRIXE_KEYBINDS_REVISION = 2')
+                            data = data.replace(b'HYPRIXE_KEYBINDS_REVISION = 5', b'HYPRIXE_KEYBINDS_REVISION = 2')
                         if target == roots['config'] / 'hypr/waybar/configs/Frosted-Glass':
                             # Check the new module separately and compare all remaining
                             # config to the immutable pre-refactor Waybar fingerprint.
                             bar = json.loads(data)
                             validate_backlight(bar)
+                            self.assertEqual(bar['battery'].pop('on-click'), '"$HOME/.local/bin/hyprixe-power"')
                             self.assertEqual(bar['network']['on-click'], '"$HOME/.local/bin/hyprixe-network"')
                             bar['network']['on-click'] = 'nm-connection-editor'
                             self.assertEqual(bar['bluetooth']['on-click'], '"$HOME/.local/bin/hyprixe-bluetooth"')
@@ -431,6 +442,10 @@ class DebianEquivalenceTests(unittest.TestCase):
                                               b'namespace = "^hyprixe-bluetooth$" }, blur = true, ignore_alpha = 0 })\n')
                             audio_rule = (b'hl.layer_rule({ name = "frosted-audio", match = { '
                                           b'namespace = "^hyprixe-audio$" }, blur = true, ignore_alpha = 0 })\n')
+                            power_rule = (b'hl.layer_rule({ name = "frosted-power", match = { '
+                                          b'namespace = "^hyprixe-power$" }, blur = true, ignore_alpha = 0 })\n')
+                            self.assertTrue(data.endswith(power_rule), 'Expected the scoped power blur rule')
+                            data = data.removesuffix(power_rule)
                             self.assertTrue(data.endswith(audio_rule), 'Expected the scoped audio blur rule')
                             data = data.removesuffix(audio_rule)
                             self.assertTrue(data.endswith(bluetooth_rule), 'Expected the scoped Bluetooth blur rule')
