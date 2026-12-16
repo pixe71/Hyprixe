@@ -34,69 +34,16 @@ data. The panel highlights low and critical warnings reported by UPower.
 
 ## Charge limits
 
-Select an individual battery. The panel fills the editable thresholds with
-the current hardware values. For example, enter **70%** to start charging and
-**85%** to stop, then select **Apply thresholds**. When both values are
-available, the start must be lower than the end. The panel reads the values
-back after applying them. Firmware can restrict the range or round values.
-The native helper attempts to restore the previous settings if a write fails
-or the hardware reports a different value.
+Select an individual battery to see the charge thresholds reported by
+UPower. The thresholds are read-only. Choose **Limit to 80%** when the
+system preset ends at 80%, or **Enable charge limit** to turn on a preset
+with another end threshold. Choose **Disable charge limit** to turn off
+the active UPower preset.
 
-- **Limit to 80%** sets the end threshold and preserves a start threshold
-  below 80%. If the current start is 80% or higher, it uses 75%.
-- **Disable charge limit** asks UPower to turn off its preset, uses TLP's
-  `fullcharge` operation, or sets the supported native thresholds to a
-  99% start and 100% end. Firmware may reject the native values. The native
-  action leaves the driver's usual charging hysteresis in effect. Connect
-  AC power if the installed TLP version requires it for `fullcharge`.
-- **Restore configured limits** is available with TLP and reapplies the
-  host's TLP configuration.
-
-The controls depend on the battery, kernel driver and active provider:
-
-| Provider | Available controls |
-| --- | --- |
-| UPower | Toggle the system preset when supported. The 80% shortcut is shown if the configured preset ends at 80%. |
-| TLP | Edit both thresholds on supported batteries through the host's `tlp` command and Polkit. An active UPower preset prevents TLP edits on that battery. |
-| Native Linux thresholds | Edit whichever thresholds the driver exposes as writable. TLP must be absent and the UPower preset must be off for the selected battery. |
-
-### Enable native charge threshold editing
-
-The optional native helper authorizes individual requests with Polkit and
-writes only the selected battery's kernel threshold attributes. Enable it
-only when the host does not already manage those thresholds through a
-vendor tool, service, or declarative policy. Changes are immediate.
-The firmware may retain them, and host policy can reapply its own values.
-
-On **Debian**, an administrator may install the helper from a trusted Hyprixe
-checkout. It uses system Python, `busctl`, UPower and `pkexec` with the
-session's Polkit agent.
-
-```bash
-sudo install -Dm755 common/local/share/hyprixe/power/power_thresholds.py \
-  /usr/local/libexec/hyprixe/hyprixe-charge-thresholds
-```
-
-Reinstall that copy when updating Hyprixe. Remove it to withdraw native
-editing support.
-
-On **NixOS**, enable the option in the host's system configuration alongside
-the Hyprixe NixOS module. Home Manager continues to manage the panel.
-
-```nix
-programs.hyprixe.enable = true;
-programs.hyprixe.power.nativeChargeThresholds = true;
-services.upower.enable = true;
-```
-
-Apply the host configuration once to install the helper. Changes made in the
-panel then apply at runtime. The option defaults to disabled. The host still
-controls Polkit, UPower and any persistent charge policy.
-
-The panel explains when custom controls are unavailable or authentication
-is denied. Some batteries expose only an end threshold, a firmware preset,
-or battery status. Check the kernel driver's capabilities before expecting
-both threshold fields.
+The firmware, kernel driver and UPower determine which controls are
+available. If TLP is active, the panel leaves charge limits under the
+host's control. UPower uses the host's Polkit policy for charge limit
+requests. The panel reports denied requests.
 
 ## Idle, lid and automatic policies
 

@@ -65,7 +65,7 @@ msgstr "Portes officielles Debian ajoutées: {path}"
 msgid "Address"
 msgstr "Adresse"
 
-#: common/local/share/hyprixe/power/power_ui.py:255
+#: common/local/share/hyprixe/power/power_ui.py:226
 msgid "All batteries"
 msgstr "Toutes les batteries"
 
@@ -103,10 +103,6 @@ msgstr "Déjà à jour, aucune sauvegarde supplémentaire n'a été créée."
 msgid "Also deploy the system SDDM theme through sudo"
 msgstr "Déployer également le thème SDDM du système via sudo"
 
-#: common/local/share/hyprixe/power/power_ui.py:347
-msgid "An active UPower limit must be resolved by the host before using TLP controls."
-msgstr "Le système doit résoudre la limite UPower active avant toute modification via TLP."
-
 #: common/local/share/hyprixe/bluetooth/bt_ui.py:38
 msgid "Another Bluetooth operation is in progress."
 msgstr "Une autre opération Bluetooth est en cours."
@@ -126,10 +122,6 @@ msgstr "Applications"
 #: common/local/share/hyprixe/network/ip_editor.py:118
 msgid "Apply"
 msgstr "Appliquer"
-
-#: common/local/share/hyprixe/power/power_ui.py:124
-msgid "Apply thresholds"
-msgstr "Appliquer les seuils"
 
 #: common/local/share/hyprixe/audio/audio_ui.py:400
 msgid "Applying audio changes…"
@@ -179,7 +171,7 @@ msgstr "Sortie audio (A2DP)"
 msgid "Audio source (A2DP)"
 msgstr "Source audio (A2DP)"
 
-#: common/local/share/hyprixe/power/power_backend.py:364 common/local/share/hyprixe/power/power_backend.py:403
+#: common/local/share/hyprixe/power/power_backend.py:241
 msgid "Authorization was denied or cancelled."
 msgstr "L’autorisation a été refusée ou annulée."
 
@@ -235,15 +227,15 @@ msgstr "Réservation:"
 msgid "Balance"
 msgstr "Balance"
 
-#: common/local/share/hyprixe/power/power_ui.py:18
+#: common/local/share/hyprixe/power/power_ui.py:17
 msgid "Balanced"
 msgstr "Équilibré"
 
-#: common/local/share/hyprixe/bluetooth/bt_ui.py:396 common/local/share/hyprixe/power/power_ui.py:102 common/local/share/hyprixe/power/power_ui.py:99
+#: common/local/share/hyprixe/bluetooth/bt_ui.py:396 common/local/share/hyprixe/power/power_ui.py:101 common/local/share/hyprixe/power/power_ui.py:98
 msgid "Battery"
 msgstr "Batterie"
 
-#: common/local/share/hyprixe/power/power_ui.py:108
+#: common/local/share/hyprixe/power/power_ui.py:107
 msgid "Battery charge"
 msgstr "Charge de la batterie"
 
@@ -251,15 +243,15 @@ msgstr "Charge de la batterie"
 msgid "Battery click must open the Hyprixe power panel"
 msgstr "Un clic sur la batterie doit ouvrir le panneau d’alimentation Hyprixe"
 
-#: common/local/share/hyprixe/power/power_ui.py:112
+#: common/local/share/hyprixe/power/power_ui.py:111
 msgid "Battery details"
 msgstr "Détails de la batterie"
 
-#: common/local/share/hyprixe/power/power_ui.py:148
+#: common/local/share/hyprixe/power/power_ui.py:140
 msgid "Battery health"
 msgstr "État de santé"
 
-#: common/local/share/hyprixe/power/power_ui.py:117
+#: common/local/share/hyprixe/power/power_ui.py:116
 msgid "Battery protection"
 msgstr "Protection de la batterie"
 
@@ -267,11 +259,11 @@ msgstr "Protection de la batterie"
 msgid "Battery service"
 msgstr "Service de batterie"
 
-#: common/local/share/hyprixe/power/power_ui.py:275
+#: common/local/share/hyprixe/power/power_ui.py:246
 msgid "Battery service unavailable."
 msgstr "Service de batterie indisponible."
 
-#: common/local/share/hyprixe/power/power_ui.py:230
+#: common/local/share/hyprixe/power/power_ui.py:201
 msgid "Battery-aware mode"
 msgstr "Adaptation au niveau de batterie"
 
@@ -442,10 +434,6 @@ msgstr "Je ne peux pas démarrer le service de projection d'affichage."
 msgid "Cannot stop the previous display projection worker."
 msgstr "Je n'arrive pas à arrêter la projection d'affichage précédente."
 
-#: common/local/share/hyprixe/power/power_ui.py:340
-msgid "Changes apply to this battery. System policies may reapply their own limits."
-msgstr "Les changements s’appliquent à cette batterie. Le système peut rétablir ses propres limites."
-
 #: common/local/share/hyprixe/bluetooth/bt_ui.py:25
 msgid "Changing Bluetooth power…"
 msgstr "Modification de l’état du Bluetooth…"
@@ -463,15 +451,15 @@ msgstr "Modification des réglages d’appairage…"
 msgid "Changing visibility…"
 msgstr "Modification de la visibilité…"
 
-#: common/local/share/hyprixe/power/power_backend.py:256 common/local/share/hyprixe/power/power_backend.py:327
+#: common/local/share/hyprixe/power/power_backend.py:209 common/local/share/hyprixe/power/power_ui.py:306
 msgid "Charge controls are unavailable for this battery."
 msgstr "Les réglages de charge sont indisponibles pour cette batterie."
 
-#: common/local/share/hyprixe/power/power_ui.py:149
+#: common/local/share/hyprixe/power/power_ui.py:141
 msgid "Charge cycles"
 msgstr "Cycles de charge"
 
-#: common/local/share/hyprixe/power/power_ui.py:19
+#: common/local/share/hyprixe/power/power_ui.py:18
 msgid "Charging"
 msgstr "En charge"
 
@@ -532,7 +520,7 @@ msgstr "Gestionnaire de panneau: la commande requise {command} n'est pas install
 msgid "Clipboard manager: rofi exited unexpectedly ({status})."
 msgstr "Gestionnaire d'affichage: rofi est parti de façon inattendue ({status})."
 
-#: common/local/share/hyprixe/audio/audio_ui.py:231 common/local/share/hyprixe/bluetooth/bt_ui.py:162 common/local/share/hyprixe/power/power_ui.py:84
+#: common/local/share/hyprixe/audio/audio_ui.py:231 common/local/share/hyprixe/bluetooth/bt_ui.py:162 common/local/share/hyprixe/power/power_ui.py:83
 msgid "Close"
 msgstr "Fermer"
 
@@ -544,17 +532,17 @@ msgstr "Fermer (Échap)"
 msgid "Close all Dolphin windows/processes before updating its theme or restoring its interface; otherwise Dolphin may overwrite preferences on exit."
 msgstr "Fermez toutes les fenêtres/processus de Dolphin avant de mettre à jour son thème ou de restaurer son interface; autrement, Dolphin peut supprimer les préférences lors de la sortie."
 
-#: common/local/share/hyprixe/power/power_ui.py:246
+#: common/local/share/hyprixe/power/power_ui.py:217
 #, python-brace-format
 msgid "Close lid on AC · {action}"
 msgstr "Fermeture sur secteur · {action}"
 
-#: common/local/share/hyprixe/power/power_ui.py:245
+#: common/local/share/hyprixe/power/power_ui.py:216
 #, python-brace-format
 msgid "Close lid on battery · {action}"
 msgstr "Fermeture sur batterie · {action}"
 
-#: common/local/share/hyprixe/power/power_ui.py:247
+#: common/local/share/hyprixe/power/power_ui.py:218
 #, python-brace-format
 msgid "Close lid while docked · {action}"
 msgstr "Fermeture sur station d’accueil · {action}"
@@ -627,7 +615,7 @@ msgstr "Connexion à BlueZ…"
 msgid "Connecting to NetworkManager…"
 msgstr "Connexion à NetworkManager…"
 
-#: common/local/share/hyprixe/power/power_ui.py:275
+#: common/local/share/hyprixe/power/power_ui.py:246
 msgid "Connecting to power services…"
 msgstr "Connexion aux services d’alimentation…"
 
@@ -696,15 +684,11 @@ msgstr "Impossible de supprimer ce profil enregistré."
 msgid "Could not save the profile. Reload it before trying again."
 msgstr "Impossible d’enregistrer le profil. Rechargez-le avant de réessayer."
 
-#: common/local/share/hyprixe/power/power_backend.py:352
-msgid "Could not start the authorized battery operation."
-msgstr "Impossible de lancer l’opération autorisée sur la batterie."
-
 #: common/local/share/hyprixe/network/backend.py:348
 msgid "Could not start the connection. Try again."
 msgstr "Impossible de lancer la connexion. Réessayez."
 
-#: common/local/share/hyprixe/power/power_ui.py:302
+#: common/local/share/hyprixe/power/power_ui.py:273
 msgid "Critical battery"
 msgstr "Batterie critique"
 
@@ -736,7 +720,7 @@ msgstr "Microphone par défaut"
 msgid "Default output"
 msgstr "Sortie par défaut"
 
-#: common/local/share/hyprixe/power/power_ui.py:148
+#: common/local/share/hyprixe/power/power_ui.py:140
 msgid "Design capacity"
 msgstr "Capacité d’origine"
 
@@ -768,19 +752,15 @@ msgstr "Volume du périphérique"
 msgid "Devices"
 msgstr "Périphériques"
 
-#: common/local/share/hyprixe/power/power_ui.py:126
+#: common/local/share/hyprixe/power/power_ui.py:120
 msgid "Disable charge limit"
 msgstr "Désactiver la limite de charge"
-
-#: common/local/share/hyprixe/power/power_ui.py:343
-msgid "Disable the UPower preset to edit custom thresholds."
-msgstr "Désactivez le préréglage UPower pour personnaliser les seuils."
 
 #: common/local/share/hyprixe/network/ip_editor.py:23
 msgid "Disabled"
 msgstr "Désactivé"
 
-#: common/local/share/hyprixe/power/power_ui.py:19
+#: common/local/share/hyprixe/power/power_ui.py:18
 msgid "Discharging"
 msgstr "En décharge"
 
@@ -804,7 +784,7 @@ msgstr "Projection d’écran"
 msgid "Displays changed. Hyprland display rules were restored."
 msgstr "Les écrans ont changé, les règles d'affichage de Hyprland ont été rétablies."
 
-#: common/local/share/hyprixe/power/power_ui.py:23
+#: common/local/share/hyprixe/power/power_ui.py:22
 msgid "Do nothing"
 msgstr "Ne rien faire"
 
@@ -909,7 +889,7 @@ msgstr "Modifier le profil"
 msgid "Edit this profile"
 msgstr "Modifier ce profil"
 
-#: common/local/share/hyprixe/power/power_ui.py:19
+#: common/local/share/hyprixe/power/power_ui.py:18
 msgid "Empty"
 msgstr "Vide"
 
@@ -922,15 +902,11 @@ msgstr "Réponse de Hyprland vide."
 msgid "Empty/unresolved output: {name}"
 msgstr "Produit vide/non résolu: {name}"
 
-#: common/local/share/hyprixe/power/power_ui.py:125 common/local/share/hyprixe/power/power_ui.py:364
+#: common/local/share/hyprixe/power/power_ui.py:119 common/local/share/hyprixe/power/power_ui.py:313
 msgid "Enable charge limit"
 msgstr "Activer la limite de charge"
 
-#: common/local/share/hyprixe/power/power_ui.py:122
-msgid "End threshold"
-msgstr "Seuil d’arrêt"
-
-#: common/local/share/hyprixe/power/power_ui.py:355
+#: common/local/share/hyprixe/power/power_ui.py:310
 #, python-brace-format
 msgid "End threshold {value}"
 msgstr "Seuil d’arrêt à {value}"
@@ -944,10 +920,6 @@ msgstr "Saisissez le code PIN de {device}."
 #, python-brace-format
 msgid "Enter the numeric passkey for {device}."
 msgstr "Saisissez la clé numérique de {device}."
-
-#: common/local/share/hyprixe/power/power_backend.py:300 common/local/share/hyprixe/power/power_backend.py:333 common/local/share/hyprixe/power/power_ui.py:389 common/local/share/hyprixe/power/power_ui.py:395
-msgid "Enter valid charge thresholds for this battery."
-msgstr "Saisissez des seuils de charge valides pour cette batterie."
 
 #: common/local/share/hyprixe/network/model.py:22
 msgid "Enterprise (802.1X)"
@@ -1015,11 +987,11 @@ msgstr "Oublier ce réseau…"
 msgid "Full installation also prepares pinned Powerlevel10k/Nerd symbols, validates Zsh, then changes only your account login shell last."
 msgstr "L'installation complète prépare également les symboles Powerlevel10k / Nerd fichés, valide Zsh, puis modifie seulement votre coque de connexion de compte en dernier."
 
-#: common/local/share/hyprixe/power/power_ui.py:147
+#: common/local/share/hyprixe/power/power_ui.py:139
 msgid "Full-charge capacity"
 msgstr "Capacité à pleine charge"
 
-#: common/local/share/hyprixe/power/power_ui.py:19
+#: common/local/share/hyprixe/power/power_ui.py:18
 msgid "Fully charged"
 msgstr "Pleine charge"
 
@@ -1071,7 +1043,7 @@ msgstr "Casque avec micro (HSP)"
 msgid "Headset gateway (HSP)"
 msgstr "Passerelle pour casque (HSP)"
 
-#: common/local/share/hyprixe/power/power_ui.py:23
+#: common/local/share/hyprixe/power/power_ui.py:22
 msgid "Hibernate"
 msgstr "Hiberner"
 
@@ -1095,7 +1067,7 @@ msgstr "Règles d’affichage de l’hôte restaurées. En attente d’un écran
 msgid "Human interface device"
 msgstr "Périphérique d’interface utilisateur"
 
-#: common/local/share/hyprixe/power/power_ui.py:24
+#: common/local/share/hyprixe/power/power_ui.py:23
 msgid "Hybrid sleep"
 msgstr "Veille hybride"
 
@@ -1111,7 +1083,7 @@ msgstr "Hyprixe Bluetooth"
 msgid "Hyprixe Network"
 msgstr "Réseau Hyprixe"
 
-#: common/local/share/hyprixe/power/power_ui.py:61
+#: common/local/share/hyprixe/power/power_ui.py:60
 msgid "Hyprixe Power"
 msgstr "Alimentation Hyprixe"
 
@@ -1373,35 +1345,35 @@ msgstr "Kitty est le terminal par défaut pour SUPER + Return, Rofi et KDE."
 msgid "Kitty uses your system account shell: Zsh with Powerlevel10k. Reconnect the desktop session; all Hyprixe .sh scripts remain Bash."
 msgstr "Kitty utilise votre shell de compte système: Zsh avec Powerlevel10k. Reconnectez la session de bureau; tous les scripts Hyprixe .sh restent Bash."
 
-#: common/local/share/hyprixe/power/power_ui.py:22
+#: common/local/share/hyprixe/power/power_ui.py:21
 msgid "Lead-acid"
 msgstr "Plomb-acide"
 
-#: common/local/share/hyprixe/power/power_ui.py:281
+#: common/local/share/hyprixe/power/power_ui.py:252
 msgid "Lid closed"
 msgstr "Capot fermé"
 
-#: common/local/share/hyprixe/power/power_ui.py:281
+#: common/local/share/hyprixe/power/power_ui.py:252
 msgid "Lid open"
 msgstr "Capot ouvert"
 
-#: common/local/share/hyprixe/power/power_ui.py:364
+#: common/local/share/hyprixe/power/power_ui.py:313
 msgid "Limit to 80%"
 msgstr "Limiter à 80 %"
 
-#: common/local/share/hyprixe/power/power_ui.py:21
+#: common/local/share/hyprixe/power/power_ui.py:20
 msgid "Lithium iron phosphate"
 msgstr "Lithium-fer-phosphate"
 
-#: common/local/share/hyprixe/power/power_ui.py:21
+#: common/local/share/hyprixe/power/power_ui.py:20
 msgid "Lithium-ion"
 msgstr "Lithium-ion"
 
-#: common/local/share/hyprixe/power/power_ui.py:21
+#: common/local/share/hyprixe/power/power_ui.py:20
 msgid "Lithium-polymer"
 msgstr "Lithium-polymère"
 
-#: common/config/wlogout/layout:4 common/local/share/hyprixe/power/power_ui.py:25
+#: common/config/wlogout/layout:4 common/local/share/hyprixe/power/power_ui.py:24
 msgid "Lock"
 msgstr "Verrouiller"
 
@@ -1429,7 +1401,7 @@ msgstr "Déconnexion"
 msgid "Logout requires the Hyprland (uwsm-managed) session"
 msgstr "Le log-out nécessite la session Hyprland (uwsm-managed)"
 
-#: common/local/share/hyprixe/power/power_ui.py:302
+#: common/local/share/hyprixe/power/power_ui.py:273
 msgid "Low battery"
 msgstr "Batterie faible"
 
@@ -1441,7 +1413,7 @@ msgstr "Adresse MAC"
 msgid "Manual"
 msgstr "Manuel"
 
-#: common/local/share/hyprixe/power/power_ui.py:150
+#: common/local/share/hyprixe/power/power_ui.py:142
 msgid "Manufacturer"
 msgstr "Fabricant"
 
@@ -1493,7 +1465,7 @@ msgstr "Fichier de sauvegarde SDDM manquant ou corrompu: {name}"
 msgid "Mode"
 msgstr "Mode"
 
-#: common/local/share/hyprixe/power/power_ui.py:150
+#: common/local/share/hyprixe/power/power_ui.py:142
 msgid "Model"
 msgstr "Modèle"
 
@@ -1505,7 +1477,7 @@ msgstr "Souris"
 msgid "Multiple devices"
 msgstr "Plusieurs périphériques"
 
-#: common/local/share/hyprixe/power/power_ui.py:220
+#: common/local/share/hyprixe/power/power_ui.py:191
 msgid "Multiple power managers detected. Profile changes are unavailable."
 msgstr "Plusieurs gestionnaires d’énergie ont été détectés. Le changement de profil est indisponible."
 
@@ -1574,11 +1546,11 @@ msgstr "NetworkManager n’a pas pu appliquer ces réglages à l’interface."
 msgid "Next window on current workspace"
 msgstr "Fenêtre suivante sur l’espace de travail actif"
 
-#: common/local/share/hyprixe/power/power_ui.py:22
+#: common/local/share/hyprixe/power/power_ui.py:21
 msgid "Nickel-cadmium"
 msgstr "Nickel-cadmium"
 
-#: common/local/share/hyprixe/power/power_ui.py:22
+#: common/local/share/hyprixe/power/power_ui.py:21
 msgid "Nickel-metal hydride"
 msgstr "Nickel-hydrure métallique"
 
@@ -1611,7 +1583,7 @@ msgstr "Aucun périphérique audio disponible."
 msgid "No backlight device found."
 msgstr "Aucun périphérique de rétroéclairage."
 
-#: common/local/share/hyprixe/power/power_ui.py:223
+#: common/local/share/hyprixe/power/power_ui.py:194
 msgid "No compatible power profile service is running."
 msgstr "Aucun service de profils énergétiques compatible n’est actif."
 
@@ -1655,7 +1627,7 @@ msgstr "Aucun service signalé."
 msgid "No sessions found. Check the SDDM session installation."
 msgstr "Aucune session trouvée. Vérifiez l’installation des sessions SDDM."
 
-#: common/local/share/hyprixe/power/power_ui.py:286
+#: common/local/share/hyprixe/power/power_ui.py:257
 msgid "No system battery detected."
 msgstr "Aucune batterie système détectée."
 
@@ -1683,7 +1655,7 @@ msgstr "Non appairé"
 msgid "Not trusted"
 msgstr "Sans statut de confiance"
 
-#: common/local/share/hyprixe/power/power_ui.py:277
+#: common/local/share/hyprixe/power/power_ui.py:248
 msgid "On battery"
 msgstr "Sur batterie"
 
@@ -1808,11 +1780,11 @@ msgstr "Mot de passe"
 msgid "Path outside system root or containing traversal: "
 msgstr "Parcours extérieur à la racine du système ou contenant une traversée: "
 
-#: common/local/share/hyprixe/power/power_ui.py:20
+#: common/local/share/hyprixe/power/power_ui.py:19
 msgid "Pending charge"
 msgstr "En attente de charge"
 
-#: common/local/share/hyprixe/power/power_ui.py:20
+#: common/local/share/hyprixe/power/power_ui.py:19
 msgid "Pending discharge"
 msgstr "En attente de décharge"
 
@@ -1820,11 +1792,11 @@ msgstr "En attente de décharge"
 msgid "Perform a multimedia-key action and report the resulting volume."
 msgstr "Exécuter l’action d’une touche multimédia et afficher le volume obtenu."
 
-#: common/local/share/hyprixe/power/power_ui.py:18
+#: common/local/share/hyprixe/power/power_ui.py:17
 msgid "Performance"
 msgstr "Performances"
 
-#: common/local/share/hyprixe/power/power_ui.py:228
+#: common/local/share/hyprixe/power/power_ui.py:199
 msgid "Performance is currently limited."
 msgstr "Les performances sont actuellement limitées."
 
@@ -1850,7 +1822,7 @@ msgstr "Une coquille interactive prévue pour {account_username}: {account_befor
 msgid "Playback"
 msgstr "Lecture"
 
-#: common/local/share/hyprixe/power/power_ui.py:279
+#: common/local/share/hyprixe/power/power_ui.py:250
 msgid "Plugged in"
 msgstr "Sur secteur"
 
@@ -1858,15 +1830,15 @@ msgstr "Sur secteur"
 msgid "Port"
 msgstr "Port"
 
-#: common/local/share/hyprixe/power/power_ui.py:83 common/sddm/themes/hyprixe-frosted/Main.qml:289
+#: common/local/share/hyprixe/power/power_ui.py:82 common/sddm/themes/hyprixe-frosted/Main.qml:289
 msgid "Power"
 msgstr "Alimentation"
 
-#: common/local/share/hyprixe/power/power_ui.py:226
+#: common/local/share/hyprixe/power/power_ui.py:197
 msgid "Power Profiles Daemon"
 msgstr "Power Profiles Daemon"
 
-#: common/local/share/hyprixe/power/power_ui.py:18
+#: common/local/share/hyprixe/power/power_ui.py:17
 msgid "Power Saver"
 msgstr "Économie d’énergie"
 
@@ -1874,15 +1846,15 @@ msgstr "Économie d’énergie"
 msgid "Power menu"
 msgstr "Menu d’alimentation"
 
-#: common/local/share/hyprixe/power/power_ui.py:25
+#: common/local/share/hyprixe/power/power_ui.py:24
 msgid "Power off"
 msgstr "Éteindre"
 
-#: common/local/share/hyprixe/power/power_ui.py:91 common/local/share/hyprixe/power/power_ui.py:92
+#: common/local/share/hyprixe/power/power_ui.py:90 common/local/share/hyprixe/power/power_ui.py:91
 msgid "Power profile"
 msgstr "Profil énergétique"
 
-#: common/local/share/hyprixe/power/power_ui.py:279
+#: common/local/share/hyprixe/power/power_ui.py:250
 msgid "Power source unknown"
 msgstr "Source d’alimentation inconnue"
 
@@ -2005,10 +1977,6 @@ msgstr "Redémarrer"
 #: common/local/share/hyprixe/network/ui.py:706
 msgid "Restore"
 msgstr "Restaurer"
-
-#: common/local/share/hyprixe/power/power_ui.py:127
-msgid "Restore configured limits"
-msgstr "Rétablir les limites configurées"
 
 #: profiles/debian/install/deploy.py:552
 msgid "Restore only interface changes introduced by 9259fa5 from an existing backup"
@@ -2256,7 +2224,7 @@ msgstr "Puissance du signal"
 msgid "Signing in…"
 msgstr "Connexion en cours…"
 
-#: common/local/share/hyprixe/power/power_ui.py:25
+#: common/local/share/hyprixe/power/power_ui.py:24
 msgid "Sleep"
 msgstr "Mettre en veille"
 
@@ -2268,16 +2236,12 @@ msgstr "Enceinte"
 msgid "Staging directory required"
 msgstr "Répertoire de mise en scène requis"
 
-#: common/local/share/hyprixe/power/power_ui.py:121
-msgid "Start threshold"
-msgstr "Seuil de début"
-
-#: common/local/share/hyprixe/power/power_ui.py:353
+#: common/local/share/hyprixe/power/power_ui.py:308
 #, python-brace-format
 msgid "Start threshold {value}"
 msgstr "Seuil de début à {value}"
 
-#: common/local/share/hyprixe/power/power_ui.py:284
+#: common/local/share/hyprixe/power/power_ui.py:255
 msgid "State unknown"
 msgstr "État inconnu"
 
@@ -2285,7 +2249,7 @@ msgstr "État inconnu"
 msgid "Stop searching"
 msgstr "Arrêter la recherche"
 
-#: common/local/share/hyprixe/power/power_ui.py:147
+#: common/local/share/hyprixe/power/power_ui.py:139
 msgid "Stored energy"
 msgstr "Énergie stockée"
 
@@ -2302,11 +2266,11 @@ msgstr "La hiérarchie de surface n'est pas ordonnée"
 msgid "Surface outside dark neutral range: {role}"
 msgstr "Surface située à l'extérieur d'une plage neutre sombre: {role}"
 
-#: common/local/share/hyprixe/power/power_ui.py:23
+#: common/local/share/hyprixe/power/power_ui.py:22
 msgid "Suspend"
 msgstr "Mettre en veille"
 
-#: common/local/share/hyprixe/power/power_ui.py:24
+#: common/local/share/hyprixe/power/power_ui.py:23
 msgid "Suspend then hibernate"
 msgstr "Veille puis hibernation"
 
@@ -2332,12 +2296,12 @@ msgstr "Parent SDDM symlinked/non-directory: {parent}"
 msgid "Symlinked/non-regular SDDM configuration: "
 msgstr "Configuration SDDM symlinkée/non régulière: "
 
-#: common/local/share/hyprixe/power/power_ui.py:240
+#: common/local/share/hyprixe/power/power_ui.py:211
 #, python-brace-format
 msgid "System idle action · {action}"
 msgstr "Action système en cas d’inactivité · {action}"
 
-#: common/local/share/hyprixe/power/power_ui.py:242
+#: common/local/share/hyprixe/power/power_ui.py:213
 #, python-brace-format
 msgid "System idle action · {action} after {duration}"
 msgstr "Action système en cas d’inactivité · {action} après {duration}"
@@ -2346,7 +2310,7 @@ msgstr "Action système en cas d’inactivité · {action} après {duration}"
 msgid "System palette configuration mismatch"
 msgstr "Diséquilibre de la configuration de la palette du système"
 
-#: common/local/share/hyprixe/power/power_ui.py:133
+#: common/local/share/hyprixe/power/power_ui.py:125
 msgid "System power actions"
 msgstr "Actions d’alimentation du système"
 
@@ -2362,23 +2326,15 @@ msgstr "La racine du système doit être un chemin canonique absolu"
 msgid "System snapshot checksum mismatch"
 msgstr "Vérification des instantanés du système"
 
-#: common/local/share/hyprixe/power/power_ui.py:338
-msgid "TLP applies temporary limits. The host can restore its configured values."
-msgstr "TLP applique des limites temporaires. Le système peut rétablir les valeurs configurées."
-
-#: common/local/share/hyprixe/power/power_ui.py:349
-msgid "TLP charge controls are unavailable for this battery."
-msgstr "Les réglages de charge TLP sont indisponibles pour cette batterie."
-
-#: common/local/share/hyprixe/power/power_ui.py:222
+#: common/local/share/hyprixe/power/power_ui.py:193
 msgid "TLP manages power on this system."
 msgstr "TLP gère l’alimentation sur ce système."
 
-#: common/local/share/hyprixe/power/power_ui.py:149
+#: common/local/share/hyprixe/power/power_ui.py:141
 msgid "Technology"
 msgstr "Technologie"
 
-#: common/local/share/hyprixe/power/power_ui.py:150
+#: common/local/share/hyprixe/power/power_ui.py:142
 msgid "Temperature"
 msgstr "Température"
 
@@ -2449,22 +2405,6 @@ msgstr "Le service audio n’a pas pu appliquer ce changement."
 #: common/local/share/hyprixe/audio/audio_ui.py:21
 msgid "The audio service restarted. Select the device or stream again."
 msgstr "Le service audio a redémarré. Sélectionnez de nouveau le périphérique ou le flux."
-
-#: common/local/share/hyprixe/power/power_backend.py:247
-msgid "The battery did not report the requested thresholds. Check the current values."
-msgstr "La batterie n’a pas renvoyé les seuils demandés. Vérifiez les valeurs actuelles."
-
-#: common/local/share/hyprixe/power/power_backend.py:370
-msgid "The battery or its charge controller changed. Check the current values."
-msgstr "La batterie ou son contrôleur de charge a changé. Vérifiez les valeurs actuelles."
-
-#: common/local/share/hyprixe/power/power_backend.py:366
-msgid "The battery rejected or rounded the requested thresholds. Previous values were restored."
-msgstr "La batterie a refusé ou arrondi les seuils demandés. Les valeurs précédentes ont été rétablies."
-
-#: common/local/share/hyprixe/power/power_backend.py:362
-msgid "The charge thresholds could not be changed."
-msgstr "Impossible de modifier les seuils de charge."
 
 #: common/local/share/hyprixe/network/ip_transaction.py:174
 msgid "The checkpoint expired before confirmation."
@@ -2546,7 +2486,7 @@ msgstr "La demande d’appairage a été refusée."
 msgid "The plain Hyprland entry does not provide the required UWSM session lifecycle. See INSTALL.md."
 msgstr "L'entrée Hyprland simple ne fournit pas le cycle de vie de session UWSM requis. Voir INSTALL.md."
 
-#: common/local/share/hyprixe/power/power_backend.py:404
+#: common/local/share/hyprixe/power/power_backend.py:243
 msgid "The power service could not apply the change."
 msgstr "Le service d’alimentation n’a pas pu appliquer la modification."
 
@@ -2557,10 +2497,6 @@ msgstr "L'interface Dolphin antérieure à 9259fa5 a déjà été restaurée, co
 #: common/local/bin/hyprixe-display:906
 msgid "The previous display projection service is still registered."
 msgstr "Le service de projection d'affichage précédent est toujours enregistré."
-
-#: common/local/share/hyprixe/power/power_backend.py:368
-msgid "The previous thresholds could not be restored. Check the current values."
-msgstr "Impossible de rétablir les seuils précédents. Vérifiez les valeurs actuelles."
 
 #: common/local/share/hyprixe/network/backend.py:297
 msgid "The profile has already been deleted."
@@ -2590,9 +2526,13 @@ msgstr "La recherche a été refusée. Attendez quelques secondes puis réessaye
 msgid "The scan was interrupted."
 msgstr "La recherche a été interrompue."
 
-#: common/local/share/hyprixe/power/power_ui.py:392
-msgid "The start threshold must be lower than the end threshold."
-msgstr "Le seuil de début doit être inférieur au seuil d’arrêt."
+#: common/local/share/hyprixe/power/power_ui.py:304
+msgid "The system charge limit is disabled."
+msgstr "La limite de charge du système est désactivée."
+
+#: common/local/share/hyprixe/power/power_ui.py:303
+msgid "The system charge limit is enabled."
+msgstr "La limite de charge du système est activée."
 
 #: common/local/share/hyprixe/network/backend.py:333
 msgid "The type of security no longer corresponds to this access point."
@@ -2638,10 +2578,6 @@ msgstr "Ce point d’accès n’est plus disponible. Actualisez la liste."
 msgid "This backup has already been restored"
 msgstr "Cette réserve a déjà été restaurée."
 
-#: common/local/share/hyprixe/power/power_ui.py:351
-msgid "This battery or system does not provide editable charge thresholds."
-msgstr "Cette batterie ou ce système ne permet pas de modifier les seuils de charge."
-
 #: common/local/bin/hyprixe-display:602
 msgid "This projection mode needs another connected display."
 msgstr "Ce mode de projection a besoin d'un autre écran connecté."
@@ -2682,10 +2618,6 @@ msgstr "Activez l’adaptateur Bluetooth, puis réessayez."
 #, python-brace-format
 msgid "Type this code on {device}, then press Enter on that device."
 msgstr "Tapez ce code sur {device}, puis appuyez sur Entrée sur cet appareil."
-
-#: common/local/share/hyprixe/power/power_ui.py:345
-msgid "UPower can toggle the system preset. Custom thresholds are unavailable."
-msgstr "UPower permet d’activer ou de désactiver le préréglage système. Les seuils personnalisés sont indisponibles."
 
 #: common/theme/engine.py:92
 msgid "Unable to preserve contrast"
@@ -3193,12 +3125,12 @@ msgstr "fenêtres"
 msgid "wl-paste exited ({status}). Restarting."
 msgstr "L'appareil a été retiré ({status})."
 
-#: common/local/share/hyprixe/power/power_ui.py:295
+#: common/local/share/hyprixe/power/power_ui.py:266
 #, python-brace-format
 msgid "{duration} remaining"
 msgstr "Il reste {duration}"
 
-#: common/local/share/hyprixe/power/power_ui.py:297
+#: common/local/share/hyprixe/power/power_ui.py:268
 #, python-brace-format
 msgid "{duration} until fully charged"
 msgstr "Pleine charge dans {duration}"
@@ -3208,7 +3140,7 @@ msgstr "Pleine charge dans {duration}"
 msgid "{entered} of 6 digits entered"
 msgstr "{entered} chiffres saisis sur 6"
 
-#: common/local/share/hyprixe/power/power_ui.py:44
+#: common/local/share/hyprixe/power/power_ui.py:43
 #, python-brace-format
 msgid "{hours} h {minutes} min"
 msgstr "{hours} h {minutes} min"
@@ -3218,7 +3150,7 @@ msgstr "{hours} h {minutes} min"
 msgid "{label}: {value}"
 msgstr "{label} : {value}"
 
-#: common/local/share/hyprixe/power/power_ui.py:45
+#: common/local/share/hyprixe/power/power_ui.py:44
 #, python-brace-format
 msgid "{minutes} min"
 msgstr "{minutes} min"
@@ -3235,22 +3167,22 @@ msgid_plural "{seconds} seconds"
 msgstr[0] "{seconds} seconde"
 msgstr[1] "{seconds} secondes"
 
-#: common/local/share/hyprixe/power/power_ui.py:299
+#: common/local/share/hyprixe/power/power_ui.py:270
 #, python-brace-format
 msgid "{value} W"
 msgstr "{value} W"
 
-#: common/local/share/hyprixe/power/power_ui.py:314
+#: common/local/share/hyprixe/power/power_ui.py:285
 #, python-brace-format
 msgid "{value} Wh"
 msgstr "{value} Wh"
 
-#: common/local/share/hyprixe/power/power_ui.py:322
+#: common/local/share/hyprixe/power/power_ui.py:293
 #, python-brace-format
 msgid "{value} °C"
 msgstr "{value} °C"
 
-#: common/local/share/hyprixe/power/power_ui.py:49
+#: common/local/share/hyprixe/power/power_ui.py:48
 #, python-brace-format
 msgid "{value}%"
 msgstr "{value} %"

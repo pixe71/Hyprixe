@@ -2,10 +2,6 @@
 
 from dataclasses import dataclass, field
 import math
-from pathlib import Path
-import re
-
-from power_thresholds import battery_name, valid_limits
 
 
 PROFILES = ('power-saver', 'balanced', 'performance')
@@ -40,26 +36,6 @@ def profile_driver(properties):
     return known.pop() if len(known) == 1 else ''
 
 
-def tlp_device(properties):
-    name = battery_name(properties.get('NativePath', ''))
-    return name if name and re.fullmatch(r'(?:BAT|CMB)[0-9]+', name) else None
-
-
-def tlp_values(start, end):
-    return start is not None and end is not None and valid_limits((start, end))
-
-
-def system_command(name):
-    directories = ('/run/wrappers/bin', '/run/current-system/sw/bin', '/usr/sbin', '/usr/bin')
-    if name == 'hyprixe-charge-thresholds':
-        directories = ('/run/current-system/sw/bin', '/usr/local/libexec/hyprixe')
-    for directory in directories:
-        path = Path(directory) / name
-        if path.is_file():
-            return str(path)
-    return None
-
-
 @dataclass(frozen=True)
 class State:
     connected: bool = False
@@ -70,17 +46,8 @@ class State:
     profile_conflict: bool = False
     tlp: bool = False
     tlp_known: bool = False
-    native: bool = False
-    limits: dict = field(default_factory=dict)
-    observed_limits: dict = field(default_factory=dict)
     policy: dict = field(default_factory=dict)
 
-    def charge_backend(self, path):
+    def can_set_charge_limit(self, path):
         device = self.batteries.get(path, {})
-        if not self.tlp_known:
-            return None
-        if self.tlp:
-            return 'tlp' if path in self.limits and not device.get('ChargeThresholdEnabled') else None
-        if self.native and path in self.limits and not device.get('ChargeThresholdEnabled'):
-            return 'native'
-        return 'upower' if device.get('ChargeThresholdSupported') else None
+        return self.tlp_known and not self.tlp and device.get('ChargeThresholdSupported') is True

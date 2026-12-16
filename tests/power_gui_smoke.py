@@ -7,7 +7,6 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
-from unittest.mock import patch
 
 import gi
 gi.require_version('Gtk', '3.0')
@@ -19,9 +18,9 @@ from support import ROOT
 for folder in ('panels', 'power'):
     sys.path.insert(0, str(ROOT / 'common/local/share/hyprixe' / folder))
 from hyprixe_panel import DEFAULT_COLOURS
+from hyprixe_i18n import _
 from power_backend import PowerBackend
 from power_dbus_fixture import BAT0, DISPLAY, Fixture, variant, wait
-from power_thresholds import ATTRIBUTES
 from power_ui import Panel
 
 
@@ -41,14 +40,7 @@ def main(folder):
         try:
             fixture = Fixture(server.stdout.readline().strip())
             fixture.start()
-            sysfs = cache / 'power_supply'
-            battery = sysfs / 'BAT0'
-            battery.mkdir(parents=True)
-            for name, value in zip(ATTRIBUTES, (70, 85)):
-                (battery / name).write_text(str(value))
-            with patch('power_backend.system_command', return_value='/usr/bin/pkexec'):
-                panel = Panel(app, None, lambda update, report: PowerBackend(
-                    update, report, bus=fixture.client, sysfs=sysfs))
+            panel = Panel(app, None, lambda update, report: PowerBackend(update, report, bus=fixture.client))
             try:
                 wait(lambda: panel.state.upower and panel.state.profiles and panel.state.batteries)
                 assert panel.colours == variants
@@ -62,31 +54,25 @@ def main(folder):
                 fixture.set(BAT0, {'TimeToEmpty': variant('x', 15980), 'Percentage': variant('d', 64.0)})
                 panel.profile.set_active_id('balanced')
                 wait(lambda: panel.meter.get_fraction() == .64 and panel.profile.get_active_id() == 'balanced')
+                assert panel.preset.get_visible() and panel.preset.get_label() == _('Limit to 80%')
+                assert not panel.disable.get_visible()
                 capture(panel, folder / 'power-overview.png')
                 panel.details.set_expanded(True)
                 wait(lambda: panel.values['Model'].get_mapped())
                 capture(panel, folder / 'power-details.png')
                 panel.details.set_expanded(False)
-                commands = {'hyprixe-charge-thresholds': '/test/helper', 'pkexec': '/usr/bin/pkexec'}
-                with patch('power_backend.system_command', side_effect=commands.get):
-                    panel.backend.refresh()
-                    wait(lambda: panel.state.charge_backend(BAT0) == 'native')
-                    assert panel.start.get_value_as_int() == 70 and panel.end.get_value_as_int() == 85
-                    assert panel.apply.get_visible() and panel.disable.get_visible() and panel.preset.get_visible()
-                    for field in (panel.start, panel.end):
-                        assert field.get_parent().get_visible()
-                        foreground = Gdk.RGBA()
-                        foreground.parse(variants['foreground'])
-                        assert field.get_style_context().get_color(field.get_state_flags()).equal(foreground)
-                    viewport = panel.protection.get_ancestor(Gtk.ScrolledWindow)
-                    adjustment = viewport.get_vadjustment()
-                    wait(lambda: adjustment.get_upper() > adjustment.get_page_size())
-                    adjustment.set_value(adjustment.get_upper() - adjustment.get_page_size())
-                    capture(panel, folder / 'power-custom-thresholds.png')
-                    panel.start.set_value(90)
-                    panel.apply_limits()
-                    assert panel.error.get_visible() and not panel.backend.busy
-                    capture(panel, folder / 'power-invalid-thresholds.png', maximum_height=600)
+                panel.preset.clicked()
+                wait(lambda: panel.disable.get_visible())
+                assert not panel.preset.get_visible()
+                assert panel.disable.get_label() == _('Disable charge limit')
+                capture(panel, folder / 'power-limit-enabled.png')
+                panel.disable.clicked()
+                wait(lambda: panel.preset.get_visible())
+                fixture.set(BAT0, {'ChargeEndThreshold': variant('u', 85)})
+                wait(lambda: panel.preset.get_label() == _('Enable charge limit'))
+                fixture.set(BAT0, {'ChargeThresholdSupported': variant('b', False)})
+                wait(lambda: not panel.preset.get_visible())
+                assert not panel.disable.get_visible()
                 assert panel.key(panel.window, type('Escape', (), {'keyval': Gdk.KEY_Escape})())
                 assert panel.closed
             finally:
@@ -97,7 +83,7 @@ def main(folder):
             server.wait(timeout=5)
 
 
-def capture(panel, path, *, maximum_height=540):
+def capture(panel, path):
     redraw = []
     GLib.timeout_add(260, lambda: redraw.append(True) or GLib.SOURCE_REMOVE)
     wait(lambda: redraw)
@@ -105,7 +91,7 @@ def capture(panel, path, *, maximum_height=540):
     display = window.get_display()
     display.sync()
     width, height = panel.window.get_size()
-    assert width <= 410 and height <= maximum_height, (width, height)
+    assert width <= 410 and height <= 540, (width, height)
     pixbuf = Gdk.pixbuf_get_from_window(window, 0, 0, width, height)
     assert pixbuf is not None
     pixbuf.savev(str(path), 'png', [], [])

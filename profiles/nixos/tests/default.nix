@@ -26,7 +26,6 @@ let
       customXdg ? true,
       sddm ? false,
       sync ? false,
-      nativeChargeThresholds ? false,
     }:
     {
       imports = [ home-manager.nixosModules.home-manager ]
@@ -53,10 +52,7 @@ let
         programs.hyprixe.enable = true;
       };
     }
-    // lib.optionalAttrs enable {
-      programs.hyprixe.enable = true;
-      programs.hyprixe.power.nativeChargeThresholds = nativeChargeThresholds;
-    }
+    // lib.optionalAttrs enable { programs.hyprixe.enable = true; }
     // lib.optionalAttrs sddm {
       services.displayManager.sddm.enable = true;
       services.xserver.enable = true;
@@ -86,9 +82,6 @@ let
     enable = true;
     customXdg = false;
   };
-  nativeCharge = host { importHyprixe = true; enable = true; nativeChargeThresholds = true; };
-  chargeHelpers = cfg: builtins.filter (package: lib.getName package == "hyprixe-charge-thresholds")
-    cfg.environment.systemPackages;
   staticGreeter = host { importHyprixe = true; sddm = true; };
   dynamicGreeter = host { importHyprixe = true; sddm = true; sync = true; };
   sddm = import ../packages/sddm.nix { inherit pkgs; };
@@ -199,9 +192,6 @@ let
     assert enabled.networking.networkmanager.enable == baseline.networking.networkmanager.enable;
     assert enabled.hardware.bluetooth.enable == baseline.hardware.bluetooth.enable;
     assert enabled.security.polkit.enable && enabled.xdg.portal.enable;
-    assert chargeHelpers enabled == [ ];
-    assert nativeCharge.services.upower.enable == enabled.services.upower.enable;
-    assert builtins.length (chargeHelpers nativeCharge) == 1;
     assert enabled.security.pam.services ? hyprlock;
     assert !enabled.services.hypridle.enable && !enabled.programs.hyprlock.enable;
     assert enabled.users.users.${username}.shell == baseline.users.users.${username}.shell;
@@ -219,10 +209,6 @@ let
       ${enabledHome.home.path}/bin/hyprixe-bluetooth --help
       ${enabledHome.home.path}/bin/hyprixe-audio --help
       ${enabledHome.home.path}/bin/hyprixe-power --help
-      test -x ${builtins.head (chargeHelpers nativeCharge)}/bin/hyprixe-charge-thresholds
-      status=0
-      ${builtins.head (chargeHelpers nativeCharge)}/bin/hyprixe-charge-thresholds || status=$?
-      test "$status" = 5
       unset XDG_CONFIG_HOME
       source "$HOME/.config/uwsm/env-hyprland.d/50-hyprixe.sh"
       test "$XDG_CONFIG_HOME" = '${homeDirectory}/${configDirectory}'
