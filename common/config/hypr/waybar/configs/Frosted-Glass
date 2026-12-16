@@ -169,18 +169,10 @@
   },
   "clock#date": {
     "format": "{:L%a %d/%m}",
-    "tooltip-format": "{calendar}",
+    "tooltip": false,
     "max-length": 11,
     "align": 0.5,
-    "calendar": {
-      "mode": "month",
-      "format": {
-        "today": "<b><u>{}</u></b>"
-      }
-    },
-    "actions": {
-      "on-click": "mode"
-    }
+    "on-click": "\"$HOME/.local/bin/hyprixe-calendar\""
   },
   "backlight": {
     "format": "{icon} {percent}%",

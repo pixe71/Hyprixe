@@ -35,6 +35,7 @@ SDDM with its X11 greeter. [Architecture](docs/wiki/Architecture.md)
 - Dynamic wallpaper colours with `hyprixe-theme apply IMAGE`, a shared desktop/Rofi/Hyprlock image and optional SDDM synchronization. [Guide](docs/wiki/Dynamic-Theming.md)
 - UWSM-managed Hyprland with four persistent workspaces and audited Lua bindings.
 - Top Waybar with a collapsible tray, application icons and adaptive CPU-temperature/root-storage reporting.
+- Native [calendar](docs/wiki/Calendar.md) with a live clock and a localized monthly grid, opened from the Waybar date module.
 - Rofi applications and window menus with wallpaper/sidebar; compact clipboard history.
 - [Display projection](docs/wiki/Display-Projection.md) with four modes and automatic rollback if a change goes unconfirmed.
 - Native [network](docs/wiki/Network.md) and [Bluetooth](docs/wiki/Bluetooth.md) panels, accessible from Waybar and keyboard shortcuts.

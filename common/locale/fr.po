@@ -267,7 +267,7 @@ msgstr "Service de batterie indisponible."
 msgid "Battery-aware mode"
 msgstr "Adaptation au niveau de batterie"
 
-#: common/config/hypr/waybar/configs/Frosted-Glass:210
+#: common/config/hypr/waybar/configs/Frosted-Glass:202
 #, python-brace-format
 msgid "Battery: {capacity}% · {time}"
 msgstr "Batterie : {capacity}% · {time}"
@@ -343,7 +343,7 @@ msgstr "Les repères ajoutés depuis cette sauvegarde sont conservés; d'autres 
 msgid "Brightness"
 msgstr "Luminosité"
 
-#: common/config/hypr/waybar/configs/Frosted-Glass:188
+#: common/config/hypr/waybar/configs/Frosted-Glass:180
 #, python-brace-format
 msgid "Brightness: {percent}%"
 msgstr "Luminosité : {percent}%"
@@ -388,6 +388,10 @@ msgstr "Câble débranché"
 #: common/locale/surfaces.py:29
 msgid "Calculate"
 msgstr "Calculer"
+
+#: common/local/share/hyprixe/calendar/calendar_ui.py:23 common/local/share/hyprixe/calendar/calendar_ui.py:74
+msgid "Calendar"
+msgstr "Calendrier"
 
 #: common/local/share/hyprixe/bluetooth/bt_model.py:46
 msgid "Camera"
@@ -463,7 +467,7 @@ msgstr "Cycles de charge"
 msgid "Charging"
 msgstr "En charge"
 
-#: common/config/hypr/waybar/configs/Frosted-Glass:211
+#: common/config/hypr/waybar/configs/Frosted-Glass:203
 #, python-brace-format
 msgid "Charging: {capacity}% · {time}"
 msgstr "En charge : {capacity}% · {time}"
@@ -520,7 +524,7 @@ msgstr "Gestionnaire de panneau: la commande requise {command} n'est pas install
 msgid "Clipboard manager: rofi exited unexpectedly ({status})."
 msgstr "Gestionnaire d'affichage: rofi est parti de façon inattendue ({status})."
 
-#: common/local/share/hyprixe/audio/audio_ui.py:231 common/local/share/hyprixe/bluetooth/bt_ui.py:162 common/local/share/hyprixe/power/power_ui.py:83
+#: common/local/share/hyprixe/audio/audio_ui.py:231 common/local/share/hyprixe/bluetooth/bt_ui.py:162 common/local/share/hyprixe/calendar/calendar_ui.py:52 common/local/share/hyprixe/power/power_ui.py:83
 msgid "Close"
 msgstr "Fermer"
 
@@ -1542,9 +1546,17 @@ msgstr "NetworkManager n’est pas actif sur ce système."
 msgid "NetworkManager was unable to apply these settings to the interface."
 msgstr "NetworkManager n’a pas pu appliquer ces réglages à l’interface."
 
+#: common/local/share/hyprixe/calendar/calendar_ui.py:67
+msgid "Next month"
+msgstr "Mois suivant"
+
 #: common/config/hypr/lua/keybinds.lua:103
 msgid "Next window on current workspace"
 msgstr "Fenêtre suivante sur l’espace de travail actif"
+
+#: common/local/share/hyprixe/calendar/calendar_ui.py:68
+msgid "Next year"
+msgstr "Année suivante"
 
 #: common/local/share/hyprixe/power/power_ui.py:21
 msgid "Nickel-cadmium"
@@ -1694,6 +1706,10 @@ msgstr "Ouvrir le panneau Bluetooth de Hyprixe dans la session graphique."
 #: common/local/bin/hyprixe-audio:59
 msgid "Open the Hyprixe audio panel in the graphical user session."
 msgstr "Ouvrir le panneau audio de Hyprixe dans la session graphique."
+
+#: common/local/bin/hyprixe-calendar:21
+msgid "Open the Hyprixe calendar in the graphical user session."
+msgstr "Ouvrir le calendrier Hyprixe dans la session graphique."
 
 #: common/local/bin/hyprixe-network:19
 msgid "Open the Hyprixe network panel in the graphical user session."
@@ -1878,9 +1894,17 @@ msgstr "Conserver les fichiers Dolphin modifiés/voir les métadonnées avant de
 msgid "Previous display layout restored."
 msgstr "Disposition précédente restaurée."
 
+#: common/local/share/hyprixe/calendar/calendar_ui.py:66
+msgid "Previous month"
+msgstr "Mois précédent"
+
 #: common/config/hypr/lua/keybinds.lua:104
 msgid "Previous window on current workspace"
 msgstr "Fenêtre précédente sur l’espace de travail actif"
+
+#: common/local/share/hyprixe/calendar/calendar_ui.py:65
+msgid "Previous year"
+msgstr "Année précédente"
 
 #: common/local/share/hyprixe/bluetooth/bt_model.py:45
 msgid "Printer"
@@ -2590,6 +2614,10 @@ msgstr "Cette sécurité nécessite un profil configuré dans NetworkManager."
 msgid "Time expired. NetworkManager is restoring the previous settings."
 msgstr "Délai écoulé. NetworkManager restaure les réglages précédents."
 
+#: common/local/share/hyprixe/calendar/calendar_ui.py:80
+msgid "Today"
+msgstr "Aujourd’hui"
+
 #: common/config/hypr/lua/keybinds.lua:45
 msgid "Toggle pseudotiling"
 msgstr "Basculer le pseudo-pavage"
@@ -3030,6 +3058,22 @@ msgstr "hyprixe-bluetooth : exécutez cette commande depuis la session graphique
 #: common/local/bin/hyprixe-bluetooth:53 common/local/bin/hyprixe-bluetooth:56
 msgid "hyprixe-bluetooth: the user session bus is unavailable."
 msgstr "hyprixe-bluetooth : le bus de session utilisateur est indisponible."
+
+#: common/local/bin/hyprixe-calendar:24
+msgid "hyprixe-calendar must be run by the session user."
+msgstr "hyprixe-calendar doit être lancé par l’utilisateur de la session."
+
+#: common/local/bin/hyprixe-calendar:37
+msgid "hyprixe-calendar: GTK 3 or Hyprixe resources are unavailable."
+msgstr "hyprixe-calendar : GTK 3 ou les ressources Hyprixe sont indisponibles."
+
+#: common/local/bin/hyprixe-calendar:40
+msgid "hyprixe-calendar: run this command inside the graphical session."
+msgstr "hyprixe-calendar : lancez cette commande depuis la session graphique."
+
+#: common/local/bin/hyprixe-calendar:52 common/local/bin/hyprixe-calendar:55
+msgid "hyprixe-calendar: the user session bus is unavailable."
+msgstr "hyprixe-calendar : le bus de la session utilisateur est indisponible."
 
 #: common/local/bin/hyprixe-network:22
 msgid "hyprixe-network must be run by the session user."

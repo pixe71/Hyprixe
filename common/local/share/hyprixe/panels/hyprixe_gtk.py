@@ -1,4 +1,4 @@
-"""Shared GTK widgets and placement for the two desktop panels."""
+"""Shared GTK widgets and placement for desktop panels."""
 
 import json
 import os
@@ -25,8 +25,9 @@ def init_layer(window, shell, identity):
 
 
 class PanelPosition:
-    def __init__(self, window, shell, width):
+    def __init__(self, window, shell, width, *, fit=None):
         self.window, self.shell, self.width = window, shell, width
+        self.fit = fit
         self.request = None
         self.closed = False
 
@@ -66,8 +67,11 @@ class PanelPosition:
                 point = json.loads(output)
                 display = self.window.get_display()
                 monitors = (display.get_monitor(index) for index in range(display.get_n_monitors()))
-                monitor, margin = placement(((item, item.get_geometry()) for item in monitors),
-                                            point['x'], point['y'], self.width)
+                bounds = tuple((item, item.get_geometry()) for item in monitors)
+                monitor, margin = placement(bounds, point['x'], point['y'], self.width)
+                if monitor and self.fit:
+                    self.width = self.fit(monitor)
+                    _, margin = placement(bounds, point['x'], point['y'], self.width)
                 if monitor and monitor != self.shell.get_monitor(self.window):
                     self.shell.set_monitor(self.window, monitor)
                 self.shell.set_margin(self.window, self.shell.Edge.RIGHT, margin)

@@ -10,6 +10,7 @@
 
 - [Desktop components](Desktop)
 - [Audio](Audio)
+- [Calendar](Calendar)
 - [Power](Power)
 - [Display projection](Display-Projection)
 - [Dynamic wallpaper theming](Dynamic-Theming)
