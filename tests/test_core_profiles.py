@@ -40,7 +40,7 @@ AUDIO_RESOURCES = ('audio_model.py', 'audio_backend.py', 'audio_streams.py', 'au
 POWER_COMMAND = '.local/bin/hyprixe-power'
 POWER_RESOURCES = ('power_backend.py', 'power_model.py', 'power_ui.py')
 CALENDAR_COMMAND = '.local/bin/hyprixe-calendar'
-CALENDAR_RESOURCES = ('calendar_dates.py', 'calendar_ui.py')
+CALENDAR_RESOURCES = ('calendar_dates.py', 'calendar_grid.py', 'calendar_ui.py')
 PANEL_RESOURCES = ('bluetooth/bt_agent.py', 'bluetooth/bt_backend.py', 'bluetooth/bt_model.py',
                    'bluetooth/bt_ui.py', 'panels/hyprixe_gtk.py', 'panels/hyprixe_panel.py')
 LOCALE_COMMAND = '.local/bin/hyprixe-i18n'

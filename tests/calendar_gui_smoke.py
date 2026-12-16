@@ -44,8 +44,101 @@ def check_layout(panel):
     width, height = panel.window.get_size()
     assert width <= bounds.width and height <= bounds.height, (width, height, bounds)
     assert width <= 360
+    if bounds.width >= 368 and bounds.height >= 494:
+        adjustment = panel.view.get_vadjustment()
+        assert adjustment.get_upper() <= adjustment.get_page_size()
     assert not panel.month.get_layout().is_ellipsized(), (width, height, panel.month.get_allocated_width(),
                                                         panel.month.get_text())
+    boxes = [cell.get_allocation() for cell in panel.grid.buttons]
+    sizes = {(box.width, box.height) for box in boxes}
+    assert len(sizes) == 1 and boxes[0].width == boxes[0].height, sizes
+    assert len({boxes[i + 1].x - boxes[i].x for i in range(41) if i % 7 != 6}) == 1
+    assert len({boxes[i + 7].y - boxes[i].y for i in range(35)}) == 1
+
+
+def cell_pixels(panel, cell):
+    x, y = cell.translate_coordinates(panel.window, 0, 0)
+    window = panel.window.get_window()
+    size = cell.get_allocated_width()
+    pixbuf = Gdk.pixbuf_get_from_window(window, x, y, size, size)
+    assert pixbuf is not None
+    step = pixbuf.get_n_channels()
+    stride = pixbuf.get_rowstride()
+    pixels = pixbuf.get_pixels()
+
+    def at(x, y):
+        start = y * stride + x * step
+        return tuple(pixels[start:start + 3])
+
+    return at, pixbuf.get_width()
+
+
+def check_day_states(panel, screenshot):
+    grid = panel.grid
+    today = grid.buttons[grid.dates.index(panel.today)]
+    index = grid.dates.index(panel.today + timedelta(days=1))
+    other = grid.buttons[index]
+    assert today.get_style_context().has_class('today')
+    adjustment = panel.view.get_vadjustment()
+    check_pixels = adjustment.get_upper() <= adjustment.get_page_size()
+
+    def label_box(cell):
+        bounds = cell.get_child().get_allocation()
+        return bounds.x, bounds.y, bounds.width, bounds.height
+
+    if check_pixels:
+        accent = tuple(bytes.fromhex(panel.colours['accent'][1:]))
+        before, size = cell_pixels(panel, other)
+        fill, _size = cell_pixels(panel, today)
+        assert fill(size // 2, size // 4) == accent
+        assert fill(0, 0) != accent
+        before_label = label_box(other)
+        other.set_state_flags(Gtk.StateFlags.PRELIGHT, False)
+        drain()
+        hovered, _size = cell_pixels(panel, other)
+        assert hovered(size // 2, size // 4) != before(size // 2, size // 4)
+        assert hovered(0, 0) == before(0, 0)
+        assert label_box(other) == before_label
+        other.unset_state_flags(Gtk.StateFlags.PRELIGHT)
+
+    other.clicked()
+    assert grid.selected == grid.dates[index]
+    assert other.get_style_context().has_class('selected')
+    assert today.get_style_context().has_class('today')
+    assert not today.get_style_context().has_class('selected')
+    assert panel.window.get_focus() == other
+    event = Gdk.Event.new(Gdk.EventType.KEY_PRESS)
+    event.keyval = Gdk.KEY_Right
+    other.emit('key-press-event', event)
+    assert panel.window.get_focus() == grid.buttons[index + 1]
+    assert grid.selected == grid.dates[index]
+    if check_pixels:
+        drain()
+        selected, size = cell_pixels(panel, other)
+        focused, _size = cell_pixels(panel, grid.buttons[index + 1])
+        top = [selected(size // 2, y) for y in range(size // 4)]
+        assert accent in top, (top, accent)
+        assert selected(0, 0) != accent
+        assert any(focused(size // 2, y) != focused(0, 0) for y in range(size // 4))
+        if screenshot:
+            capture(panel, screenshot.with_stem(screenshot.stem + '-states'))
+
+    month = grid.month
+    event.state = Gdk.ModifierType.CONTROL_MASK
+    grid.buttons[index + 1].emit('key-press-event', event)
+    assert grid.month == date(2027, 1, 1)
+    scroll = Gdk.Event.new(Gdk.EventType.SCROLL)
+    scroll.direction = Gdk.ScrollDirection.UP
+    assert grid.emit('scroll-event', scroll)
+    assert grid.month == month
+    adjacent = grid.dates[0]
+    grid.buttons[0].clicked()
+    assert grid.month == adjacent.replace(day=1) and grid.selected == adjacent
+    panel.today_button.clicked()
+    assert grid.select_dropped_day(date(2024, 2, 20).strftime('%x'))
+    assert grid.selected == date(2026, 12, 20)
+    assert not grid.select_dropped_day('not a date')
+    panel.today_button.clicked()
 
 
 def smoke(first_day, screenshot):
@@ -61,13 +154,6 @@ def smoke(first_day, screenshot):
         assert app.register(None)
         current = [datetime(2026, 12, 16, 10, 42, 57)]
         panel = Panel(app, None, now=lambda: current[0])
-        cells = []
-
-        def remember(_grid, year, month, day, *_):
-            cells.append(date(year, month + 1, day))
-            return None
-
-        panel.grid.set_detail_func(remember)
         panel.position.present()
         try:
             drain()
@@ -75,46 +161,37 @@ def smoke(first_day, screenshot):
                 screenshot.parent.mkdir(parents=True, exist_ok=True)
                 capture(panel, screenshot)
             check_layout(panel)
-            if not cells:
-                adjustment = panel.view.get_vadjustment()
-                adjustment.set_value(adjustment.get_upper() - adjustment.get_page_size())
-                drain()
             assert panel.colours == colours
-            assert panel.grid.get_day_is_marked(16)
-            first_column = [first_day + timedelta(days=7 * row) for row in range(6)]
-            assert any(cells[index:index + 6] == first_column for index in range(len(cells))), cells[:8]
+            assert panel.grid.dates[0] == first_day, panel.grid.dates[:7]
             assert panel.today_button.get_label() == _('Today')
             assert panel.clock.get_text() == current[0].strftime('%X')
+            check_day_states(panel, screenshot)
             current[0] += timedelta(seconds=1)
             drain(1050)
             assert panel.clock.get_text() == current[0].strftime('%X')
 
             panel.next_month.clicked()
-            assert panel.grid.get_date()[:2] == (2027, 0)
-            assert not panel.grid.get_day_is_marked(16)
+            assert panel.grid.month == date(2027, 1, 1)
+            assert not any(cell.get_style_context().has_class('today') for cell in panel.grid.buttons)
             panel.previous_month.clicked()
-            assert panel.grid.get_date()[:2] == (2026, 11)
-            assert panel.grid.get_day_is_marked(16)
-            panel.grid.select_month(1, 2024)
-            cells.clear()
-            drain()
-            assert date(2024, 2, 29) in cells
+            assert panel.grid.month == date(2026, 12, 1)
+            panel.grid.set_month(date(2024, 2, 1))
+            assert date(2024, 2, 29) in panel.grid.dates
             panel.next_year.clicked()
-            cells.clear()
-            drain()
-            assert panel.grid.get_date()[:2] == (2025, 1)
-            assert sum(cell.month == 2 for cell in set(cells)) == 28
+            assert panel.grid.month == date(2025, 2, 1)
+            assert sum(day.month == 2 for day in panel.grid.dates) == 28
             panel.previous_year.clicked()
-            assert panel.grid.get_date()[:2] == (2024, 1)
+            assert panel.grid.month == date(2024, 2, 1)
             panel.today_button.clicked()
-            assert tuple(panel.grid.get_date()) == (2026, 11, 16)
+            assert panel.grid.selected == date(2026, 12, 16)
 
             current[0] = datetime(2026, 12, 31, 23, 59, 59)
             panel.refresh()
-            assert panel.grid.get_day_is_marked(31) and not panel.grid.get_day_is_marked(16)
+            assert panel.grid.today == date(2026, 12, 31)
             current[0] += timedelta(seconds=1)
             panel.refresh()
-            assert panel.grid.get_date()[:2] == (2027, 0) and panel.grid.get_day_is_marked(1)
+            assert panel.grid.month == date(2027, 1, 1)
+            assert panel.grid.selected == panel.grid.today == date(2027, 1, 1)
             palette.unlink()
             panel.refresh()
             assert panel.colours == DEFAULT_COLOURS

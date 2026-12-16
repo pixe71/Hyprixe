@@ -387,7 +387,7 @@ msgstr ""
 msgid "Calculate"
 msgstr ""
 
-#: common/local/share/hyprixe/calendar/calendar_ui.py:23 common/local/share/hyprixe/calendar/calendar_ui.py:74
+#: common/local/share/hyprixe/calendar/calendar_ui.py:24 common/local/share/hyprixe/calendar/calendar_ui.py:75
 msgid "Calendar"
 msgstr ""
 
@@ -522,7 +522,7 @@ msgstr ""
 msgid "Clipboard manager: rofi exited unexpectedly ({status})."
 msgstr ""
 
-#: common/local/share/hyprixe/audio/audio_ui.py:231 common/local/share/hyprixe/bluetooth/bt_ui.py:162 common/local/share/hyprixe/calendar/calendar_ui.py:52 common/local/share/hyprixe/power/power_ui.py:83
+#: common/local/share/hyprixe/audio/audio_ui.py:231 common/local/share/hyprixe/bluetooth/bt_ui.py:162 common/local/share/hyprixe/calendar/calendar_ui.py:53 common/local/share/hyprixe/power/power_ui.py:83
 msgid "Close"
 msgstr ""
 
@@ -1544,7 +1544,7 @@ msgstr ""
 msgid "NetworkManager was unable to apply these settings to the interface."
 msgstr ""
 
-#: common/local/share/hyprixe/calendar/calendar_ui.py:67
+#: common/local/share/hyprixe/calendar/calendar_ui.py:68
 msgid "Next month"
 msgstr ""
 
@@ -1552,7 +1552,7 @@ msgstr ""
 msgid "Next window on current workspace"
 msgstr ""
 
-#: common/local/share/hyprixe/calendar/calendar_ui.py:68
+#: common/local/share/hyprixe/calendar/calendar_ui.py:69
 msgid "Next year"
 msgstr ""
 
@@ -1892,7 +1892,7 @@ msgstr ""
 msgid "Previous display layout restored."
 msgstr ""
 
-#: common/local/share/hyprixe/calendar/calendar_ui.py:66
+#: common/local/share/hyprixe/calendar/calendar_ui.py:67
 msgid "Previous month"
 msgstr ""
 
@@ -1900,7 +1900,7 @@ msgstr ""
 msgid "Previous window on current workspace"
 msgstr ""
 
-#: common/local/share/hyprixe/calendar/calendar_ui.py:65
+#: common/local/share/hyprixe/calendar/calendar_ui.py:66
 msgid "Previous year"
 msgstr ""
 

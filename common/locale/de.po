@@ -389,7 +389,7 @@ msgstr "Kabel getrennt"
 msgid "Calculate"
 msgstr "Rechnen"
 
-#: common/local/share/hyprixe/calendar/calendar_ui.py:23 common/local/share/hyprixe/calendar/calendar_ui.py:74
+#: common/local/share/hyprixe/calendar/calendar_ui.py:24 common/local/share/hyprixe/calendar/calendar_ui.py:75
 msgid "Calendar"
 msgstr "Kalender"
 
@@ -524,7 +524,7 @@ msgstr "Clipboard-Manager: der erforderliche Befehl {command} ist nicht installi
 msgid "Clipboard manager: rofi exited unexpectedly ({status})."
 msgstr "Clipboard-Manager: Rofi ist unerwartet ausgegangen ({status})."
 
-#: common/local/share/hyprixe/audio/audio_ui.py:231 common/local/share/hyprixe/bluetooth/bt_ui.py:162 common/local/share/hyprixe/calendar/calendar_ui.py:52 common/local/share/hyprixe/power/power_ui.py:83
+#: common/local/share/hyprixe/audio/audio_ui.py:231 common/local/share/hyprixe/bluetooth/bt_ui.py:162 common/local/share/hyprixe/calendar/calendar_ui.py:53 common/local/share/hyprixe/power/power_ui.py:83
 msgid "Close"
 msgstr "Schließen"
 
@@ -1546,7 +1546,7 @@ msgstr "NetworkManager ist in diesem System nicht aktiv."
 msgid "NetworkManager was unable to apply these settings to the interface."
 msgstr "NetworkManager konnte diese Einstellungen nicht auf die Schnittstelle anwenden."
 
-#: common/local/share/hyprixe/calendar/calendar_ui.py:67
+#: common/local/share/hyprixe/calendar/calendar_ui.py:68
 msgid "Next month"
 msgstr "Nächster Monat"
 
@@ -1554,7 +1554,7 @@ msgstr "Nächster Monat"
 msgid "Next window on current workspace"
 msgstr "Nächstes Fenster auf der aktuellen Arbeitsfläche"
 
-#: common/local/share/hyprixe/calendar/calendar_ui.py:68
+#: common/local/share/hyprixe/calendar/calendar_ui.py:69
 msgid "Next year"
 msgstr "Nächstes Jahr"
 
@@ -1894,7 +1894,7 @@ msgstr "Speichern Sie veränderte Dolphin-Dateien/Anzeige-Metadaten, bevor Sie i
 msgid "Previous display layout restored."
 msgstr "Vorherige Bildschirmkonfiguration wiederhergestellt."
 
-#: common/local/share/hyprixe/calendar/calendar_ui.py:66
+#: common/local/share/hyprixe/calendar/calendar_ui.py:67
 msgid "Previous month"
 msgstr "Vorheriger Monat"
 
@@ -1902,7 +1902,7 @@ msgstr "Vorheriger Monat"
 msgid "Previous window on current workspace"
 msgstr "Vorheriges Fenster auf der aktuellen Arbeitsfläche"
 
-#: common/local/share/hyprixe/calendar/calendar_ui.py:65
+#: common/local/share/hyprixe/calendar/calendar_ui.py:66
 msgid "Previous year"
 msgstr "Vorheriges Jahr"
 
