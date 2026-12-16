@@ -2,12 +2,13 @@
 
 from dataclasses import replace
 from functools import partial
-from pathlib import Path
 
 from gi.repository import Gio, GLib
 
 from hyprixe_i18n import _
-from power_model import State, battery, profile_driver, profile_ids, system_command, tlp_device, tlp_values
+from power_model import State, battery, configured_limits, profile_driver, profile_ids, system_command, tlp_device, tlp_values
+from power_thresholds import (CONFLICT, MISMATCH, ROLLBACK_FAILED, SYSFS, TLP_SERVICES,
+                              battery_name, disable_values, read_limits, valid_limits)
 
 
 UPOWER = 'org.freedesktop.UPower'
@@ -18,13 +19,13 @@ LEGACY = 'net.hadess.PowerProfiles'
 PROFILE_PATHS = {PPD: ROOT + '/PowerProfiles', LEGACY: '/net/hadess/PowerProfiles'}
 SYSTEMD = 'org.freedesktop.systemd1'
 LOGIN = 'org.freedesktop.login1'
-TLP_UNITS = ('tlp_2eservice', 'tlp_2dpd_2eservice')
+TLP_UNITS = tuple(unit.replace('-', '_2d').replace('.', '_2e') for unit in TLP_SERVICES)
 PROPERTIES = 'org.freedesktop.DBus.Properties'
 NO_START = Gio.DBusCallFlags.NO_AUTO_START
 
 
 class PowerBackend:
-    def __init__(self, update, report, *, bus=None, sysfs=Path('/sys/class/power_supply')):
+    def __init__(self, update, report, *, bus=None, sysfs=SYSFS):
         self.update, self.report = update, report
         self.bus, self.sysfs = bus, sysfs
         self.cancel = Gio.Cancellable()
@@ -34,10 +35,12 @@ class PowerBackend:
         self.profile_endpoint = None
         self.tlp = system_command('tlp')
         self.pkexec = system_command('pkexec')
+        self.native = system_command('hyprixe-charge-thresholds')
         self.timer = 0
         self.busy = self.connecting = self.refreshing = self.dirty = False
         self.published_owners = {}
         self.charge_request = None
+        self.charge_result = None
 
     def start(self):
         if self.bus is not None:
@@ -194,30 +197,38 @@ class PowerBackend:
     def store_devices(self, owners, endpoint, state, results):
         devices = {path: value[0] for path, (value, _error) in sorted(results.items())
                    if path != 'display' and value and battery(value[0])}
-        state = replace(state, display=first(results, 'display', {}), batteries=devices)
-        if state.tlp and self.tlp and self.pkexec and devices:
+        # A TLP installation can still own thresholds through its event hooks.
+        self.native = system_command('hyprixe-charge-thresholds')
+        self.tlp = system_command('tlp')
+        state = replace(state, display=first(results, 'display', {}), batteries=devices,
+                        native=bool(self.native and self.pkexec and not self.tlp))
+        if devices:
             # Some drivers query the embedded controller on reads. Keep those
             # sysfs reads off the GTK thread.
-            task = Gio.Task.new(None, self.cancel,
-                                lambda *_: self.publish(owners, endpoint, replace(state, limits=limits)), None)
-            limits = {}
+            limits, observed = {}, {}
 
-            def read_limits(task, *_):
+            def publish_limits(*_):
+                self.publish(owners, endpoint, replace(state, limits=limits, observed_limits=observed))
+
+            task = Gio.Task.new(None, self.cancel, publish_limits, None)
+
+            def read_device_limits(task, *_):
                 for path, properties in devices.items():
-                    name = tlp_device(properties)
+                    name = battery_name(properties.get('NativePath', ''))
                     if not name:
                         continue
-                    try:
-                        node = self.sysfs / name
-                        values = tuple(int((node / ('charge_control_' + side + '_threshold')).read_text())
-                                       for side in ('start', 'end'))
-                    except (OSError, ValueError):
-                        continue
-                    if tlp_values(*values):
-                        limits[path] = values
+                    node = self.sysfs / name
+                    observed[path] = read_limits(node)
+                    if state.tlp and self.tlp and self.pkexec and tlp_device(properties):
+                        if tlp_values(*observed[path]):
+                            limits[path] = observed[path]
+                    elif state.native:
+                        values = read_limits(node, writable=True)
+                        if any(value is not None for value in values):
+                            limits[path] = values
                 task.return_boolean(True)
 
-            task.run_in_thread(read_limits)
+            task.run_in_thread(read_device_limits)
         else:
             self.publish(owners, endpoint, state)
 
@@ -229,11 +240,18 @@ class PowerBackend:
             self.published_owners = owners
             self.state = state
             self.update(state)
+            if self.charge_result and not self.dirty:
+                path, identity, verify, message = self.charge_result
+                self.charge_result = None
+                if message is None and (not self.same_battery(path, identity) or not verify(state)):
+                    message = _('The battery did not report the requested thresholds. Check the current values.')
+                self.busy = False
+                self.report(message)
             if self.charge_request and not self.dirty:
-                mode, path, action = self.charge_request
+                mode, path, identity, action = self.charge_request
                 self.charge_request = None
-                if state.charge_backend(path) == mode:
-                    action()
+                if state.charge_backend(path) == mode and self.same_battery(path, identity):
+                    action(identity)
                 else:
                     self.finish(_('Charge controls are unavailable for this battery.'))
         self.complete()
@@ -247,6 +265,10 @@ class PowerBackend:
     def can_change(self):
         return not self.busy and self.published_owners == self.owners
 
+    def same_battery(self, path, identity):
+        device = self.state.batteries.get(path)
+        return device is not None and (self.owners.get(UPOWER), device.get('NativePath'), device.get('Serial')) == identity
+
     def select_profile(self, profile):
         if not self.can_change() or self.state.profile_conflict or profile not in profile_ids(self.state.profiles):
             return
@@ -256,59 +278,107 @@ class PowerBackend:
         self.call(owner, path, PROPERTIES, 'Set', args, self.finished, interactive=True)
 
     def set_preset(self, path, enabled):
-        def apply_preset():
+        def verify(state):
+            device = state.batteries[path]
+            return (device.get('ChargeThresholdEnabled') is enabled
+                    and (not enabled or agree_with_preset(state.observed_limits.get(path), configured_limits(device))))
+
+        def apply_preset(identity):
+            def done(_value, error):
+                self.check_charge(path, identity, verify, service_error(error))
+
             self.call(self.owners[UPOWER], path, DEVICE, 'EnableChargeThreshold',
-                      GLib.Variant('(b)', (enabled,)), self.finished, interactive=True)
+                      GLib.Variant('(b)', (enabled,)), done, interactive=True)
 
         self.queue_charge('upower', path, apply_preset)
 
     def set_limits(self, path, limits=None):
-        if limits is not None and not tlp_values(*limits):
-            self.report(_('The start threshold must be lower than the end threshold.'))
+        mode = self.state.charge_backend(path)
+        if mode not in ('tlp', 'native') or (limits is None and mode != 'tlp'):
             return
-        self.queue_charge('tlp', path, partial(self.apply_limits, path, limits))
+        if limits is not None and not valid_limits(limits):
+            self.report(_('Enter valid charge thresholds for this battery.'))
+            return
+        self.queue_charge(mode, path, partial(self.apply_limits, mode, path, limits, False))
+
+    def disable_limit(self, path):
+        mode = self.state.charge_backend(path)
+        if mode == 'upower':
+            self.set_preset(path, False)
+        elif mode in ('tlp', 'native'):
+            self.queue_charge(mode, path, partial(self.apply_limits, mode, path, None, True))
 
     def queue_charge(self, mode, path, action):
         if self.can_change() and self.state.charge_backend(path) == mode:
             # Recheck the battery and the current owner before requesting authorization.
-            self.charge_request = mode, path, action
+            device = self.state.batteries[path]
+            identity = self.owners.get(UPOWER), device.get('NativePath'), device.get('Serial')
+            self.charge_request = mode, path, identity, action
             self.busy = True
             self.refresh()
 
-    def apply_limits(self, path, limits):
-        name = tlp_device(self.state.batteries[path])
-        values = [] if limits is None else list(map(str, limits))
-        command = [self.pkexec, '--disable-internal-agent', self.tlp, 'setcharge', *values, name]
+    def apply_limits(self, mode, path, limits, disable, identity):
+        current = self.state.limits[path]
+        command = [self.pkexec, '--disable-internal-agent']
+        if mode == 'native':
+            if disable:
+                limits = disable_values(current)
+            if any((value is None) != (old is None) for old, value in zip(current, limits)):
+                self.finish(_('Charge controls are unavailable for this battery.'))
+                return
+            values = ['-' if value is None else str(value) for value in limits]
+            command += [self.native, path, battery_name(identity[1]), *values]
+        else:
+            if limits is not None and not tlp_values(*limits):
+                self.finish(_('Enter valid charge thresholds for this battery.'))
+                return
+            values = [] if limits is None else list(map(str, limits))
+            command += [self.tlp, 'fullcharge' if disable else 'setcharge',
+                        *values, tlp_device(self.state.batteries[path])]
+
+        def verify(state):
+            observed = state.observed_limits.get(path)
+            if observed is None:
+                return False
+            if mode == 'tlp' and disable:
+                return observed[1] == 100
+            if limits is None:
+                return all(value is not None for value in observed)
+            return all(expected is None or value == expected for value, expected in zip(observed, limits))
+
         try:
             process = Gio.Subprocess.new(command, Gio.SubprocessFlags.STDOUT_SILENCE | Gio.SubprocessFlags.STDERR_SILENCE)
         except GLib.Error:
-            self.finish(_('Could not start the authorized TLP operation.'))
+            self.finish(_('Could not start the authorized battery operation.'))
             return
+
         def done(program, result):
             try:
                 program.wait_finish(result)
             except GLib.Error:
-                self.finish(_('The charge thresholds could not be changed.'))
-                return
-            message = None
-            if not program.get_successful():
-                rejected = program.get_if_exited() and program.get_exit_status() in (126, 127)
-                message = (_('Authorization was denied or cancelled.') if rejected
-                           else _('The charge thresholds could not be changed.'))
-            self.finish(message)
+                status = -1
+            else:
+                status = program.get_exit_status() if program.get_if_exited() else -1
+            message = None if status == 0 else _('The charge thresholds could not be changed.')
+            if status in (126, 127):
+                message = _('Authorization was denied or cancelled.')
+            elif mode == 'native' and status == MISMATCH:
+                message = _('The battery rejected or rounded the requested thresholds. Previous values were restored.')
+            elif mode == 'native' and status == ROLLBACK_FAILED:
+                message = _('The previous thresholds could not be restored. Check the current values.')
+            elif mode == 'native' and status == CONFLICT:
+                message = _('The battery or its charge controller changed. Check the current values.')
+            self.check_charge(path, identity, verify, message)
 
         # An authorized write may already be in progress when the panel closes.
         process.wait_async(None, done)
 
     def finished(self, _value, error):
-        message = None
-        if error:
-            name = Gio.DBusError.get_remote_error(error) or ''
-            if name.endswith(('.AccessDenied', '.NotAuthorized', '.NotAuthorizedByPolicy', '.PermissionDenied')):
-                message = _('Authorization was denied or cancelled.')
-            else:
-                message = _('The power service could not apply the change.')
-        self.finish(message)
+        self.finish(service_error(error))
+
+    def check_charge(self, path, identity, verify, message):
+        self.charge_result = path, identity, verify, message
+        self.refresh()
 
     def finish(self, message):
         self.busy = False
@@ -324,3 +394,17 @@ def get_all(owner, path, interface):
 def first(results, key, default=None):
     value, _error = results.get(key, (None, None))
     return value[0] if value else default
+
+
+def service_error(error):
+    if error:
+        name = Gio.DBusError.get_remote_error(error) or ''
+        if name.endswith(('.AccessDenied', '.NotAuthorized', '.NotAuthorizedByPolicy', '.PermissionDenied')):
+            return _('Authorization was denied or cancelled.')
+        return _('The power service could not apply the change.')
+    return None
+
+
+def agree_with_preset(actual, preset):
+    return actual is None or all(observed is None or target is None or observed == target
+                                 for observed, target in zip(actual, preset))

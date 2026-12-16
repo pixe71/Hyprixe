@@ -9,7 +9,8 @@ from hyprixe_gtk import PanelPosition, button, icon, init_layer, label, scroll, 
 from hyprixe_i18n import _
 from hyprixe_panel import css, palette
 from power_backend import PowerBackend
-from power_model import State, configured_limits, number, profile_driver, profile_ids, tlp_values
+from power_model import State, configured_limits, number, profile_driver, profile_ids
+from power_thresholds import valid_limits
 
 
 IDENTITY = 'hyprixe-power'
@@ -122,8 +123,10 @@ class Panel:
         self.protection.pack_start(self.thresholds, False, False, 0)
         self.apply = button(_('Apply thresholds'), self.apply_limits, style='primary')
         self.preset = button(_('Enable charge limit'), self.enable_limit)
+        self.disable = button(_('Disable charge limit'), self.disable_limit)
         self.reset = button(_('Restore configured limits'), self.reset_limits)
-        for action in (self.apply, self.preset, self.reset):
+        self.changing_charge = False
+        for action in (self.apply, self.preset, self.disable, self.reset):
             self.protection.pack_start(action, False, False, 0)
         body.pack_start(self.protection, False, False, 0)
 
@@ -160,6 +163,8 @@ class Panel:
         caption = label(title, wrap=True)
         field = Gtk.SpinButton.new_with_range(lower, upper, 1)
         field.set_numeric(True)
+        field.set_update_policy(Gtk.SpinButtonUpdatePolicy.IF_VALID)
+        field.get_style_context().add_class('charge-threshold')
         caption.set_mnemonic_widget(field)
         field.get_accessible().set_name(title)
         row.pack_start(caption, True, True, 0)
@@ -172,7 +177,13 @@ class Panel:
         colours = palette(os.environ, Path.home())
         if colours != self.colours:
             self.colours = colours
-            self.provider.load_from_data(css(colours, IDENTITY, PANEL_ID))
+            threshold_style = f'''
+            #{PANEL_ID} spinbutton.charge-threshold {{
+              color: {colours['foreground']}; background: transparent;
+              border: 0; box-shadow: none; caret-color: {colours['foreground']};
+            }}
+            '''.encode()
+            self.provider.load_from_data(css(colours, IDENTITY, PANEL_ID) + threshold_style)
         return GLib.SOURCE_CONTINUE
 
     def present(self):
@@ -316,33 +327,46 @@ class Panel:
         enabled = device and device.get('ChargeThresholdEnabled')
         if device is None:
             return
-        start, end = self.state.limits.get(self.selected, configured_limits(device))
+        custom = mode in ('tlp', 'native')
+        configured = configured_limits(device)
+        if custom:
+            start, end = self.state.limits[self.selected]
+        else:
+            observed = self.state.observed_limits.get(self.selected, (None, None))
+            start, end = (default if actual is None else actual for actual, default in zip(observed, configured))
         if mode == 'tlp':
             hint = _('TLP applies temporary limits. The host can restore its configured values.')
+        elif mode == 'native':
+            hint = _('Changes apply to this battery. System policies may reapply their own limits.')
         elif mode == 'upower':
-            hint = (_('The system charge limit is enabled.') if enabled
-                    else _('The system charge limit is disabled.'))
+            if enabled and self.state.native and self.selected in self.state.limits:
+                hint = _('Disable the UPower preset to edit custom thresholds.')
+            else:
+                hint = _('UPower can toggle the system preset. Custom thresholds are unavailable.')
         elif self.state.tlp and enabled:
             hint = _('An active UPower limit must be resolved by the host before using TLP controls.')
         elif self.state.tlp:
             hint = _('TLP charge controls are unavailable for this battery.')
         else:
-            hint = _('Charge controls are unavailable for this battery.')
-        if start is not None:
+            hint = _('This battery or system does not provide editable charge thresholds.')
+        if not custom and start is not None:
             hint += '\n' + _('Start threshold {value}').format(value=percent(start))
-        if end is not None:
+        if not custom and end is not None:
             hint += '\n' + _('End threshold {value}').format(value=percent(end))
         self.protection_hint.set_text(hint)
-        self.thresholds.set_visible(mode == 'tlp')
-        self.apply.set_visible(mode == 'tlp')
-        self.preset.set_visible(mode == 'tlp' or (mode == 'upower' and not enabled))
-        self.reset.set_visible(mode == 'tlp' or (mode == 'upower' and bool(enabled)))
-        self.preset.set_label(_('Limit to 80%') if mode == 'tlp' or end == 80 else _('Enable charge limit'))
-        self.reset.set_label(_('Restore configured limits') if mode == 'tlp' else _('Disable charge limit'))
+        self.thresholds.set_visible(custom)
+        self.start.get_parent().set_visible(custom and start is not None)
+        self.end.get_parent().set_visible(custom and end is not None)
+        self.apply.set_visible(custom)
+        self.preset.set_visible((custom and end is not None) or (mode == 'upower' and not enabled))
+        self.disable.set_visible(custom or (mode == 'upower' and bool(enabled)))
+        self.reset.set_visible(mode == 'tlp')
+        self.preset.set_label(_('Limit to 80%') if custom or configured[1] == 80 else _('Enable charge limit'))
         edit_key = (mode, self.selected, start, end)
-        if mode == 'tlp' and edit_key != self.edit_key:
-            self.start.set_value(start)
-            self.end.set_value(end)
+        if custom and edit_key != self.edit_key:
+            for entry, value in ((self.start, start), (self.end, end)):
+                if value is not None:
+                    entry.set_value(value)
         self.edit_key = edit_key
         self.protection.set_sensitive(self.backend.can_change())
 
@@ -358,33 +382,46 @@ class Panel:
             self.battery_values()
 
     def apply_limits(self):
-        self.start.update()
-        self.end.update()
-        limits = self.start.get_value_as_int(), self.end.get_value_as_int()
-        if not tlp_values(*limits):
+        try:
+            limits = tuple(int(entry.get_text()) if entry.get_parent().get_visible() else None
+                           for entry in (self.start, self.end))
+        except ValueError:
+            self.report(_('Enter valid charge thresholds for this battery.'))
+            return
+        if all(value is not None for value in limits) and limits[0] >= limits[1]:
             self.report(_('The start threshold must be lower than the end threshold.'))
+            return
+        if not valid_limits(limits):
+            self.report(_('Enter valid charge thresholds for this battery.'))
             return
         self.write_charge(self.backend.set_limits, self.selected, limits)
 
     def enable_limit(self):
-        if self.state.charge_backend(self.selected) == 'tlp':
+        if self.state.charge_backend(self.selected) in ('tlp', 'native'):
             start, _end = self.state.limits[self.selected]
-            self.write_charge(self.backend.set_limits, self.selected, (start if start < 80 else 75, 80))
+            if start is not None and start >= 80:
+                start = 75
+            self.write_charge(self.backend.set_limits, self.selected, (start, 80))
         else:
             self.write_charge(self.backend.set_preset, self.selected, True)
 
+    def disable_limit(self):
+        self.write_charge(self.backend.disable_limit, self.selected)
+
     def reset_limits(self):
-        if self.state.charge_backend(self.selected) == 'tlp':
-            self.write_charge(self.backend.set_limits, self.selected)
-        else:
-            self.write_charge(self.backend.set_preset, self.selected, False)
+        self.write_charge(self.backend.set_limits, self.selected)
 
     def write_charge(self, action, *arguments):
         self.error.hide()
+        self.changing_charge = True
         action(*arguments)
+        self.changing_charge = self.backend.busy
         self.battery_values()
 
     def report(self, message):
+        if self.changing_charge:
+            self.edit_key = None
+            self.changing_charge = False
         self.error.set_text(message or '')
         self.error.set_visible(bool(message))
         self.battery_values()

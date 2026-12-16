@@ -38,7 +38,7 @@ BLUETOOTH_COMMAND = '.local/bin/hyprixe-bluetooth'
 AUDIO_COMMAND = '.local/bin/hyprixe-audio'
 AUDIO_RESOURCES = ('audio_model.py', 'audio_backend.py', 'audio_streams.py', 'audio_ui.py')
 POWER_COMMAND = '.local/bin/hyprixe-power'
-POWER_RESOURCES = ('power_backend.py', 'power_model.py', 'power_ui.py')
+POWER_RESOURCES = ('power_backend.py', 'power_model.py', 'power_ui.py', 'power_thresholds.py')
 PANEL_RESOURCES = ('bluetooth/bt_agent.py', 'bluetooth/bt_backend.py', 'bluetooth/bt_model.py',
                    'bluetooth/bt_ui.py', 'panels/hyprixe_gtk.py', 'panels/hyprixe_panel.py')
 LOCALE_COMMAND = '.local/bin/hyprixe-i18n'

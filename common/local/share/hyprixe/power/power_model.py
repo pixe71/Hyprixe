@@ -5,6 +5,8 @@ import math
 from pathlib import Path
 import re
 
+from power_thresholds import battery_name, valid_limits
+
 
 PROFILES = ('power-saver', 'balanced', 'performance')
 
@@ -39,16 +41,19 @@ def profile_driver(properties):
 
 
 def tlp_device(properties):
-    name = Path(properties.get('NativePath', '')).name
-    return name if re.fullmatch(r'(?:BAT|CMB)[0-9]+', name) else None
+    name = battery_name(properties.get('NativePath', ''))
+    return name if name and re.fullmatch(r'(?:BAT|CMB)[0-9]+', name) else None
 
 
 def tlp_values(start, end):
-    return type(start) is int and type(end) is int and 0 <= start < end <= 100
+    return start is not None and end is not None and valid_limits((start, end))
 
 
 def system_command(name):
-    for directory in ('/run/wrappers/bin', '/run/current-system/sw/bin', '/usr/sbin', '/usr/bin'):
+    directories = ('/run/wrappers/bin', '/run/current-system/sw/bin', '/usr/sbin', '/usr/bin')
+    if name == 'hyprixe-charge-thresholds':
+        directories = ('/run/current-system/sw/bin', '/usr/local/libexec/hyprixe')
+    for directory in directories:
         path = Path(directory) / name
         if path.is_file():
             return str(path)
@@ -65,7 +70,9 @@ class State:
     profile_conflict: bool = False
     tlp: bool = False
     tlp_known: bool = False
+    native: bool = False
     limits: dict = field(default_factory=dict)
+    observed_limits: dict = field(default_factory=dict)
     policy: dict = field(default_factory=dict)
 
     def charge_backend(self, path):
@@ -74,4 +81,6 @@ class State:
             return None
         if self.tlp:
             return 'tlp' if path in self.limits and not device.get('ChargeThresholdEnabled') else None
+        if self.native and path in self.limits and not device.get('ChargeThresholdEnabled'):
+            return 'native'
         return 'upower' if device.get('ChargeThresholdSupported') else None
