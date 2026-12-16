@@ -64,6 +64,16 @@ let
       exec ${audioPython} ${../../../common/local/bin/hyprixe-audio} "$@"
     '';
   };
+  powerMenu = pkgs.writeShellApplication {
+    name = "hyprixe-power";
+    runtimeInputs = [ hyprland ];
+    text = ''
+      export HYPRIXE_POWER_RESOURCES=${../../../common/local/share/hyprixe/power}
+      export HYPRIXE_PANEL_RESOURCES=${../../../common/local/share/hyprixe/panels}
+      export HYPRIXE_LOCALE_DIR=${locale}/share/hyprixe/locale
+      exec ${bluetoothPython} ${../../../common/local/bin/hyprixe-power} "$@"
+    '';
+  };
   kitty = lib.getExe pkgs.kitty;
   kittyPalette = pkgs.writeShellScript "hyprixe-kitty-palette" ''
     palette=${lib.escapeShellArg "${theme.current}/kitty.conf"}
@@ -91,6 +101,9 @@ let
     };
     network = bar.network // {
       on-click = ''"${lib.getExe networkMenu}"'';
+    };
+    battery = bar.battery // {
+      on-click = ''"${lib.getExe powerMenu}"'';
     };
     pulseaudio = removeAttrs bar.pulseaudio [ "on-click-right" ] // {
       on-click = ''"${lib.getExe audioMenu}"'';
@@ -206,6 +219,7 @@ in
     networkMenu
     bluetoothMenu
     audioMenu
+    powerMenu
     pkgs.awww
     pkgs.kitty
     pkgs.jetbrains-mono

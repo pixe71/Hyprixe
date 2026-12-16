@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+from hyprixe_i18n import _
 from waybar_compat import has_click_drawer, has_lua_workspace_ipc, has_safe_backlight, has_wlr_taskbar
 
 LEFT = ['group/traygroup', 'hyprland/workspaces', 'wlr/taskbar']
@@ -43,6 +44,8 @@ def validate(config, root):
         raise ValueError('Only workspaces 1 to 4 should be shown on the bar')
     if any(key in config['battery'] for key in ('bat', 'adapter')):
         raise ValueError('Battery and AC adapter must be discovered automatically')
+    if config['battery'].get('on-click') != '"$HOME/.local/bin/hyprixe-power"':
+        raise ValueError(_('Battery click must open the Hyprixe power panel'))
     validate_backlight(config)
     if '{capacity}%' not in config['battery']['format'] or 'on-click' in config['custom/distro']:
         raise ValueError('Battery percentage required; Debian logo has no click action')

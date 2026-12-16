@@ -8,4 +8,5 @@ qalc
 pamixer
 ddcutil
 hyprsunset
+upower
 # Historical KoolDots provenance is documented in docs/wiki/Assets.md.

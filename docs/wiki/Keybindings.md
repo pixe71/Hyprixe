@@ -12,6 +12,7 @@ Number-row shortcuts refer to physical key positions, not shifted symbols.
 | `SUPER + Space` | Rofi application launcher |
 | `SUPER + P` | [Display projection](Display-Projection.md) |
 | `SUPER + A` | [Audio panel](Audio.md) |
+| `SUPER + Y` | [Power panel](Power.md) |
 | `SUPER + N` | [Network panel](Network.md) |
 | `SUPER + B` | [Bluetooth panel](Bluetooth.md) |
 | `SUPER + CTRL + V` | Clipboard history |

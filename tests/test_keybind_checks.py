@@ -31,8 +31,8 @@ def registry():
 
 class RegistryTests(unittest.TestCase):
     def test_complete_native_registry_and_physical_workspace_codes(self):
-        self.assertEqual(len(EXPECTED), 72)
-        self.assertEqual(len({b.chord for b in EXPECTED}), 72)
+        self.assertEqual(len(EXPECTED), 73)
+        self.assertEqual(len({b.chord for b in EXPECTED}), 73)
         self.assertEqual(registry_errors(registry()), [])
 
     def test_missing_alt_tab_and_legacy_descriptions_fail(self):
@@ -226,7 +226,7 @@ class SessionAuditTests(unittest.TestCase):
 __tostring=function() return 'HL.Keybind(expired)' end,
 __index=function() error('UNSAFE_EXPIRED_HANDLE_ACCESS') end})'''):
             with self.subTest(damage=damage):
-                lines = ['HYPRIXE_KEYBINDS_REVISION=4; KOOLDOTS_BINDS={}; KOOLDOTS_DEFAULTS={term="kitty"}',
+                lines = ['HYPRIXE_KEYBINDS_REVISION=5; KOOLDOTS_BINDS={}; KOOLDOTS_DEFAULTS={term="kitty"}',
                          'local original_getenv=os.getenv; os.getenv=function(key) if key=="TERMINAL" then return "kitty" end return original_getenv(key) end']
                 for spec in EXPECTED:
                     chord = json.dumps(spec.chord)

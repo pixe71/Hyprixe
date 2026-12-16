@@ -18,7 +18,7 @@ local function hx(message)
 end
 -- hyprctl's JSON omits display_key/enabled for Lua binds (and code:N keys).
 -- Stable descriptions + the retained handles allow a real session audit.
-HYPRIXE_KEYBINDS_REVISION = 4
+HYPRIXE_KEYBINDS_REVISION = 5
 local function bind(chord, action, opts)
   assert(not KOOLDOTS_BINDS[chord], "Duplicate binding: " .. chord)
   opts = opts or {}
@@ -41,6 +41,7 @@ bind("SUPER + P", d.exec_cmd("hyprixe-display"), { description = hx("Display pro
 bind("SUPER + N", d.exec_cmd("hyprixe-network"), { description = hx("Network menu") })
 bind("SUPER + B", d.exec_cmd("hyprixe-bluetooth"), { description = hx("Bluetooth menu") })
 bind("SUPER + A", d.exec_cmd("hyprixe-audio"), { description = hx("Audio menu") })
+bind("SUPER + Y", d.exec_cmd("hyprixe-power"), { description = hx("Power menu") })
 bind("SUPER + SHIFT + P", w.pseudo(), { description = hx("Toggle pseudotiling") })
 bind("SUPER + J", d.layout("togglesplit"))
 -- Lua uses the drag/resize dispatchers; opts.mouse is a legacy flag that

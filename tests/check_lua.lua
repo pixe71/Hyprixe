@@ -103,6 +103,7 @@ assert(binds["super + p"].fn.name == "exec_cmd" and binds["super + p"].fn.opts =
 assert(binds["super + n"].fn.name == "exec_cmd" and binds["super + n"].fn.opts == "hyprixe-network")
 assert(binds["super + b"].fn.name == "exec_cmd" and binds["super + b"].fn.opts == "hyprixe-bluetooth")
 assert(binds["super + a"].fn.name == "exec_cmd" and binds["super + a"].fn.opts == "hyprixe-audio")
+assert(binds["super + y"].fn.name == "exec_cmd" and binds["super + y"].fn.opts == "hyprixe-power")
 assert(binds["super + shift + p"].fn.name == "pseudo")
 for chord, binding in pairs(binds) do
   if type(binding.fn) == "table" and binding.fn.name == "exec_cmd" then

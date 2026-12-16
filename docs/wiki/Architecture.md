@@ -1,4 +1,4 @@
-# Architecture
+ur# Architecture
 
 Hyprixe has one shared desktop Core and two supported platform integrations.
 Debian 13 offers native and VMware installation modes. NixOS 26.05 uses
