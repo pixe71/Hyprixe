@@ -30,10 +30,4 @@ to be installed.
 
 ## Screenshots
 
-| English | French |
-| --- | --- |
-| ![Calendar in English](../screenshots/calendar-en.png) | ![Calendar in French](../screenshots/calendar-fr.png) |
-
-| Spanish | German |
-| --- | --- |
-| ![Calendar in Spanish](../screenshots/calendar-es.png) | ![Calendar in German](../screenshots/calendar-de.png) |
+| ![Calendar in English](../screenshots/calendar.png)
