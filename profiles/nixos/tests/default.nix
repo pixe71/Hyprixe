@@ -209,6 +209,7 @@ let
       ${enabledHome.home.path}/bin/hyprixe-bluetooth --help
       ${enabledHome.home.path}/bin/hyprixe-audio --help
       ${enabledHome.home.path}/bin/hyprixe-power --help
+      ${enabledHome.home.path}/bin/hyprixe-calendar --help
       unset XDG_CONFIG_HOME
       source "$HOME/.config/uwsm/env-hyprland.d/50-hyprixe.sh"
       test "$XDG_CONFIG_HOME" = '${homeDirectory}/${configDirectory}'
@@ -291,6 +292,8 @@ let
         and (.bluetooth."on-click" | endswith("/bin/hyprixe-bluetooth\""))
         and (.pulseaudio."on-click" | endswith("/bin/hyprixe-audio\""))
         and (.battery."on-click" | endswith("/bin/hyprixe-power\""))
+        and (."clock#date"."on-click" | endswith("/bin/hyprixe-calendar\""))
+        and (."clock#date".tooltip == false and (."clock#date" | has("calendar") | not))
       ' "$bar/configs/Frosted-Glass"
       ${lib.getExe pkgs.jq} -e --slurp '
         (.[0]."modules-right" | index("backlight") != null)

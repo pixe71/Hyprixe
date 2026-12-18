@@ -9,3 +9,4 @@ hl.layer_rule({ name = "frosted-network", match = { namespace = "^hyprixe-networ
 hl.layer_rule({ name = "frosted-bluetooth", match = { namespace = "^hyprixe-bluetooth$" }, blur = true, ignore_alpha = 0 })
 hl.layer_rule({ name = "frosted-audio", match = { namespace = "^hyprixe-audio$" }, blur = true, ignore_alpha = 0 })
 hl.layer_rule({ name = "frosted-power", match = { namespace = "^hyprixe-power$" }, blur = true, ignore_alpha = 0 })
+hl.layer_rule({ name = "frosted-calendar", match = { namespace = "^hyprixe-calendar$" }, blur = true, ignore_alpha = 0 })

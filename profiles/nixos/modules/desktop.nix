@@ -74,6 +74,16 @@ let
       exec ${bluetoothPython} ${../../../common/local/bin/hyprixe-power} "$@"
     '';
   };
+  calendarMenu = pkgs.writeShellApplication {
+    name = "hyprixe-calendar";
+    runtimeInputs = [ hyprland ];
+    text = ''
+      export HYPRIXE_CALENDAR_RESOURCES=${../../../common/local/share/hyprixe/calendar}
+      export HYPRIXE_PANEL_RESOURCES=${../../../common/local/share/hyprixe/panels}
+      export HYPRIXE_LOCALE_DIR=${locale}/share/hyprixe/locale
+      exec ${bluetoothPython} ${../../../common/local/bin/hyprixe-calendar} "$@"
+    '';
+  };
   kitty = lib.getExe pkgs.kitty;
   kittyPalette = pkgs.writeShellScript "hyprixe-kitty-palette" ''
     palette=${lib.escapeShellArg "${theme.current}/kitty.conf"}
@@ -104,6 +114,9 @@ let
     };
     battery = bar.battery // {
       on-click = ''"${lib.getExe powerMenu}"'';
+    };
+    "clock#date" = bar."clock#date" // {
+      on-click = ''"${lib.getExe calendarMenu}"'';
     };
     pulseaudio = removeAttrs bar.pulseaudio [ "on-click-right" ] // {
       on-click = ''"${lib.getExe audioMenu}"'';
@@ -220,6 +233,7 @@ in
     bluetoothMenu
     audioMenu
     powerMenu
+    calendarMenu
     pkgs.awww
     pkgs.kitty
     pkgs.jetbrains-mono

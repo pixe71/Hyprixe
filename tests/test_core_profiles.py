@@ -39,6 +39,8 @@ AUDIO_COMMAND = '.local/bin/hyprixe-audio'
 AUDIO_RESOURCES = ('audio_model.py', 'audio_backend.py', 'audio_streams.py', 'audio_ui.py')
 POWER_COMMAND = '.local/bin/hyprixe-power'
 POWER_RESOURCES = ('power_backend.py', 'power_model.py', 'power_ui.py')
+CALENDAR_COMMAND = '.local/bin/hyprixe-calendar'
+CALENDAR_RESOURCES = ('calendar_dates.py', 'calendar_grid.py', 'calendar_ui.py')
 PANEL_RESOURCES = ('bluetooth/bt_agent.py', 'bluetooth/bt_backend.py', 'bluetooth/bt_model.py',
                    'bluetooth/bt_ui.py', 'panels/hyprixe_gtk.py', 'panels/hyprixe_panel.py')
 LOCALE_COMMAND = '.local/bin/hyprixe-i18n'
@@ -288,6 +290,8 @@ class DebianEquivalenceTests(unittest.TestCase):
             if scope in ('full', 'runtime', 'waybar') else set()
         power = {POWER_COMMAND, *(data_prefix + 'hyprixe/power/' + name for name in POWER_RESOURCES)} \
             if scope in ('full', 'runtime', 'waybar') else set()
+        calendar = {CALENDAR_COMMAND, *(data_prefix + 'hyprixe/calendar/' + name for name in CALENDAR_RESOURCES)} \
+            if scope in ('full', 'runtime', 'waybar') else set()
         projection = {PROJECTION_COMMAND, *(config_prefix + name for name in PROJECTION_CONFIGS)} \
             if scope in ('full', 'runtime') else set()
         localization = ({LOCALE_COMMAND, config_prefix + WAYBAR_SERVICE,
@@ -298,7 +302,7 @@ class DebianEquivalenceTests(unittest.TestCase):
             localization.add(config_prefix + LOCALE_SCRIPT)
         for name in set(actual) - set(expected):
             self.assertTrue(name in localization or name in projection or name in popup or name in network or
-                            name in bluetooth or name in audio or name in power or name in wallpapers or
+                            name in bluetooth or name in audio or name in power or name in calendar or name in wallpapers or
                             name.startswith(data_prefix + 'hyprixe/theme/') or
                             name in ('.local/bin/hyprixe-theme', '.local/bin/hyprixe-login-theme-sync',
                                      config_prefix + 'swaync/style.css', config_prefix + 'hypr/waybar/colors.css'),
@@ -339,6 +343,9 @@ class DebianEquivalenceTests(unittest.TestCase):
                     network.append((home / POWER_COMMAND, POWER_COMMAND, 0o755))
                     network.extend((roots['data'] / 'hyprixe/power' / name, '.local/share/hyprixe/power/' + name, 0o644)
                                    for name in POWER_RESOURCES)
+                    network.append((home / CALENDAR_COMMAND, CALENDAR_COMMAND, 0o755))
+                    network.extend((roots['data'] / 'hyprixe/calendar' / name,
+                                    '.local/share/hyprixe/calendar/' + name, 0o644) for name in CALENDAR_RESOURCES)
                     for target, source, mode in network:
                         if scope in ('full', 'runtime', 'waybar'):
                             self.assertEqual(payload.get(target), (source_path(ROOT, source).read_bytes(), mode), target)
@@ -408,6 +415,16 @@ class DebianEquivalenceTests(unittest.TestCase):
                             bar = json.loads(data)
                             validate_backlight(bar)
                             self.assertEqual(bar['battery'].pop('on-click'), '"$HOME/.local/bin/hyprixe-power"')
+                            date = bar['clock#date']
+                            self.assertEqual(date['on-click'], '"$HOME/.local/bin/hyprixe-calendar"')
+                            self.assertIs(date['tooltip'], False)
+                            self.assertFalse({'calendar', 'actions', 'tooltip-format'} & date.keys())
+                            bar['clock#date'] = {
+                                'format': date['format'], 'tooltip-format': '{calendar}',
+                                'max-length': date['max-length'], 'align': date['align'],
+                                'calendar': {'mode': 'month', 'format': {'today': '<b><u>{}</u></b>'}},
+                                'actions': {'on-click': 'mode'},
+                            }
                             self.assertEqual(bar['network']['on-click'], '"$HOME/.local/bin/hyprixe-network"')
                             bar['network']['on-click'] = 'nm-connection-editor'
                             self.assertEqual(bar['bluetooth']['on-click'], '"$HOME/.local/bin/hyprixe-bluetooth"')
@@ -444,6 +461,10 @@ class DebianEquivalenceTests(unittest.TestCase):
                                           b'namespace = "^hyprixe-audio$" }, blur = true, ignore_alpha = 0 })\n')
                             power_rule = (b'hl.layer_rule({ name = "frosted-power", match = { '
                                           b'namespace = "^hyprixe-power$" }, blur = true, ignore_alpha = 0 })\n')
+                            calendar_rule = (b'hl.layer_rule({ name = "frosted-calendar", match = { '
+                                             b'namespace = "^hyprixe-calendar$" }, blur = true, ignore_alpha = 0 })\n')
+                            self.assertTrue(data.endswith(calendar_rule), 'Expected the scoped calendar blur rule')
+                            data = data.removesuffix(calendar_rule)
                             self.assertTrue(data.endswith(power_rule), 'Expected the scoped power blur rule')
                             data = data.removesuffix(power_rule)
                             self.assertTrue(data.endswith(audio_rule), 'Expected the scoped audio blur rule')
