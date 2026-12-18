@@ -7,6 +7,7 @@ PartOf=graphical-session.target
 [Service]
 Type=exec
 EnvironmentFile=-%t/uwsm/env_session.conf
+Environment=QT_STYLE_OVERRIDE=Fusion
 ExecStart="@HYPR_CONFIG@/scripts/Polkit.sh"
 Restart=on-failure
 Slice=background-graphical.slice

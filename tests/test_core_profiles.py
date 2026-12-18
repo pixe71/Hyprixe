@@ -369,6 +369,10 @@ class DebianEquivalenceTests(unittest.TestCase):
                             module = b'"lua/display.lua", '
                             self.assertEqual(data.count(module), 1)
                             data = data.replace(module, b'')
+                        if target == roots['config'] / 'systemd/user/hyprixe-polkit.service':
+                            override = b'Environment=QT_STYLE_OVERRIDE=Fusion\n'
+                            self.assertEqual(data.count(override), 1)
+                            data = data.replace(override, b'')
                         if target == roots['config'] / 'hypr/lua/keybinds.lua':
                             end = b'-- hyprctl\'s JSON'
                             self.assertIn(b'local translations = {}\n', data)
